@@ -20,7 +20,7 @@ Para verificar el repositorio de destino ya integrado, ejecuta desde su raíz co
 node verify.mjs
 ```
 
-No subas datos reales, ejemplos (ni siquiera ficticios), adjuntos, datos personales ni antecedentes privados. Esta regla también se aplica a las solicitudes de cambio (PR). Consulta la [guía de contribución](CONTRIBUTING.md) y la [política de seguridad](SECURITY.md).
+No subas datos reales, ejemplos (ni siquiera ficticios), adjuntos, datos personales ni antecedentes privados. Esta regla también se aplica a las solicitudes de cambio (PR). Consulta la [guía de contribución](CONTRIBUTING.md), la [política de seguridad](SECURITY.md) y las [restricciones para agentes](AGENTS.md).
 
 ## Licencia
 

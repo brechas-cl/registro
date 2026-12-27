@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,6 +33,19 @@ const data = new Map([
   ['schema.json', schemaBytes],
   ['manifest.json', manifestBytes],
 ]);
+const files = [
+  ...data.keys(),
+  'AGENTS.md',
+  'verify.mjs',
+  'README.md',
+  'SECURITY.md',
+  'CONTRIBUTING.md',
+  'LICENSE',
+  '.github/CODEOWNERS',
+  '.github/pull_request_template.md',
+  '.github/workflows/validate.yml',
+];
+const directories = new Set(['.github', '.github/workflows']);
 
 function checkTree(prefix, remaining) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
@@ -39,7 +53,7 @@ function checkTree(prefix, remaining) {
     if (entry.isSymbolicLink()) throw new Error();
     if (path === '.git' && (entry.isDirectory() || entry.isFile())) continue;
 
-    if (path === '.github' || path === '.github/workflows') {
+    if (directories.has(path)) {
       if (!entry.isDirectory()) throw new Error();
       checkTree(path + '/', remaining);
     } else if (!entry.isFile() || !remaining.delete(path)) {
@@ -49,19 +63,9 @@ function checkTree(prefix, remaining) {
 }
 
 function verify() {
-  const remaining = new Set([
-    ...data.keys(),
-    'verify.mjs',
-    'README.md',
-    'SECURITY.md',
-    'CONTRIBUTING.md',
-    'LICENSE',
-    '.github/CODEOWNERS',
-    '.github/pull_request_template.md',
-    '.github/workflows/validate.yml',
-  ]);
+  const remaining = new Set(files);
   checkTree('', remaining);
-  if (remaining.size) throw new Error();
+  if (remaining.size || !readFileSync(join(root, 'AGENTS.md'), 'utf8').trim()) throw new Error();
 
   for (const [name, expected] of data) {
     const file = join(root, name);
@@ -71,8 +75,64 @@ function verify() {
   }
 }
 
+function git(...args) {
+  return execFileSync('git', ['--no-replace-objects', ...args], {
+    cwd: root,
+    env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+    encoding: 'utf8',
+  });
+}
+
+function checkCommit(commit, baseline) {
+  const remaining = new Set(files);
+  const blobs = new Map();
+  for (const entry of git('ls-tree', '-rtz', commit).split('\0').slice(0, -1)) {
+    const tab = entry.indexOf('\t');
+    const path = entry.slice(tab + 1);
+    const [mode, type, id] = entry.slice(0, tab).split(' ');
+    if (mode === '040000' && type === 'tree' && directories.has(path)) continue;
+    if (mode !== '100644' || type !== 'blob' || !remaining.delete(path)) throw new Error();
+    blobs.set(path, id);
+  }
+  // The base for the initial rollout predates the agent policy.
+  if (!baseline) remaining.delete('AGENTS.md');
+  if (remaining.size) throw new Error();
+  const agents = blobs.get('AGENTS.md');
+  if (agents && !git('cat-file', 'blob', agents).trim()) throw new Error();
+  for (const [path, expected] of data) {
+    const id = blobs.get(path);
+    if (baseline ? id !== baseline.get(path) : git('cat-file', 'blob', id) !== expected.toString()) {
+      throw new Error();
+    }
+  }
+  return blobs;
+}
+
+function verifyHistory(base) {
+  const head = git('rev-parse', '--verify', 'HEAD').trim();
+  if (base.length !== head.length || !/^[a-f0-9]+$/i.test(base)) throw new Error();
+  if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') throw new Error();
+  if (git('cat-file', '-t', base).trim() !== 'commit') throw new Error();
+  git('merge-base', '--is-ancestor', base, head);
+  // Partial clones can treat missing objects as promised rather than corrupt.
+  const objects = git('rev-list', '--objects', '--no-object-names', '--missing=print', head);
+  if (objects.includes('?')) throw new Error();
+  git('fsck', '--full', '--no-reflogs', '--no-dangling', head);
+  const baseline = checkCommit(base);
+  // Include every merged branch, even when the merge itself restores the contract.
+  for (const commit of git('rev-list', `${base}..${head}`).trim().split('\n')) {
+    if (commit) checkCommit(commit, baseline);
+  }
+}
+
 try {
+  const args = process.argv.slice(2);
   verify();
+  if (args.length) {
+    if (args.length !== 2 || args[0] !== '--history') throw new Error();
+    verifyHistory(args[1]);
+  }
   console.log('Registro válido.');
 } catch {
   console.error('El repositorio no cumple el contrato del registro.');
