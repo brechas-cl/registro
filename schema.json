@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "const": {
+    "version": 1,
+    "organizations": [],
+    "sources": [],
+    "incidents": [],
+    "history": []
+  }
+}
