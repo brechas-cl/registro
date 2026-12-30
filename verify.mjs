@@ -35,14 +35,13 @@ const data = new Map([
   ['schema.json', schemaBytes],
   ['manifest.json', manifestBytes],
 ]);
-const editorialForms = [
+const retiredForms = [
   '.github/editorial/propuesta.yml',
   '.github/editorial/actualizacion.yml',
   '.github/editorial/correccion.yml',
 ];
 const files = [
   ...data.keys(),
-  ...editorialForms,
   'AGENTS.md',
   'verify.mjs',
   'README.md',
@@ -118,7 +117,7 @@ function inheritsCollection(commit) {
   return parents.some((parent) => !git('diff', '--name-only', parent, commit, '--', 'v3/'));
 }
 
-function checkCommit(commit, baseline, proposal) {
+function checkCommit(commit, baseline, proposal, head = false) {
   const remaining = new Set([...files, ...production]);
   const blobs = new Map();
   const cards = [];
@@ -128,15 +127,16 @@ function checkCommit(commit, baseline, proposal) {
     const [mode, type, id] = entry.slice(0, tab).split(' ');
     if (mode === '040000' && type === 'tree' && directories.has(path)) continue;
     if (mode !== '100644' || type !== 'blob') throw new Error();
-    if (cardPath.test(path)) cards.push(path);
+    if (!head && retiredForms.includes(path)) {
+      if (baseline && baseline.blobs.get(path) !== id) throw new Error();
+    } else if (cardPath.test(path)) cards.push(path);
     else if (!remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
-  if (!baseline && editorialForms.every((path) => remaining.has(path))) {
-    for (const path of editorialForms) remaining.delete(path);
-  }
+  const forms = retiredForms.filter((path) => blobs.has(path));
+  if (forms.length && forms.length !== retiredForms.length) throw new Error();
   const legacy = !baseline && !cards.length && production.every((path) => remaining.has(path));
   if (legacy) for (const path of production) remaining.delete(path);
   if (remaining.size) throw new Error();
@@ -149,6 +149,9 @@ function checkCommit(commit, baseline, proposal) {
     }
   }
   if (legacy) return { blobs, entries: [] };
+  if (head && cards.filter((path) => !baseline.blobs.has(path)).length > 1) {
+    throw new CardError('Propón un solo incidente nuevo por PR.');
+  }
   const read = (path) => Buffer.from(git('cat-file', 'blob', blobs.get(path)));
   const entries = collect(cards, read, proposal);
   if (!proposal || !inheritsCollection(commit)) {
@@ -185,7 +188,7 @@ function verifyHistory(base, proposal) {
   const baseline = checkCommit(base);
   // Include every merged branch, even when the merge itself restores the contract.
   for (const commit of git('rev-list', `${base}..${head}`).trim().split('\n')) {
-    if (commit) checkCommit(commit, baseline, proposal || commit !== head);
+    if (commit) checkCommit(commit, baseline, proposal || commit !== head, commit === head);
   }
 }
 

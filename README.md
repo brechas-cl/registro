@@ -2,13 +2,13 @@
 
 Este es el repositorio de datos de [brechas.cl](https://github.com/brechas-cl/brechas.cl), una iniciativa ciudadana independiente y gratuita. Documentamos brechas de datos personales que afectan a personas en Chile, incluso cuando la organización tiene su sede en otro país.
 
-**[Proponer un incidente](CONTRIBUTING.md#tu-primer-aporte)** · [Ver las conversaciones](https://github.com/brechas-cl/registro/issues) · **[Enviar una ficha por PR](CONTRIBUTING.md#enviar-una-ficha-por-pr)**
+**[Iniciar una investigación](https://github.com/brechas-cl/registro/discussions/new?category=general)** · [Ver las conversaciones](https://github.com/brechas-cl/registro/discussions) · **[Enviar una ficha por PR](CONTRIBUTING.md#enviar-una-ficha-por-pr)**
 
 ¿Viste una noticia sobre un incidente que podría afectar a personas en Chile? **Indica la organización, comparte un enlace público seguro y explica en una frase qué dato apunta a ese vínculo.** Puedes iniciar la conversación sin esperar un comunicado oficial.
 
 La comunidad [investiga en público](CONTRIBUTING.md#investigación-documental). Puedes aportar una fuente, hacer una pregunta, contrastar cifras, discutir las consecuencias o revisar un párrafo. No necesitas saber programar, postular ni completar la investigación por tu cuenta.
 
-Si ya tienes antecedentes, puedes proponer una ficha real en `fichas/<id>.json` y abrir directamente una solicitud de cambio (PR), incluso con preguntas pendientes. Valídala con Node.js 24 y `node verify.mjs --proposal`. Antes de compartir la rama, revisa que todo el contenido pueda conservarse públicamente de forma permanente.
+Si prefieres ir directo al **PR**, basta con un resumen, el nombre de la organización, la URL de la fuente y el posible impacto en Chile. Puedes abrirlo como borrador y completarlo con ayuda. Si detectas un error concreto, [abre una Issue](https://github.com/brechas-cl/registro/issues/new) o envía la corrección directamente.
 
 **Protege a las personas afectadas.** Habla de categorías de datos. Nunca publiques RUT, nombres de víctimas, datos de contacto, capturas, credenciales, muestras ni enlaces a filtraciones. Revisa la [política de privacidad y moderación](SECURITY.md) antes de compartir un enlace.
 

@@ -35,6 +35,11 @@ const card = object({
   }),
   changes: list(object({ date, kind: choice('correction', 'update'), reason: text, scope: text })),
 }, ['id', 'title', 'summary', 'impactInChile', 'organizations', 'sources']);
+const draft = object({
+  ...card.properties,
+  organizations: list(object(organization.properties, ['name']), 1),
+  sources: list(object(source.properties, ['url']), 1),
+}, ['summary', 'impactInChile', 'organizations', 'sources']);
 
 export const schema = { $schema: 'https://json-schema.org/draft/2020-12/schema', ...card };
 export const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -94,8 +99,10 @@ export function readCard(path, bytes) {
     const entry = JSON.parse(raw);
     const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => part.startsWith('"') ? part : '');
     requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas ni escapes redundantes.');
-    validate(card, entry, 'ficha');
-    requireValid(path === `fichas/${entry.id}.json`, 'El nombre del archivo debe coincidir con id.');
+    validate(draft, entry, 'ficha');
+    const filename = path.slice('fichas/'.length, -'.json'.length);
+    requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
+      'Usa un nombre de archivo válido que coincida con id si está presente.');
     return entry;
   } catch (error) {
     if (error instanceof CardError) throw error;
@@ -108,20 +115,23 @@ export function checkCollection(entries, proposal) {
   const sources = new Map();
   const urls = new Map();
   for (const entry of entries) {
+    if (!proposal) validate(card, entry, 'ficha');
     for (const [items, known] of [[entry.organizations, organizations], [entry.sources, sources]]) {
       const seen = new Set();
       for (const item of items) {
-        requireValid(!seen.has(item.id) && (!known.has(item.id) || isDeepStrictEqual(known.get(item.id), item)),
+        if (!item.id) continue;
+        requireValid(!seen.has(item.id) && (proposal || !known.has(item.id) || isDeepStrictEqual(known.get(item.id), item)),
           'Los identificadores deben ser únicos en cada ficha y coherentes entre fichas.');
         seen.add(item.id);
         known.set(item.id, item);
       }
     }
     for (const source of entry.sources) {
+      if (!source.id) continue;
       requireValid(!urls.has(source.url) || urls.get(source.url) === source.id, 'Usa un solo id por URL.');
       urls.set(source.url, source.id);
     }
-    const originals = new Set(entry.sources.filter((s) => s.kind === 'original').map((s) => s.id));
+    const originals = new Set(entry.sources.filter((s) => s.id && s.kind === 'original').map((s) => s.id));
     const { facts = [], dataCategories = [], figures = [], changes = [], risk, publishedOn } = entry;
     for (const item of [...facts, ...dataCategories, ...figures]) {
       requireValid(originals.has(item.sourceId), 'Cada hecho, categoría y cifra debe citar un original de la ficha.');

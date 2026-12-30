@@ -6,27 +6,20 @@
 
 Si el incidente es internacional, explica en una frase qué dato apunta a un posible impacto en Chile. Por ejemplo, la fuente puede indicar que la exposición abarca a todos los usuarios de un servicio en América Latina. Si el servicio se usa en Chile, puedes proponer el incidente aunque la fuente no nombre al país. No basta con que la organización opere en Chile ni con citar una cifra mundial.
 
-Busca la organización en las [conversaciones de registro](https://github.com/brechas-cl/registro/issues). Si ya se investiga el mismo hecho, comenta ahí. Si es nuevo, [abre una propuesta](https://github.com/brechas-cl/registro/issues/new?title=%5BPropuesta%5D%20&body=Organizaci%C3%B3n%3A%0AEnlace%20a%20una%20fuente%20p%C3%BAblica%20segura%3A%0A%C2%BFQu%C3%A9%20relaci%C3%B3n%20tiene%20el%20incidente%20con%20Chile%3F%0A%C2%BFQu%C3%A9%20sabemos%20del%20incidente%3F%20%28opcional%29%0A%0A-%20%5B%20%5D%20Revis%C3%A9%20el%20t%C3%ADtulo%2C%20el%20texto%20y%20el%20enlace.%20No%20expongo%20datos%20personales%20ni%20doy%20acceso%20a%20filtraciones.). Usa un título neutral y completa lo siguiente:
+Elige dónde aportar. Puedes empezar por cualquiera de estas vías:
 
-```text
-Organización:
-Enlace a una fuente pública segura:
-¿Qué relación tiene el incidente con Chile?
-¿Qué sabemos del incidente? (opcional)
-
-- [ ] Revisé el título, el texto y el enlace. No expongo datos personales ni doy acceso a filtraciones.
-```
-
-No necesitas conseguir el documento original ni conocer fechas o cifras para empezar. La comunidad puede buscar los originales y comprobar a quiénes afectó el incidente. Distingue lo que la fuente confirma de lo que aún falta verificar.
+- **[Discussions](https://github.com/brechas-cl/registro/discussions):** busca la organización y suma antecedentes. Para un hecho nuevo, [inicia una investigación en General](https://github.com/brechas-cl/registro/discussions/new?category=general) con la organización, un enlace público seguro y el indicio de impacto en Chile. Usa Ideas para criterios editoriales y Q&A para preguntas.
+- **[Issues](https://github.com/brechas-cl/registro/issues/new):** señala un error concreto o una mejora pendiente. Indica qué cambiar y por qué.
+- **[PR](#enviar-una-ficha-por-pr):** propone una ficha, actualización o corrección directamente. Si necesitas ayuda, abre el mismo PR como borrador.
 
 La conversación es pública desde el primer mensaje. Describe categorías de datos, nunca valores individuales. No compartas RUT, nombres de víctimas, capturas, adjuntos, credenciales ni enlaces a filtraciones. **[Revisa el enlace y confirma la privacidad](SECURITY.md)** antes de publicar, también al comentar.
 
 ## Enviar una ficha por PR
 
-Puedes abrir una solicitud de cambio (PR) directamente. Busca primero si ya existe una ficha o propuesta sobre el mismo hecho. Si existe, trabaja sobre ella. Puedes usar un agente para investigar fuentes públicas y preparar el cambio según [AGENTS.md](AGENTS.md). Una persona debe revisar y autorizar el envío antes de compartir la rama.
+Propón un incidente por PR. Si ya existe, actualiza la ficha o colabora en el PR abierto. Antes de subir una rama, corrobora el indicio de impacto local en la fuente y revisa el [destino del enlace](SECURITY.md). Si te ayuda [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
 
 1. Clona el repositorio con el historial completo, crea una rama desde `main` actualizada y ejecuta `node verify.mjs` con Node.js 24. Si trabajas desde un fork, sincronízalo primero con `main` de `brechas-cl/registro`. No necesitas instalar dependencias.
-2. Crea la carpeta `fichas/` si hace falta. Escribe **un archivo por incidente** en `fichas/<id>.json`, en UTF-8. Puedes asociar [v3/schema.json](v3/schema.json) a esa carpeta en tu editor, sin agregar claves al archivo. Mantén el identificador al corregirlo.
+2. Crea `fichas/<id>.json` en UTF-8, con los cuatro campos de abajo. Usa un nombre estable de hasta 100 caracteres, con letras minúsculas sin tildes, números y guiones simples entre palabras. Mantén el identificador al corregir la ficha.
 3. Ejecuta `node verify.mjs --proposal`. Corrige los errores y revisa el diff, incluidos los archivos nuevos. Una rama pública ya divulga lo que contiene, aunque el PR se rechace. Comprueba que se pueda conservar permanentemente cada campo y enlace, y revisa también nombres, mensajes y metadatos de Git. Ante dudas usa la conversación pública para pedir orientación general sin exponer el material.
 4. Prepara el commit y ejecuta `node verify.mjs --proposal --history "$(git rev-parse origin/main)"`. Sube la rama a tu fork y abre el PR hacia `main` de registro. Atribuye cada afirmación, señala qué falta comprobar y pide aportes concretos. No necesitas esperar la apertura del sitio ni llenar los campos pendientes con suposiciones.
 
@@ -34,19 +27,19 @@ Puedes abrir una solicitud de cambio (PR) directamente. Busca primero si ya exis
 
 | Campo obligatorio | Contenido |
 | --- | --- |
-| `id` | Identificador estable igual al nombre del archivo sin extensión. Usa minúsculas sin tildes, números y guiones simples entre palabras, hasta 100 caracteres. Aplica la misma regla a los identificadores de fuentes y organizaciones. |
-| `title` | Título neutral, hasta 120 caracteres. |
 | `summary` | Resumen atribuido que distinga lo informado de lo confirmado. |
 | `impactInChile` | Qué indica que el hecho pudo afectar a personas en Chile y quién lo informa. |
-| `organizations` | Lista de una o más organizaciones, cada una con `id`, `name`, `sector`, `country` y `ownership` (`public` o `private`). |
-| `sources` | Lista de una o más fuentes con `id`, `title`, `publisher`, `url`, `publishedOn` y `kind` (`original` o `secondary`). La fecha es la de publicación del documento. Una noticia puede ser la única fuente inicial. |
+| `organizations` | Lista de objetos con `name`, el nombre de cada organización. |
+| `sources` | Lista de objetos con `url`, el enlace público seguro. Puede ser una noticia. |
 
-Usa fechas `AAAA-MM-DD`, textos sin espacios en los extremos y enlaces HTTPS públicos en su forma canónica, sin parámetros, fragmentos ni secuencias con `%`. Si no hay una URL estable y segura o falta la fecha, empieza por una conversación. No alteres una dirección si cambia el documento. Cada archivo admite hasta 64 KiB. Reutiliza el mismo identificador y los mismos datos para una fuente u organización compartida.
+Usa textos sin espacios en los extremos y enlaces HTTPS públicos en su forma canónica, sin parámetros, fragmentos ni secuencias con `%`. No alteres una dirección si cambia el documento. Cada archivo admite hasta 64 KiB. Omite los datos que aún no conozcas.
 
 ### Completar la ficha
 
-El paso **Comprobar la propuesta y su historial** de la CI permite revisar el borrador. Mientras falte evidencia o la colección no esté regenerada, **Comprobar requisitos de integración** fallará y el control obligatorio `validate` quedará en rojo. Puedes discutir y completar la ficha en la misma rama. Solo se puede integrar cuando ambos pasos pasen.
+En un borrador, `proposal` valida la propuesta y su historial. Cuando marques el PR como listo para revisión, `validate` vuelve a comprobarlos y exige además la versión completa y la colección al día. Para integrar se necesita `validate`. Puedes hacer todos los cambios en la misma rama.
 
+- Completa el [esquema de ficha](v3/schema.json): `id` igual al nombre sin extensión y `title` neutral de hasta 120 caracteres. Usa fechas `AAAA-MM-DD`.
+- Agrega `id`, `sector`, `country` y `ownership` (`public` o `private`) a cada organización. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original` o `secondary`). Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización.
 - En `facts` incluye una lista de objetos con `fact` y `sourceId`. Acredita `personal_data_breach` e `impact_in_chile` por separado. Cada referencia debe apuntar a una fuente `original` de la misma ficha. Completa en `impactInChile` el alcance realmente acreditado.
 - Añade `recommendedActions` con al menos una acción respaldada. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
 - Para las categorías conocidas, usa `dataCategories` con `category` y `sourceId`. Para las cifras, usa `figures` con `value` entero, `unit` (`people` o `records`), `scope` (`chile`, `global` o `unknown`), `precision` (`confirmed` o `estimated`) y `sourceId`. Cita originales y omite cifras desconocidas.
@@ -67,25 +60,9 @@ Puedes participar en cualquier conversación sin postular ni esperar una asignac
 4. Contrasta las fechas, unidades, territorios y grados de certeza. Puedes usar la [tabla de contraste](#plantilla-de-contraste-de-fuentes).
 5. Propón un párrafo de la [ficha](#plantilla-de-ficha), justifica el riesgo con la [metodología](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) o revisa una redacción anterior. Si cambia la fuente, indica qué afirmaciones deben revisarse otra vez.
 
-Si hay novedades, indica qué cambió y enlaza la nueva fuente pública. Si detectas un error, señala la sección y propón una corrección fundamentada. Cuando el hilo ya esté cerrado, abre una `[Actualización]` o `[Corrección]` con la referencia pública vigente. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
+Si hay novedades, indica qué cambió y enlaza la nueva fuente pública. Si detectas un error, señala la sección y propón una corrección fundamentada en una Issue o un PR. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
 
 También puedes revisar el [catálogo de fuentes](https://github.com/brechas-cl/brechas.cl/blob/main/docs/catalogo-fuentes.md) o comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md). Aporta la sección oficial, la fecha de consulta y tu conclusión en la tarea correspondiente de `brechas.cl`, sin incluir casos reales en ese repositorio.
-
-### Organización del trabajo
-
-Quienes mantienen el registro indican en la conversación el próximo paso y actualizan las etiquetas según lo que falte. `good first issue` señala una comprobación acotada; `help wanted`, trabajo disponible. Puedes aportar sin tener permisos para cambiar etiquetas.
-
-| Etiqueta prevista | Próximo paso |
-| --- | --- |
-| `needs:sources` | Localizar el original que falta para respaldar un punto. |
-| `needs:verification` | Contrastar un dato, una contradicción o la vigencia de la fuente. |
-| `needs:writing` | Redactar lo comprobado y explicar las incertidumbres. |
-| `needs:review` | Revisar la propuesta de otra persona con la pauta de calidad. |
-| `ready:editorial` | Entregar la propuesta a quienes mantienen el registro para su validación. |
-
-Si queda una discrepancia, los mantenedores explican qué falta, resuelven con respaldo o dejan el punto pendiente. Una propuesta duplicada se remite a la conversación original si sigue siendo seguro hacerlo. Si se descarta, se explica el motivo sin repetir información retirada. La validación oficial puede esperar aunque la revisión comunitaria esté completa.
-
-Quien modera aplica las [reglas de privacidad y retiro](SECURITY.md#moderación) desde la primera intervención. Las propuestas y los comentarios se pueden escribir directamente en GitHub sin esperar un formulario.
 
 ## Pauta de redacción
 
@@ -152,7 +129,7 @@ Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectif
 
 ## Correcciones, actualizaciones y retiros
 
-Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan. Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Edita el archivo vigente, actualiza `publishedOn` y agrega al final de `changes` un objeto con `date` igual a esa fecha, `kind`, `reason` y `scope`. Conserva los cambios anteriores y renueva las tres decisiones por versión.
+Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan y actualiza las afectadas en el mismo PR. El límite de un incidente por PR se aplica a las altas. Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Edita el archivo vigente, actualiza `publishedOn` y agrega al final de `changes` un objeto con `date` igual a esa fecha, `kind`, `reason` y `scope`. Conserva los cambios anteriores y renueva las tres decisiones por versión.
 
 Ante una exposición personal o la pérdida de autorización, limita el acceso de inmediato. Para retirar una ficha elimina su archivo, ejecuta `node verify.mjs --generate` y tramita la integración urgente, aunque la colección quede vacía. Actualiza la revisión del sitio y comprueba las salidas y copias bajo control del proyecto. No reproduzcas lo retirado. El historial puede persistir: sigue [SECURITY.md](SECURITY.md) y la [política de transparencia](https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md).
 
@@ -173,7 +150,7 @@ node verify.mjs --history "$(git rev-parse origin/main)"
 
 La segunda comprobación recorre los commits posteriores a la base. Admite propuestas intermedias y exige la colección completa al final. Rechaza cambios en los tres JSON de la versión 1, archivos fuera de la lista permitida y tipos de archivo no admitidos, incluso si se corrigieron después. Si aparece material restringido, detente y sigue [SECURITY.md](SECURITY.md). Borrar un archivo en otro commit no impide divulgarlo al subir la rama. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
-Los formularios de [propuesta](.github/editorial/propuesta.yml), [actualización](.github/editorial/actualizacion.yml) y [corrección](.github/editorial/correccion.yml) son borradores. La base anterior puede carecer de los tres. Desde el primer commit posterior a esa base, deben estar juntos en `.github/editorial/`. El control rechaza una incorporación parcial y las rutas que activarían los formularios. Para activarlos, los mantenedores deberán revisar las rutas permitidas y la configuración de GitHub.
+Para migrar, integra primero el productor v3 y verifica su colección vacía. Comprueba la compatibilidad del sitio antes de seleccionar una revisión para la web. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior. Consulta el [procedimiento de adquisición](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md).
 
 ### Controles del repositorio
 

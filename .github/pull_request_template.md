@@ -1,6 +1,6 @@
 ## Cambio propuesto
 
-Describe el cambio. Si es una ficha, explica el vínculo con Chile, enlaza las fuentes públicas seguras, atribuye las afirmaciones y señala qué falta verificar. Puedes abrir el PR sin una conversación previa.
+Describe el cambio. Para una ficha, indica organización, fuente pública segura, resumen e indicio de impacto en Chile. Si quedan preguntas, abre el PR como borrador. No necesitas una Issue ni una discusión previa.
 
 ## Verificación
 

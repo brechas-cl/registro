@@ -3,12 +3,14 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
 
 jobs:
   validate:
+    name: ${{ github.event.pull_request.draft && 'proposal' || 'validate' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,7 +27,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node verify.mjs --proposal --history "$BASE_SHA"
-      - if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request' && !github.event.pull_request.draft
         name: Comprobar requisitos de integración
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
