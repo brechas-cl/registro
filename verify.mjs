@@ -33,8 +33,14 @@ const data = new Map([
   ['schema.json', schemaBytes],
   ['manifest.json', manifestBytes],
 ]);
+const editorialForms = [
+  '.github/editorial/propuesta.yml',
+  '.github/editorial/actualizacion.yml',
+  '.github/editorial/correccion.yml',
+];
 const files = [
   ...data.keys(),
+  ...editorialForms,
   'AGENTS.md',
   'verify.mjs',
   'README.md',
@@ -45,7 +51,7 @@ const files = [
   '.github/pull_request_template.md',
   '.github/workflows/validate.yml',
 ];
-const directories = new Set(['.github', '.github/workflows']);
+const directories = new Set(['.github', '.github/workflows', '.github/editorial']);
 
 function checkTree(prefix, remaining) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
@@ -97,6 +103,9 @@ function checkCommit(commit, baseline) {
   }
   // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
+  if (!baseline && editorialForms.every((path) => remaining.has(path))) {
+    for (const path of editorialForms) remaining.delete(path);
+  }
   if (remaining.size) throw new Error();
   const agents = blobs.get('AGENTS.md');
   if (agents && !git('cat-file', 'blob', agents).trim()) throw new Error();

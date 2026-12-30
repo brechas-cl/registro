@@ -1,0 +1,35 @@
+name: Proponer un incidente
+description: Inicia una investigación con el nombre de la organización y un enlace público seguro.
+title: "[Propuesta] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta conversación es pública. Busca primero si ya hay un hilo y usa un título neutral. Puedes empezar con una noticia aunque falte confirmar el impacto en Chile. No compartas RUT, nombres de víctimas, capturas ni material filtrado.
+  - type: input
+    id: organization
+    attributes:
+      label: Organización involucrada
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Enlace a una fuente pública segura
+      description: Puede ser una noticia o un comunicado. Revisa la dirección y el destino. Debe ser seguro consultarlo sin iniciar sesión.
+    validations:
+      required: true
+  - type: textarea
+    id: support
+    attributes:
+      label: ¿Qué sabemos del incidente?
+      description: Si quieres, resume lo que informa la fuente o deja una pregunta para la comunidad.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Antes de publicar
+      options:
+        - label: Revisé el título, el texto y los enlaces. No expongo datos personales, material privado, credenciales, muestras, adjuntos ni enlaces a filtraciones.
+          required: true
