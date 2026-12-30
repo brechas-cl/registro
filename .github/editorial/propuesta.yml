@@ -1,11 +1,11 @@
 name: Proponer un incidente
-description: Inicia una investigación con el nombre de la organización y un enlace público seguro.
+description: Propón un incidente que afecte o pueda afectar a personas en Chile.
 title: "[Propuesta] "
 body:
   - type: markdown
     attributes:
       value: |
-        Esta conversación es pública. Busca primero si ya hay un hilo y usa un título neutral. Puedes empezar con una noticia aunque falte confirmar el impacto en Chile. No compartas RUT, nombres de víctimas, capturas ni material filtrado.
+        Esta conversación es pública. Busca primero si ya hay un hilo y usa un título neutral. Puedes empezar con una noticia que aporte indicios de impacto en personas en Chile. No compartas RUT, nombres de víctimas, capturas ni material filtrado.
   - type: input
     id: organization
     attributes:
@@ -17,6 +17,13 @@ body:
     attributes:
       label: Enlace a una fuente pública segura
       description: Puede ser una noticia o un comunicado. Revisa la dirección y el destino. Debe ser seguro consultarlo sin iniciar sesión.
+    validations:
+      required: true
+  - type: input
+    id: chile
+    attributes:
+      label: ¿Qué relación tiene el incidente con Chile?
+      description: Indica en una frase qué dato de la fuente apunta a que podría afectar a personas en Chile. Que la organización opere en el país no basta por sí solo.
     validations:
       required: true
   - type: textarea

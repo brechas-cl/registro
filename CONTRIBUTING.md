@@ -2,17 +2,22 @@
 
 ## Tu primer aporte
 
-**¿Encontraste una noticia sobre un posible incidente?** Busca la organización en las [conversaciones de registro](https://github.com/brechas-cl/registro/issues). Si ya se está investigando el mismo hecho, comenta ahí. Si es nuevo, [abre una propuesta](https://github.com/brechas-cl/registro/issues/new?title=%5BPropuesta%5D%20&body=Organizaci%C3%B3n%3A%20%0A%0AEnlace%20p%C3%BAblico%3A%20%0A%0A%C2%BFQu%C3%A9%20sabemos%20del%20incidente%3F%20%28opcional%29%0A%0A-%20%5B%20%5D%20Revis%C3%A9%20el%20t%C3%ADtulo%2C%20el%20texto%20y%20el%20enlace.%20No%20expongo%20datos%20personales%20ni%20doy%20acceso%20a%20filtraciones.). Usa un título neutral y completa lo siguiente:
+**Puedes proponer un incidente si hay indicios de que afectó o pudo afectar a personas en Chile.** Basta con una noticia, un aviso público de la organización o un comunicado de una autoridad que dé cuenta de ese vínculo.
+
+Si el incidente es internacional, explica en una frase qué dato apunta a un posible impacto en Chile. Por ejemplo, la fuente puede indicar que la exposición abarca a todos los usuarios de un servicio en América Latina. Si el servicio se usa en Chile, puedes proponer el incidente aunque la fuente no nombre al país. No basta con que la organización opere en Chile ni con citar una cifra mundial.
+
+Busca la organización en las [conversaciones de registro](https://github.com/brechas-cl/registro/issues). Si ya se investiga el mismo hecho, comenta ahí. Si es nuevo, [abre una propuesta](https://github.com/brechas-cl/registro/issues/new?title=%5BPropuesta%5D%20&body=Organizaci%C3%B3n%3A%0AEnlace%20a%20una%20fuente%20p%C3%BAblica%20segura%3A%0A%C2%BFQu%C3%A9%20relaci%C3%B3n%20tiene%20el%20incidente%20con%20Chile%3F%0A%C2%BFQu%C3%A9%20sabemos%20del%20incidente%3F%20%28opcional%29%0A%0A-%20%5B%20%5D%20Revis%C3%A9%20el%20t%C3%ADtulo%2C%20el%20texto%20y%20el%20enlace.%20No%20expongo%20datos%20personales%20ni%20doy%20acceso%20a%20filtraciones.). Usa un título neutral y completa lo siguiente:
 
 ```text
 Organización:
 Enlace a una fuente pública segura:
+¿Qué relación tiene el incidente con Chile?
 ¿Qué sabemos del incidente? (opcional)
 
 - [ ] Revisé el título, el texto y el enlace. No expongo datos personales ni doy acceso a filtraciones.
 ```
 
-Puede ser una noticia periodística, un aviso público de la organización o un comunicado de una autoridad. **No necesitas conseguir el documento original, confirmar el impacto en Chile ni conocer fechas o cifras para empezar.** Encontrar esas respuestas es parte del trabajo colectivo.
+No necesitas conseguir el documento original ni conocer fechas o cifras para empezar. La comunidad puede buscar los originales y comprobar a quiénes afectó el incidente. Distingue lo que la fuente confirma de lo que aún falta verificar.
 
 La conversación es pública desde el primer mensaje. Describe categorías de datos, nunca valores individuales. No compartas RUT, nombres de víctimas, capturas, adjuntos, credenciales ni enlaces a filtraciones. **[Revisa el enlace y confirma la privacidad](SECURITY.md)** antes de publicar, también al comentar.
 

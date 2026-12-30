@@ -4,7 +4,7 @@ Este es el repositorio de datos de [brechas.cl](https://github.com/brechas-cl/br
 
 **[Proponer un incidente](CONTRIBUTING.md#tu-primer-aporte)** · [Ver las conversaciones](https://github.com/brechas-cl/registro/issues) · [Ayudar a redactar una ficha](CONTRIBUTING.md#pauta-de-redacción)
 
-¿Viste una noticia sobre una posible filtración en Chile? **Basta con el nombre de la organización y un enlace público seguro.** Una noticia periodística sirve para empezar, aunque aún no haya un comunicado oficial ni se conozca el alcance en Chile.
+¿Viste una noticia sobre un incidente que podría afectar a personas en Chile? **Indica la organización, comparte un enlace público seguro y explica en una frase qué dato apunta a ese vínculo.** Puedes iniciar la conversación sin esperar un comunicado oficial.
 
 La comunidad [investiga en público](CONTRIBUTING.md#investigación-documental). Puedes aportar una fuente, hacer una pregunta, contrastar cifras, discutir las consecuencias o revisar un párrafo. No necesitas saber programar, postular ni completar la investigación por tu cuenta.
 
