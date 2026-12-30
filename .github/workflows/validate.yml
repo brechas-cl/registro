@@ -21,6 +21,12 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - if: github.event_name == 'pull_request'
+        name: Comprobar la propuesta y su historial
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node verify.mjs --proposal --history "$BASE_SHA"
+      - if: github.event_name == 'pull_request'
+        name: Comprobar requisitos de integración
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node verify.mjs --history "$BASE_SHA"

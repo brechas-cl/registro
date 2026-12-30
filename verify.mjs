@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { artifacts, CardError, cardPath, checkCollection, readCard } from './cards.mjs';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -51,9 +53,11 @@ const files = [
   '.github/pull_request_template.md',
   '.github/workflows/validate.yml',
 ];
-const directories = new Set(['.github', '.github/workflows', '.github/editorial']);
+const generated = [...artifacts([]).keys()];
+const production = ['cards.mjs', ...generated];
+const directories = new Set(['.github', '.github/workflows', '.github/editorial', 'fichas', 'v3']);
 
-function checkTree(prefix, remaining) {
+function checkTree(prefix, remaining, cards) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
     const path = prefix + entry.name;
     if (entry.isSymbolicLink()) throw new Error();
@@ -61,16 +65,26 @@ function checkTree(prefix, remaining) {
 
     if (directories.has(path)) {
       if (!entry.isDirectory()) throw new Error();
-      checkTree(path + '/', remaining);
+      checkTree(path + '/', remaining, cards);
+    } else if (entry.isFile() && cardPath.test(path)) {
+      cards.push(path);
     } else if (!entry.isFile() || !remaining.delete(path)) {
       throw new Error();
     }
   }
 }
 
-function verify() {
-  const remaining = new Set(files);
-  checkTree('', remaining);
+function collect(paths, read, proposal) {
+  const entries = paths.sort().map((path) => readCard(path, read(path)));
+  checkCollection(entries, proposal);
+  return entries;
+}
+
+function verify(proposal, generate) {
+  const remaining = new Set([...files, ...production]);
+  const cards = [];
+  checkTree('', remaining, cards);
+  if (generate) for (const path of generated) remaining.delete(path);
   if (remaining.size || !readFileSync(join(root, 'AGENTS.md'), 'utf8').trim()) throw new Error();
 
   for (const [name, expected] of data) {
@@ -78,6 +92,14 @@ function verify() {
     if (statSync(file).size !== expected.length || !readFileSync(file).equals(expected)) {
       throw new Error();
     }
+  }
+  const entries = collect(cards, (path) => readFileSync(join(root, path)), proposal);
+  if (proposal) return;
+  if (generate) mkdirSync(join(root, 'v3'), { recursive: true });
+  for (const [path, bytes] of artifacts(entries)) {
+    const file = join(root, path);
+    if (generate) writeFileSync(file, bytes);
+    if (!readFileSync(file).equals(bytes)) throw new CardError('Regenera la colección con node verify.mjs --generate.');
   }
 }
 
@@ -87,18 +109,22 @@ function git(...args) {
     env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
     encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
   });
 }
 
-function checkCommit(commit, baseline) {
-  const remaining = new Set(files);
+function checkCommit(commit, baseline, proposal) {
+  const remaining = new Set([...files, ...production]);
   const blobs = new Map();
+  const cards = [];
   for (const entry of git('ls-tree', '-rtz', commit).split('\0').slice(0, -1)) {
     const tab = entry.indexOf('\t');
     const path = entry.slice(tab + 1);
     const [mode, type, id] = entry.slice(0, tab).split(' ');
     if (mode === '040000' && type === 'tree' && directories.has(path)) continue;
-    if (mode !== '100644' || type !== 'blob' || !remaining.delete(path)) throw new Error();
+    if (mode !== '100644' || type !== 'blob') throw new Error();
+    if (cardPath.test(path)) cards.push(path);
+    else if (!remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.
@@ -106,19 +132,43 @@ function checkCommit(commit, baseline) {
   if (!baseline && editorialForms.every((path) => remaining.has(path))) {
     for (const path of editorialForms) remaining.delete(path);
   }
+  const legacy = !baseline && !cards.length && production.every((path) => remaining.has(path));
+  if (legacy) for (const path of production) remaining.delete(path);
   if (remaining.size) throw new Error();
   const agents = blobs.get('AGENTS.md');
   if (agents && !git('cat-file', 'blob', agents).trim()) throw new Error();
   for (const [path, expected] of data) {
     const id = blobs.get(path);
-    if (baseline ? id !== baseline.get(path) : git('cat-file', 'blob', id) !== expected.toString()) {
+    if (baseline ? id !== baseline.blobs.get(path) : git('cat-file', 'blob', id) !== expected.toString()) {
       throw new Error();
     }
   }
-  return blobs;
+  if (legacy) return { blobs, entries: [] };
+  const read = (path) => Buffer.from(git('cat-file', 'blob', blobs.get(path)));
+  const entries = collect(cards, read, proposal);
+  const unchanged = generated.every((path) => blobs.get(path) === baseline?.blobs.get(path));
+  if (!proposal || !unchanged) {
+    if (proposal) checkCollection(entries, false);
+    for (const [path, bytes] of artifacts(entries)) {
+      if (!read(path).equals(bytes)) throw new CardError('La colección no coincide con las fichas en un commit.');
+    }
+  }
+  if (baseline && !proposal) {
+    for (const entry of entries) {
+      const previous = baseline.entries.find((item) => item.id === entry.id);
+      if (!previous || isDeepStrictEqual(previous, entry)) continue;
+      const before = previous.changes ?? [];
+      const after = entry.changes ?? [];
+      if (entry.publishedOn < previous.publishedOn || after.length <= before.length ||
+          !isDeepStrictEqual(before, after.slice(0, before.length)) || after.at(-1).date !== entry.publishedOn) {
+        throw new CardError('Agrega la corrección o actualización a changes con la fecha de esta versión.');
+      }
+    }
+  }
+  return { blobs, entries };
 }
 
-function verifyHistory(base) {
+function verifyHistory(base, proposal) {
   const head = git('rev-parse', '--verify', 'HEAD').trim();
   if (base.length !== head.length || !/^[a-f0-9]+$/i.test(base)) throw new Error();
   if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') throw new Error();
@@ -131,19 +181,23 @@ function verifyHistory(base) {
   const baseline = checkCommit(base);
   // Include every merged branch, even when the merge itself restores the contract.
   for (const commit of git('rev-list', `${base}..${head}`).trim().split('\n')) {
-    if (commit) checkCommit(commit, baseline);
+    if (commit) checkCommit(commit, baseline, proposal || commit !== head);
   }
 }
 
 try {
   const args = process.argv.slice(2);
-  verify();
+  const proposal = args[0] === '--proposal';
+  const generate = args[0] === '--generate';
+  if (proposal || generate) args.shift();
+  if (generate && args.length) throw new Error();
+  verify(proposal, generate);
   if (args.length) {
     if (args.length !== 2 || args[0] !== '--history') throw new Error();
-    verifyHistory(args[1]);
+    verifyHistory(args[1], proposal);
   }
-  console.log('Registro válido.');
-} catch {
-  console.error('El repositorio no cumple el contrato del registro.');
+  console.log(proposal ? 'Propuesta válida para discusión.' : 'Registro válido.');
+} catch (error) {
+  console.error(error instanceof CardError ? error.message : 'El repositorio no cumple el contrato del registro.');
   process.exitCode = 1;
 }

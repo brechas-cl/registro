@@ -21,6 +21,40 @@ No necesitas conseguir el documento original ni conocer fechas o cifras para emp
 
 La conversación es pública desde el primer mensaje. Describe categorías de datos, nunca valores individuales. No compartas RUT, nombres de víctimas, capturas, adjuntos, credenciales ni enlaces a filtraciones. **[Revisa el enlace y confirma la privacidad](SECURITY.md)** antes de publicar, también al comentar.
 
+## Enviar una ficha por PR
+
+Puedes abrir una solicitud de cambio (PR) directamente. Busca primero si ya existe una ficha o propuesta sobre el mismo hecho. Si existe, trabaja sobre ella. Puedes usar un agente para investigar fuentes públicas y preparar el cambio según [AGENTS.md](AGENTS.md). Una persona debe revisar y autorizar el envío antes de compartir la rama.
+
+1. Clona el repositorio con el historial completo, crea una rama desde `main` actualizada y ejecuta `node verify.mjs` con Node.js 24. Si trabajas desde un fork, sincronízalo primero con `main` de `brechas-cl/registro`. No necesitas instalar dependencias.
+2. Crea la carpeta `fichas/` si hace falta. Escribe **un archivo por incidente** en `fichas/<id>.json`, en UTF-8. Puedes asociar [v3/schema.json](v3/schema.json) a esa carpeta en tu editor, sin agregar claves al archivo. Mantén el identificador al corregirlo.
+3. Ejecuta `node verify.mjs --proposal`. Corrige los errores y revisa el diff, incluidos los archivos nuevos. Una rama pública ya divulga lo que contiene, aunque el PR se rechace. Comprueba que se pueda conservar permanentemente cada campo y enlace, y revisa también nombres, mensajes y metadatos de Git. Ante dudas usa la conversación pública para pedir orientación general sin exponer el material.
+4. Prepara el commit y ejecuta `node verify.mjs --proposal --history "$(git rev-parse origin/main)"`. Sube la rama a tu fork y abre el PR hacia `main` de registro. Atribuye cada afirmación, señala qué falta comprobar y pide aportes concretos. No necesitas esperar la apertura del sitio ni llenar los campos pendientes con suposiciones.
+
+### Campos de la propuesta
+
+| Campo obligatorio | Contenido |
+| --- | --- |
+| `id` | Identificador estable igual al nombre del archivo sin extensión. Usa minúsculas sin tildes, números y guiones simples entre palabras, hasta 100 caracteres. Aplica la misma regla a los identificadores de fuentes y organizaciones. |
+| `title` | Título neutral, hasta 120 caracteres. |
+| `summary` | Resumen atribuido que distinga lo informado de lo confirmado. |
+| `impactInChile` | Qué indica que el hecho pudo afectar a personas en Chile y quién lo informa. |
+| `organizations` | Lista de una o más organizaciones, cada una con `id`, `name`, `sector`, `country` y `ownership` (`public` o `private`). |
+| `sources` | Lista de una o más fuentes con `id`, `title`, `publisher`, `url`, `publishedOn` y `kind` (`original` o `secondary`). La fecha es la de publicación del documento. Una noticia puede ser la única fuente inicial. |
+
+Usa fechas `AAAA-MM-DD`, textos sin espacios en los extremos y enlaces HTTPS públicos en su forma canónica, sin parámetros, fragmentos ni secuencias con `%`. Si no hay una URL estable y segura o falta la fecha, empieza por una conversación. No alteres una dirección si cambia el documento. Cada archivo admite hasta 64 KiB. Reutiliza el mismo identificador y los mismos datos para una fuente u organización compartida.
+
+### Completar la ficha
+
+El paso **Comprobar la propuesta y su historial** de la CI permite revisar el borrador. Mientras falte evidencia o la colección no esté regenerada, **Comprobar requisitos de integración** fallará y el control obligatorio `validate` quedará en rojo. Puedes discutir y completar la ficha en la misma rama. Solo se puede integrar cuando ambos pasos pasen.
+
+- En `facts` incluye una lista de objetos con `fact` y `sourceId`. Acredita `personal_data_breach` e `impact_in_chile` por separado. Cada referencia debe apuntar a una fuente `original` de la misma ficha. Completa en `impactInChile` el alcance realmente acreditado.
+- Añade `recommendedActions` con al menos una acción respaldada. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
+- Para las categorías conocidas, usa `dataCategories` con `category` y `sourceId`. Para las cifras, usa `figures` con `value` entero, `unit` (`people` o `records`), `scope` (`chile`, `global` o `unknown`), `precision` (`confirmed` o `estimated`) y `sourceId`. Cita originales y omite cifras desconocidas.
+- Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. Requiere categorías y fuentes originales. El sitio calcula el nivel.
+- Al preparar la integración, Mantenimiento confirma `publishedOn`, la fecha de publicación de esta versión en el registro. No inventes fechas ni agregues nombres de revisores o decisiones internas.
+
+Con la ficha completa, ejecuta `node verify.mjs --generate` para generar `v3/`, revisa el resultado e incluye los cambios generados en la rama. No edites a mano los consolidados ni los tres JSON de la raíz. Repite los [controles de integración](#antes-de-subir-una-rama). Solo una persona autorizada puede integrar la versión tras la [revisión correspondiente](#de-la-propuesta-a-la-publicación).
+
 ## Investigación documental
 
 Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Distingue lo que informa el medio de lo que está comprobado. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.
@@ -83,7 +117,7 @@ Usa una fila por afirmación y versión del documento. Distingue lo que el emiso
 
 ## Plantilla de ficha
 
-Puedes proponer solo la parte que hayas comprobado. El texto es un borrador público. No lo subas como archivo ni lo incluyas en ramas, commits o solicitudes de cambio.
+Puedes proponer solo la parte que hayas comprobado. Usa esta pauta para la conversación o para preparar [la ficha en JSON](#enviar-una-ficha-por-pr). No subas notas de trabajo ni archivos adjuntos.
 
 ```text
 Título y organizaciones involucradas:
@@ -114,13 +148,13 @@ Para [admitir una ficha](https://github.com/brechas-cl/brechas.cl/blob/main/docs
 
 El [procedimiento privado](https://github.com/brechas-cl/brechas.cl/blob/main/docs/investigacion-privada.md) protege los expedientes, permisos, deliberaciones internas y decisiones. Quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
 
-Cada versión requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación. Ninguna etiqueta, cierre o revisión comunitaria equivale a esas decisiones. Solo se podrán incorporar al registro oficial los campos con permiso adicional expreso de conservación permanente en Git, bajo el contrato de producción y tras la [decisión de apertura](https://github.com/brechas-cl/brechas.cl/blob/main/docs/roadmap.md#condiciones-de-apertura).
+Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectificación privada. Cada versión requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación sobre el mismo contenido, incluido el permiso expreso de conservación permanente por campo. Si cambia un dato o una fuente, repite la revisión. Ninguna etiqueta, prueba automática o revisión comunitaria equivale a esas decisiones. La integración en `main` puede hacerse desde la primera ficha. La [apertura del sitio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/roadmap.md#condiciones-de-apertura) se decide por separado.
 
 ## Correcciones, actualizaciones y retiros
 
-Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan. Una corrección enmienda un error. Una actualización incorpora nuevos antecedentes. Registra la fecha y el motivo del cambio y renueva las tres decisiones para cada nueva versión.
+Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan. Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Edita el archivo vigente, actualiza `publishedOn` y agrega al final de `changes` un objeto con `date` igual a esa fecha, `kind`, `reason` y `scope`. Conserva los cambios anteriores y renueva las tres decisiones por versión.
 
-Ante una exposición personal o la pérdida de autorización, corresponde retirar la ficha de inmediato y comprobar las salidas y copias bajo control del proyecto. No reproduzcas lo retirado al explicar el cambio. Consulta la [política de transparencia](https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md).
+Ante una exposición personal o la pérdida de autorización, limita el acceso de inmediato. Para retirar una ficha elimina su archivo, ejecuta `node verify.mjs --generate` y tramita la integración urgente, aunque la colección quede vacía. Actualiza la revisión del sitio y comprueba las salidas y copias bajo control del proyecto. No reproduzcas lo retirado. El historial puede persistir: sigue [SECURITY.md](SECURITY.md) y la [política de transparencia](https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md).
 
 ## Contribuciones técnicas a este repositorio
 
@@ -137,7 +171,7 @@ node verify.mjs
 node verify.mjs --history "$(git rev-parse origin/main)"
 ```
 
-La segunda comprobación recorre los commits posteriores a la base. Rechaza cambios en los tres JSON de la versión 1, archivos fuera de la lista permitida y tipos de archivo no admitidos, incluso si se corrigieron después. Si aparece material restringido, detente y sigue [SECURITY.md](SECURITY.md). Borrar un archivo en otro commit no impide divulgarlo al subir la rama. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+La segunda comprobación recorre los commits posteriores a la base. Admite propuestas intermedias y exige la colección completa al final. Rechaza cambios en los tres JSON de la versión 1, archivos fuera de la lista permitida y tipos de archivo no admitidos, incluso si se corrigieron después. Si aparece material restringido, detente y sigue [SECURITY.md](SECURITY.md). Borrar un archivo en otro commit no impide divulgarlo al subir la rama. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
 Los formularios de [propuesta](.github/editorial/propuesta.yml), [actualización](.github/editorial/actualizacion.yml) y [corrección](.github/editorial/correccion.yml) son borradores. La base anterior puede carecer de los tres. Desde el primer commit posterior a esa base, deben estar juntos en `.github/editorial/`. El control rechaza una incorporación parcial y las rutas que activarían los formularios. Para activarlos, los mantenedores deberán revisar las rutas permitidas y la configuración de GitHub.
 
