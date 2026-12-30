@@ -14,7 +14,7 @@ const organization = object({
 });
 const source = object({
   id, title: text, publisher: text, url: { ...text, format: 'uri', pattern: '^https://' },
-  publishedOn: date, kind: choice('original', 'secondary'),
+  publishedOn: date, kind: choice('original', 'secondary', 'information_request'),
 });
 const card = object({
   id, title: { ...text, maxLength: 120 }, summary: text, impactInChile: text,

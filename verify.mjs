@@ -53,6 +53,7 @@ const files = [
   '.github/workflows/validate.yml',
 ];
 const generated = [...artifacts([]).keys()];
+const initialEmptyTree = '6d1215ae02fae30a8a09da310fc017eea239d629';
 const production = ['cards.mjs', ...generated];
 const directories = new Set(['.github', '.github/workflows', '.github/editorial', 'fichas', 'v3']);
 
@@ -149,6 +150,8 @@ function checkCommit(commit, baseline, proposal, head = false) {
     }
   }
   if (legacy) return { blobs, entries: [] };
+  if (!head && baseline && !baseline.blobs.has('cards.mjs') && !cards.length &&
+      git('rev-parse', `${commit}:v3`).trim() === initialEmptyTree) return;
   if (head && cards.filter((path) => !baseline.blobs.has(path)).length > 1) {
     throw new CardError('Propón un solo incidente nuevo por PR.');
   }

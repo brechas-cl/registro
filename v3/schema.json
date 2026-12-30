@@ -118,7 +118,8 @@
           "kind": {
             "enum": [
               "original",
-              "secondary"
+              "secondary",
+              "information_request"
             ]
           }
         }
