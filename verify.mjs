@@ -113,6 +113,11 @@ function git(...args) {
   });
 }
 
+function inheritsCollection(commit) {
+  const parents = git('rev-list', '--parents', '-n', '1', commit).trim().split(' ').slice(1);
+  return parents.some((parent) => !git('diff', '--name-only', parent, commit, '--', 'v3/'));
+}
+
 function checkCommit(commit, baseline, proposal) {
   const remaining = new Set([...files, ...production]);
   const blobs = new Map();
@@ -146,8 +151,7 @@ function checkCommit(commit, baseline, proposal) {
   if (legacy) return { blobs, entries: [] };
   const read = (path) => Buffer.from(git('cat-file', 'blob', blobs.get(path)));
   const entries = collect(cards, read, proposal);
-  const unchanged = generated.every((path) => blobs.get(path) === baseline?.blobs.get(path));
-  if (!proposal || !unchanged) {
+  if (!proposal || !inheritsCollection(commit)) {
     if (proposal) checkCollection(entries, false);
     for (const [path, bytes] of artifacts(entries)) {
       if (!read(path).equals(bytes)) throw new CardError('La colección no coincide con las fichas en un commit.');
