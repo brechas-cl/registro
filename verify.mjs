@@ -56,7 +56,7 @@ const files = [
 ];
 const schemaPath = 'v3/schema.json';
 const production = ['cards.mjs', schemaPath];
-const testPath = 'verify.test.mjs';
+const optionalFiles = new Set(['verify.test.mjs', 'v1/schema.json']);
 const retiredSnapshots = ['v3/registry.json', 'v3/manifest.json'];
 const initialEmptyTrees = new Set([
   '6d1215ae02fae30a8a09da310fc017eea239d629',
@@ -64,7 +64,7 @@ const initialEmptyTrees = new Set([
 ]);
 const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
-  '.github', '.github/workflows', '.github/editorial', 'fichas', 'v3',
+  '.github', '.github/workflows', '.github/editorial', 'fichas', 'v1', 'v3',
 ]);
 
 function checkTree(prefix, remaining, cards) {
@@ -78,7 +78,7 @@ function checkTree(prefix, remaining, cards) {
       checkTree(path + '/', remaining, cards);
     } else if (entry.isFile() && cardPath.test(path)) {
       cards.push(path);
-    } else if (!entry.isFile() || (path !== testPath && !remaining.delete(path))) {
+    } else if (!entry.isFile() || (!optionalFiles.has(path) && !remaining.delete(path))) {
       throw new Error();
     }
   }
@@ -204,7 +204,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
-    else if (path !== testPath && !remaining.delete(path)) throw new Error();
+    else if (!optionalFiles.has(path) && !remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.

@@ -765,7 +765,7 @@
       },
       "minItems": 0,
       "uniqueItems": true,
-      "description": "Cifras de alcance y colectivo documentados. Usa scope: chile para todo Chile y scope: global para el alcance mundial. Usa scope: territory para otros países, regiones o comunas. Al verificar los nombres reservados para Chile, ignora diferencias de mayúsculas, tildes y espacios. No sumes cifras solapadas, estimaciones ni unidades diferentes."
+      "description": "Cifras de alcance y colectivo documentados. Usa scope: chile para todo Chile y scope: global para el alcance mundial. Usa scope: territory para otros países, regiones o comunas. Para detectar los nombres y códigos reservados para Chile, compara solo letras y números, sin distinguir mayúsculas ni tildes. C.L. equivale a CL y requiere scope: chile. No sumes cifras solapadas, estimaciones ni unidades diferentes."
     },
     "risk": {
       "type": "object",

@@ -97,6 +97,35 @@ test('the editorial skill must remain present and nonempty after its introductio
   verify(base, { proposalError: /no cumple el contrato/ });
 });
 
+test('the draft schema is optional in the working tree, base and history', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  const directory = join(cwd, 'v1');
+  const path = join(directory, 'schema.json');
+  mkdirSync(directory);
+  writeFileSync(path, '{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"}\n');
+  const withDraft = commit({});
+  verify(base);
+  rmSync(path);
+  commit({});
+  verify(base);
+  verify(withDraft);
+});
+
+test('other files in the draft directory are rejected locally and in history', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  const directory = join(cwd, 'v1');
+  const path = join(directory, 'notes.md');
+  mkdirSync(directory);
+  writeFileSync(path, '');
+  verify(base, { proposalError: /no cumple el contrato/ });
+  commit({});
+  rmSync(path);
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
+});
+
 test('an addition cannot include an otherwise valid correction', (t) => {
   const { commit, verify } = repository(t);
   const base = commit({ a: card });
