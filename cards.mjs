@@ -74,8 +74,8 @@ function allowedContent(value, rule) {
 }
 
 function checkString(value, rule) {
-  if (typeof value !== 'string' || value !== value.trim() || !/[\p{L}\p{N}]/u.test(value) ||
-      !allowedContent(value, rule)) return false;
+  if (typeof value !== 'string' || value !== value.trim() ||
+      !/(?!\p{Default_Ignorable_Code_Point})[\p{L}\p{N}]/u.test(value) || !allowedContent(value, rule)) return false;
   if (value.length > rule.maxLength || (rule.pattern && !new RegExp(rule.pattern).test(value))) return false;
   if (rule.format === 'date') {
     const day = new Date(value);

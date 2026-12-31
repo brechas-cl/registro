@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Probar el validador con datos sintéticos
+        run: node --test verify.test.mjs
       - if: github.event_name == 'pull_request'
         id: review
         name: Comprobar la propuesta y su historial

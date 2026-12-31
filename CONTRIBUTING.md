@@ -48,7 +48,7 @@ Copia este bloque completo. Es una plantilla en formato JSON: escribe **solo ent
 | `name` dentro de `organizations` | Nombre de la organización. |
 | `url` dentro de `sources` | Enlace público directo a la noticia o al documento. |
 
-Usa «comillas latinas» para citar dentro del texto y evita espacios al principio o al final. Copia el enlace HTTPS desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si no cumple esos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. No recortes la dirección si eso cambia el destino.
+Cada texto debe incluir al menos una letra o un número visible. Usa «comillas latinas» para citar dentro del texto y evita espacios al principio o al final. Copia el enlace HTTPS desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si no cumple esos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. No recortes la dirección si eso cambia el destino.
 
 ### Guardar el borrador en GitHub
 
@@ -82,7 +82,7 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 - Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. Requiere categorías y fuentes originales. El sitio calcula el nivel.
 - Al preparar la integración, Mantenimiento confirma `publishedOn`, la fecha de publicación de esta versión en el registro. No inventes fechas ni agregues nombres de revisores o decisiones internas.
 
-Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin historial previo en `changes`. Omite los datos opcionales desconocidos. No tienes que generar otros archivos.
+Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin historial previo en `changes`. Si necesitas corregir o retirar otra ficha, hazlo en una PR aparte. Omite los datos opcionales desconocidos. No tienes que generar otros archivos.
 
 ## Investigación documental
 
@@ -178,6 +178,8 @@ Para reincorporar una ficha, usa la misma ruta y solo el texto autorizado de nue
 ## Contribuciones técnicas a este repositorio
 
 Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. Solo si modificas el contrato en `cards.mjs`, actualiza `v3/schema.json` con `node verify.mjs --schema`. Los tres JSON históricos v1 de la raíz se mantienen intactos. V2 corresponde al ensayo del sitio.
+
+Para probar el validador, ejecuta `node --test verify.test.mjs` con Node.js 24 y Git. Las pruebas usan datos sintéticos y repositorios temporales para comprobar altas, correcciones, retiros, historial, referencias compartidas y textos Unicode. Funcionan con la colección vacía, sin instalar dependencias ni descargar el sitio. GitHub Actions ejecuta el mismo comando en cada PR y al integrar en `main`.
 
 `@KroderDev` es el responsable de la revisión técnica indicada en `.github/CODEOWNERS`. Esa revisión y la verificación automática no constituyen aprobación editorial.
 

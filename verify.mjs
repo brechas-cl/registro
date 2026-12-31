@@ -54,6 +54,7 @@ const files = [
 ];
 const schemaPath = 'v3/schema.json';
 const production = ['cards.mjs', schemaPath];
+const testPath = 'verify.test.mjs';
 const retiredSnapshots = ['v3/registry.json', 'v3/manifest.json'];
 const initialEmptyTrees = new Set([
   '6d1215ae02fae30a8a09da310fc017eea239d629',
@@ -72,7 +73,7 @@ function checkTree(prefix, remaining, cards) {
       checkTree(path + '/', remaining, cards);
     } else if (entry.isFile() && cardPath.test(path)) {
       cards.push(path);
-    } else if (!entry.isFile() || !remaining.delete(path)) {
+    } else if (!entry.isFile() || (path !== testPath && !remaining.delete(path))) {
       throw new Error();
     }
   }
@@ -132,13 +133,23 @@ function git(...args) {
   return gitBytes(...args).toString('utf8');
 }
 
+function checkAdditions(previous, current, cards) {
+  const added = cards.filter((path) => !previous.has(path));
+  if (added.length > 1) throw new CardError('Propón un solo incidente nuevo por PR.');
+  if (!added.length) return;
+  for (const [path, id] of previous) {
+    if (!cardPath.test(path)) continue;
+    if (!current.has(path)) {
+      throw new CardError('Conserva el nombre de la ficha al corregirla. Tramita los retiros por separado.');
+    }
+    if (current.get(path) !== id) {
+      throw new CardError('Para un alta, edita solo la ficha nueva. Propón los cambios a otras fichas en otra PR.');
+    }
+  }
+}
+
 function checkVersions(base, previous, entries) {
   const active = new Map(previous.map((entry) => [entry.id, entry]));
-  const added = entries.filter(({ id }) => !active.has(id));
-  if (added.length > 1) throw new CardError('Propón un solo incidente nuevo por PR.');
-  if (added.length && entries.length !== previous.length + 1) {
-    throw new CardError('Conserva el nombre de la ficha al corregirla. Tramita los retiros por separado.');
-  }
   const sourceIds = new Map(previous.flatMap(({ sources }) => sources.map(({ url, id }) => [url, id])));
   for (const entry of entries) {
     if (entry.sources.some(({ url, id }) => sourceIds.has(url) && sourceIds.get(url) !== id)) {
@@ -185,7 +196,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
-    else if (!remaining.delete(path)) throw new Error();
+    else if (path !== testPath && !remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.
@@ -208,9 +219,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
     if (cards.length || !initialEmptyTrees.has(git('rev-parse', `${commit}:v3`).trim())) throw new Error();
     return;
   }
-  if (head && cards.filter((path) => !baseline.blobs.has(path)).length > 1) {
-    throw new CardError('Propón un solo incidente nuevo por PR.');
-  }
+  if (head) checkAdditions(baseline.blobs, blobs, cards);
   const read = (path) => gitBytes('cat-file', 'blob', blobs.get(path));
   if (baseline && !head) {
     for (const path of cards) {
