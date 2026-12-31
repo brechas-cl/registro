@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { checkCollection, readCard } from './cards.mjs';
 
+const editorialSkill = '.agents/skills/brechas-editorial/SKILL.md';
 const card = {
   title: 'Título', summary: 'Resumen', impactInChile: 'Alcance',
   organizations: [{ id: 'org', name: 'Organización' }],
@@ -29,7 +30,7 @@ function repository(t) {
   git('init', '-q');
   for (const path of [
     'verify.mjs', 'cards.mjs', 'v3/schema.json', 'manifest.json', 'registry.json', 'schema.json',
-    'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
+    'AGENTS.md', editorialSkill, 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
     '.github/pull_request_template.md', '.github/workflows/validate.yml',
   ]) {
     mkdirSync(join(cwd, dirname(path)), { recursive: true });
@@ -56,8 +57,45 @@ function repository(t) {
       if (error) assert.match(stderr, error);
     }
   }
-  return { commit, verify };
+  return { cwd, commit, verify };
 }
+
+test('the editorial skill can be introduced after earlier commits on the same branch', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const path = join(cwd, editorialSkill);
+  rmSync(path);
+  const base = commit({});
+  commit({ a: card });
+  copyFileSync(join(import.meta.dirname, editorialSkill), path);
+  commit({});
+  verify(base);
+});
+
+test('files next to the editorial skill are rejected locally and in earlier commits', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  const path = join(cwd, dirname(editorialSkill), 'notes.md');
+  writeFileSync(path, 'Notes');
+  verify(base, { proposalError: /no cumple el contrato/ });
+  commit({});
+  rmSync(path);
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
+});
+
+test('the editorial skill must remain present and nonempty after its introduction', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  const path = join(cwd, editorialSkill);
+  rmSync(path);
+  verify(base, { proposalError: /no cumple el contrato/ });
+  writeFileSync(path, ' \n');
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
+  copyFileSync(join(import.meta.dirname, editorialSkill), path);
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
+});
 
 test('an addition cannot include an otherwise valid correction', (t) => {
   const { commit, verify } = repository(t);
