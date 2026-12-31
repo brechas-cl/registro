@@ -16,7 +16,7 @@ La conversación es pública desde el primer mensaje. Describe categorías de da
 
 ## Enviar una ficha por PR
 
-Propón un incidente por PR. Si ya existe, actualiza la ficha o colabora en el PR abierto. Antes de subir una rama, corrobora el indicio de impacto local en la fuente y revisa el [destino del enlace](SECURITY.md). Si te ayuda [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
+Propón un incidente por PR. Busca la organización entre [las PR abiertas y cerradas](https://github.com/brechas-cl/registro/pulls?q=is%3Apr). Si encuentras el mismo incidente, actualiza la ficha o colabora en la PR abierta. Antes de subir una rama, corrobora el indicio de impacto local en la fuente y revisa el [destino del enlace](SECURITY.md). Si te ayuda [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
 
 1. Copia esta plantilla y [crea un archivo en GitHub](https://github.com/brechas-cl/registro/new/main). Si GitHub te ofrece crear una copia del repositorio (*fork*), acepta. No necesitas instalar nada.
 2. Escribe `fichas/<id>.json` como ruta. Reemplaza `<id>` por un nombre estable de hasta 100 caracteres con minúsculas sin tildes, números y guiones simples entre palabras. Pega la plantilla y completa los cuatro campos.
@@ -43,17 +43,17 @@ Propón un incidente por PR. Si ya existe, actualiza la ficha o colabora en el P
 | `organizations` | Lista de objetos con `name`, el nombre de cada organización. |
 | `sources` | Lista de objetos con `url`, el enlace público seguro. Puede ser una noticia. |
 
-Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y directo desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si la dirección no cumple estos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. Cada archivo admite hasta 64 KiB. Omite los datos que aún no conozcas.
+Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y directo desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si apunta a la portada, puede terminar con o sin `/`. Si la dirección no cumple estos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. Cada archivo admite hasta 64 KiB. Omite los datos que aún no conozcas.
 
 ### Completar la ficha
 
-En la pestaña **Checks** de la PR, abre `proposal` y revisa el resumen:
+En la pestaña **Checks** de la PR, abre `proposal` de la última versión que guardaste y revisa el resumen:
 
 - **`proposal` pasó:** ya puedes pedir revisión. Si faltan datos, el resumen los enumera. Es normal que GitHub muestre `pendiente` como omitido y que `validate` todavía no aparezca entre las comprobaciones ejecutadas.
 - **`proposal` falló:** revisa el mensaje. Para corregir el texto, una fecha, el tipo de fuente o una coma final, edita la ficha en la misma rama y guarda los cambios. GitHub repetirá la comprobación.
 - **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Comprueba la versión completa. Si falla, corrige lo indicado en la misma PR.
 
-Mantenimiento te ayuda a completar las referencias y confirma la fecha. Si trabajas desde un fork, puedes permitir que editen tu rama. Si prefieres editarla tú, pide que te sugieran los cambios en la PR y guárdalos en esa misma rama.
+Mantenimiento te ayuda a completar las referencias y confirma `publishedOn`, la fecha de publicación de la ficha. Si trabajas desde un fork, puedes permitir que editen tu rama. Si prefieres editarla tú, pide que te sugieran los cambios en la PR y guárdalos en esa misma rama.
 
 Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURITY.md](SECURITY.md). Corregir la ficha no borra lo que ya se compartió.
 
@@ -62,7 +62,7 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 - Completa el [esquema de producción](v3/schema.json) con un `title` neutral de hasta 120 caracteres. El nombre del archivo sin extensión identifica la ficha. Si incluyes `id`, debe coincidir. Usa fechas `AAAA-MM-DD`.
 - Agrega `id` a cada organización. `sector`, `country` y `ownership` (`public` o `private`) son opcionales. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización.
 - En `facts` incluye una lista de objetos con `fact` y `sourceId`. Acredita `personal_data_breach` e `impact_in_chile` por separado. Cada referencia debe apuntar a una fuente `original` de la misma ficha. Completa en `impactInChile` el alcance realmente acreditado.
-- Añade `recommendedActions` con al menos una acción respaldada. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
+- Puedes dejar `recommendedActions` vacío mientras investigas. Para integrar la ficha, añade al menos una acción respaldada. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
 - Para las categorías conocidas, usa `dataCategories` con `category` y `sourceId`. Para las cifras, usa `figures` con `value` entero, `unit` (`people` o `records`), `scope` (`chile`, `global` o `unknown`), `precision` (`confirmed` o `estimated`) y `sourceId`. Cita originales y omite cifras desconocidas.
 - Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. Requiere categorías y fuentes originales. El sitio calcula el nivel.
 - Al preparar la integración, Mantenimiento confirma `publishedOn`, la fecha de publicación de esta versión en el registro. No inventes fechas ni agregues nombres de revisores o decisiones internas.

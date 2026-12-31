@@ -36,6 +36,7 @@ const card = object({
 }, ['title', 'summary', 'impactInChile', 'organizations', 'sources', 'facts', 'publishedOn', 'recommendedActions']);
 const draft = object({
   ...card.properties,
+  recommendedActions: list(text),
   organizations: list(object(organization.properties, ['name']), 1),
   sources: list(object(source.properties, ['url']), 1),
 }, ['summary', 'impactInChile', 'organizations', 'sources']);
@@ -81,12 +82,17 @@ function checkString(value, rule) {
     return /^[1-9]\d{3}-\d\d-\d\d$/.test(value) && !isNaN(day) &&
       day.toISOString().startsWith(value) && day <= new Date();
   }
-  return rule.format !== 'uri' || URL.parse(value).href === value;
+  if (rule.format !== 'uri') return true;
+  const url = URL.parse(value);
+  return url.href === value || url.origin === value;
 }
 
 function validate(rule, value, field) {
   const message = `Revisa ${field}: valor ausente, no permitido o repetido.`;
   if (value === undefined) {
+    if (field.startsWith('ficha.figures[')) {
+      throw new CardError(`Falta ${field}. Si no puedes respaldar la cifra completa, omítela por ahora.`);
+    }
     throw new CardError(field === 'ficha.publishedOn'
       ? 'Mantenimiento debe confirmar publishedOn antes de integrar. Ya puedes pedir revisión.'
       : `Falta ${field}. Consulta los campos de la ficha en CONTRIBUTING.md.`);
@@ -120,7 +126,7 @@ function validate(rule, value, field) {
 }
 
 function historicalPunctuation(raw) {
-  const tokens = /(:\s*"[^"\\,{}\[\]:\r\n]*(?:: +)?)"([\p{L}\p{N}][\p{L}\p{N} .-]*)"([^"\\,{}\[\]:\r\n]*")(?=\s*[,}])|"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/gu;
+  const tokens = /(:\s*"(?:[^"\\,{}\[\]:\r\n]|,(?= ))*(?:: +)?)"([\p{L}\p{N}][\p{L}\p{N} .-]*)"((?:[^"\\,{}\[\]:\r\n]|,(?= ))*")(?=\s*[,}])|"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/gu;
   return raw.replace(tokens, (token, start, words, end) => {
     if (start) return `${start}\\"${words}\\"${end}`;
     return token === ',' ? '' : token;
@@ -133,8 +139,9 @@ function parseCard(bytes, historical = false) {
     const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     const raw = historical ? historicalPunctuation(decoded) : decoded;
     const entry = JSON.parse(raw);
-    const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => part.startsWith('"') ? part : '');
-    requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas ni escapes redundantes.');
+    const compact = raw.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\s+/g,
+      (part) => part.trim().replace(/\.0+$/, ''));
+    requireValid(compact === JSON.stringify(entry), 'Usa enteros sin exponentes y JSON sin claves duplicadas ni escapes redundantes.');
     return entry;
   } catch (error) {
     if (error instanceof CardError) throw error;
@@ -166,6 +173,7 @@ export function checkHistoricalCard(bytes) {
 export function readCard(path, bytes) {
   const entry = parseCard(bytes);
   validate(draft, entry, 'ficha');
+  for (const source of entry.sources) source.url = new URL(source.url).href;
   const filename = path.slice('fichas/'.length, -'.json'.length);
   requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
     'Usa un nombre de archivo válido que coincida con id si está presente.');
@@ -174,6 +182,7 @@ export function readCard(path, bytes) {
 
 export function pendingFields(entries) {
   const pending = new Set();
+  const sharedSources = new Map();
   for (const entry of entries) {
     for (const field of card.required) {
       if (!Object.hasOwn(entry, field) && field !== 'facts') pending.add(field);
@@ -186,6 +195,15 @@ export function pendingFields(entries) {
     for (const fact of requiredFacts) {
       if (!entry.facts?.some((item) => item.fact === fact)) pending.add(`facts: ${fact}`);
     }
+    for (const item of entry.sources) {
+      if (!source.required.every((key) => Object.hasOwn(item, key))) continue;
+      if (sharedSources.has(item.id) && !isDeepStrictEqual(sharedSources.get(item.id), item)) {
+        pending.add('sources: unificar los datos de la fuente compartida entre fichas');
+      }
+      sharedSources.set(item.id, item);
+    }
+    if (entry.sources.every((item) => item.kind && item.kind !== 'original')) pending.add('fuente original');
+    if (!entry.recommendedActions?.length) pending.add('recommendedActions');
     if (!entry.risk && !entry.uncertainty) pending.add('uncertainty');
   }
   return [...pending];
@@ -197,12 +215,13 @@ export function checkCollection(entries, proposal) {
   const urls = new Map();
   for (const entry of entries) {
     if (!proposal) validate(card, entry, 'ficha');
-    for (const [items, known] of [[entry.organizations, organizations], [entry.sources, sources]]) {
+    for (const [items, known, field] of [[entry.organizations, organizations, 'organizations'], [entry.sources, sources, 'sources']]) {
       const seen = new Set();
       for (const item of items) {
         if (!item.id) continue;
-        requireValid(!seen.has(item.id) && (proposal || !known.has(item.id) || isDeepStrictEqual(known.get(item.id), item)),
-          'Los identificadores deben ser únicos en cada ficha y coherentes entre fichas.');
+        requireValid(!seen.has(item.id), `No repitas un id en ${field} de la misma ficha.`);
+        requireValid(proposal || !known.has(item.id) || isDeepStrictEqual(known.get(item.id), item),
+          `Revisa ${field}: otra ficha usa el mismo id con datos distintos. Si cambió la referencia, actualiza todas las fichas que la usan.`);
         seen.add(item.id);
         known.set(item.id, item);
       }
@@ -215,7 +234,10 @@ export function checkCollection(entries, proposal) {
     const originals = new Set(entry.sources.filter((s) => s.id && s.kind === 'original').map((s) => s.id));
     const { facts = [], dataCategories = [], figures = [], changes = [], risk, publishedOn } = entry;
     for (const item of [...facts, ...dataCategories, ...figures]) {
-      requireValid(originals.has(item.sourceId), 'Cada hecho, categoría y cifra debe citar un original de la ficha.');
+      const reference = entry.sources.find((s) => s.id === item.sourceId);
+      requireValid(reference, 'Revisa sourceId: debe coincidir con el id de una fuente de esta ficha.');
+      requireValid(reference.kind, 'Indica el tipo de la fuente citada en sources.kind. Si aún no lo conoces, omite el dato que la cita.');
+      requireValid(originals.has(item.sourceId), 'Cada hecho, categoría y cifra debe citar una fuente original. Una noticia o solicitud de antecedentes no basta.');
     }
     for (const figure of figures) {
       requireValid(!(figure.scope === 'chile' && figure.unit === 'people' &&
