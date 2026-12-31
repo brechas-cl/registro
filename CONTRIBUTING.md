@@ -165,7 +165,7 @@ Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectif
 
 ## Correcciones, actualizaciones y retiros
 
-Si detectas un error o encuentras nuevos antecedentes, puedes [avisar en una Issue](https://github.com/brechas-cl/registro/issues/new) con la fuente pública. Si prefieres proponer el cambio, abre la ficha vigente, pulsa el lápiz y conserva el nombre del archivo. Guarda tus cambios en una rama nueva y [abre la PR](#guardar-el-borrador-en-github).
+Si detectas un error o encuentras nuevos antecedentes, puedes [avisar en una Issue](https://github.com/brechas-cl/registro/issues/new) con la fuente pública. Si prefieres proponer el cambio, abre la ficha vigente, pulsa el lápiz y conserva el nombre del archivo. Guarda tus cambios en una rama nueva y sigue el [paso 5 para abrir la PR](#guardar-el-borrador-en-github).
 
 Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan y actualiza las afectadas en la misma PR. El límite de un incidente por PR se aplica a las altas.
 
@@ -194,7 +194,7 @@ En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda c
 
 El control rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
-Para migrar, integra primero el productor v3 y verifica su colección vacía. Comprueba la compatibilidad del sitio antes de seleccionar una revisión para la web. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior. Consulta el [procedimiento de adquisición](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md).
+Para migrar, integra primero el productor v3 y verifica su colección vacía. Antes de seleccionar una revisión para la web, comprueba que el [procedimiento de adquisición del sitio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md) y el código de `main` ya lean directamente `fichas/<id>.json`. Mientras requieran una colección y un manifiesto globales de v3, deja `BRECHAS_REGISTRY_REVISION` sin definir para usar la copia histórica vacía. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior.
 
 ### Controles del repositorio
 
