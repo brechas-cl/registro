@@ -174,6 +174,8 @@ export function readCard(path, bytes) {
   const entry = parseCard(bytes);
   validate(draft, entry, 'ficha');
   for (const source of entry.sources) source.url = new URL(source.url).href;
+  requireValid(new Set(entry.sources.map(({ url }) => url)).size === entry.sources.length,
+    'Hay un enlace repetido en sources. Cita cada documento una sola vez en la ficha.');
   const filename = path.slice('fichas/'.length, -'.json'.length);
   requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
     'Usa un nombre de archivo válido que coincida con id si está presente.');
