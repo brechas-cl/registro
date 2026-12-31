@@ -133,7 +133,8 @@ function checkVersions(base, previous, entries) {
       const path = `fichas/${entry.id}.json`;
       const removal = git('log', '--first-parent', '--diff-filter=D', '-1', '--format=%H', base, '--', path).trim();
       if (removal) {
-        const { publishedOn } = JSON.parse(git('cat-file', 'blob', `${removal}^:${path}`));
+        const removed = git('cat-file', 'blob', `${removal}^:${path}`);
+        const { publishedOn } = JSON.parse(removed.replace(/^\uFEFF/, ''));
         if (!publishedOn || entry.publishedOn <= publishedOn) {
           throw new CardError('Ficha retirada: confirma una nueva fecha de publicación posterior a la anterior.');
         }

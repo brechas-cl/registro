@@ -76,7 +76,7 @@ function checkString(value, rule) {
   if (rule.format === 'uri') {
     const url = URL.parse(value);
     return url && url.href === value && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(url.hostname) &&
-      !url.username && !url.password && !url.port && !/[?#;%]/.test(value);
+      !url.username && !url.password && !url.port && !/[?#;%&]/.test(value);
   }
   return !value.includes('://');
 }
@@ -84,6 +84,7 @@ function checkString(value, rule) {
 function validate(rule, value, field, intermediate = false) {
   const message = `Revisa ${field}: valor ausente, no permitido o repetido.`;
   if (intermediate) {
+    if (typeof value === 'string') value = value.replace(/^ +| +$/g, '');
     if (value === '' || value === null) return;
     if (rule.format === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return;
   }
@@ -95,7 +96,7 @@ function validate(rule, value, field, intermediate = false) {
   if (rule.enum) return requireValid(rule.enum.includes(value), message);
   switch (rule.type) {
     case 'string': return requireValid(checkString(value, rule), rule.format === 'uri'
-      ? `Revisa ${field}: usa un enlace HTTPS público y directo, sin parámetros ni fragmentos.`
+      ? `Revisa ${field}: usa un enlace HTTPS público y directo, sin ?, #, ;, % ni &.`
       : rule.format === 'date' ? `Revisa ${field}: usa una fecha real AAAA-MM-DD, no futura.` : message);
     case 'integer': return requireValid(Number.isSafeInteger(value) && value >= rule.minimum, message);
     case 'array':
