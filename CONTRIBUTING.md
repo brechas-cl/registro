@@ -2,24 +2,35 @@
 
 ## Tu primer aporte
 
-**Puedes proponer un incidente si hay indicios de que afectó o pudo afectar a personas en Chile.** Basta con una noticia, un aviso público de la organización o un comunicado de una autoridad que dé cuenta de ese vínculo.
+¿Encontraste una noticia, un aviso de una organización o un comunicado de una autoridad? **Puedes aportar el enlace aunque todavía falten fechas, cifras o documentos originales.** Solo necesitas una cuenta de GitHub y un navegador.
 
-Si el incidente es internacional, explica en una frase qué dato apunta a un posible impacto en Chile. Por ejemplo, la fuente puede indicar que la exposición abarca a todos los usuarios de un servicio en América Latina. Si el servicio se usa en Chile, puedes proponer el incidente aunque la fuente no nombre al país. No basta con que la organización opere en Chile ni con citar una cifra mundial.
+1. [Busca la organización en Discussions](https://github.com/brechas-cl/registro/discussions), el foro del registro. Compara las fechas y lo ocurrido: una organización puede tener más de un incidente.
+2. **Si ya se habla del mismo hecho**, comenta en esa conversación. Pega el enlace y explica qué confirma, qué contradice o qué pregunta deja abierta. Con eso basta.
+3. **Si el hecho es nuevo**, [abre una conversación en General](https://github.com/brechas-cl/registro/discussions/new?category=general). Escribe un título neutral con el nombre de la organización y completa estas tres líneas en el mensaje:
 
-Elige dónde aportar. Puedes empezar por cualquiera de estas vías:
+```text
+Organización:
+Enlace a la fuente pública:
+¿Qué dice la fuente que indica que el incidente pudo afectar a personas en Chile?
+```
 
-- **[Discussions](https://github.com/brechas-cl/registro/discussions):** busca la organización y suma antecedentes. Para un hecho nuevo, [inicia una investigación en General](https://github.com/brechas-cl/registro/discussions/new?category=general) con la organización, un enlace público seguro y el indicio de impacto en Chile. Usa Ideas para criterios editoriales y Q&A para preguntas.
-- **[Issues](https://github.com/brechas-cl/registro/issues/new):** señala un error concreto o una mejora pendiente. Indica qué cambiar y por qué.
-- **[PR](#enviar-una-ficha-por-pr):** propone una ficha, actualización o corrección directamente. Si necesitas ayuda, abre el mismo PR como borrador.
+Si la noticia es internacional, identifica al grupo que podría incluir a personas en Chile. Por ejemplo, si la fuente señala que la exposición abarca a todos los usuarios de un servicio en América Latina y el servicio se usa en Chile, explica ese vínculo. La presencia comercial de la organización o una cifra mundial por sí solas no bastan.
 
-La conversación es pública desde el primer mensaje. Describe categorías de datos, nunca valores individuales. No compartas RUT, nombres de víctimas, capturas, adjuntos, credenciales ni enlaces a filtraciones. **[Revisa el enlace y confirma la privacidad](SECURITY.md)** antes de publicar, también al comentar.
+**Antes de publicar, [revisa el texto y el destino del enlace](SECURITY.md#qué-puedes-discutir-en-público).** La conversación es pública. Describe categorías de datos. No compartas RUT, nombres de víctimas, capturas, adjuntos, credenciales, relatos personales ni enlaces a filtraciones.
+
+Puedes dejarlo aquí, [seguir investigando con la comunidad](#investigación-documental) o [redactar una ficha](#enviar-una-ficha-por-pr). Para pedir ayuda usa [Q&A](https://github.com/brechas-cl/registro/discussions/categories/q-a). Para debatir criterios editoriales usa [Ideas](https://github.com/brechas-cl/registro/discussions/categories/ideas). Reserva las [Issues](https://github.com/brechas-cl/registro/issues/new) para errores concretos o mejoras. Si encuentras información personal expuesta, [repórtala sin copiarla](SECURITY.md#si-encuentras-información-expuesta).
 
 ## Enviar una ficha por PR
 
-Propón un incidente por PR. Busca la organización entre [las PR abiertas y cerradas](https://github.com/brechas-cl/registro/pulls?q=is%3Apr). Si encuentras el mismo incidente, actualiza la ficha o colabora en la PR abierta. Antes de subir una rama, corrobora el indicio de impacto local en la fuente y revisa el [destino del enlace](SECURITY.md). Si te ayuda [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
+Una **ficha** resume un incidente y cita sus fuentes. Una **PR** (*pull request*) es una solicitud para incorporar tu propuesta al registro. Puedes abrirla directamente, sin pasar por Discussions ni por Issues. No necesitas instalar nada.
 
-1. Copia esta plantilla y [crea un archivo en GitHub](https://github.com/brechas-cl/registro/new/main). Si GitHub te ofrece crear una copia del repositorio (*fork*), acepta. No necesitas instalar nada.
-2. Escribe `fichas/<id>.json` como ruta. Reemplaza `<id>` por un nombre estable de hasta 100 caracteres con minúsculas sin tildes, números y guiones simples entre palabras. Pega la plantilla y completa los cuatro campos.
+> Si estás leyendo una propuesta de esta guía, comprueba que la [portada de `main`](https://github.com/brechas-cl/registro/tree/main) ya ofrezca **Crear una ficha desde GitHub**. Mientras esa opción no aparezca, [comparte tu aporte en Discussions](#tu-primer-aporte).
+
+Busca la organización entre [las PR abiertas y cerradas](https://github.com/brechas-cl/registro/pulls?q=is%3Apr). Si hay una PR abierta sobre el mismo hecho, colabora allí. Si la ficha ya está en `main`, [actualiza el archivo existente](#correcciones-actualizaciones-y-retiros). Para un incidente nuevo, usa una PR por incidente.
+
+### Campos de la propuesta
+
+Copia este bloque completo. Es una plantilla en formato JSON: escribe **solo entre las comillas vacías**, sin borrar los signos que las rodean.
 
 ```json
 {
@@ -30,28 +41,32 @@ Propón un incidente por PR. Busca la organización entre [las PR abiertas y cer
 }
 ```
 
-3. Usa «comillas latinas» para citar dentro del texto y evita la coma después del último campo. Revisa el texto, los enlaces, el nombre del archivo y los datos del commit antes de pulsar **Propose changes** o **Commit changes**. Usa una rama nueva. Todo lo que envíes puede quedar en Git para siempre, incluso si se rechaza la PR.
-4. Abre la PR hacia `main` de `brechas-cl/registro`. En el menú de **Create pull request**, elige **Create draft pull request** si quieres seguir trabajando. Indica en qué necesitas ayuda. Puedes editar la misma ficha en la rama de la PR y guardar cada cambio ahí.
-5. Cuando el texto se entienda y hayas contrastado las fuentes, pulsa **Ready for review**. Si ya está listo, puedes abrir la PR directamente para revisión. Mantenimiento te ayudará a completar las referencias y confirmará la fecha de publicación en esa misma PR.
-
-### Campos de la propuesta
-
-| Campo obligatorio | Contenido |
+| Dónde escribir | Qué escribir |
 | --- | --- |
-| `summary` | Resumen atribuido que distinga lo informado de lo confirmado. |
-| `impactInChile` | Qué indica que el hecho pudo afectar a personas en Chile y quién lo informa. |
-| `organizations` | Lista de objetos con `name`, el nombre de cada organización. |
-| `sources` | Lista de objetos con `url`, el enlace público seguro. Puede ser una noticia. |
+| `summary` | ¿Qué ocurrió según la fuente? Distingue lo confirmado de lo que aún se investiga. |
+| `impactInChile` | ¿Qué indica un posible impacto en personas en Chile? Señala quién lo informó. |
+| `name` dentro de `organizations` | Nombre de la organización. |
+| `url` dentro de `sources` | Enlace público directo a la noticia o al documento. |
 
-Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y directo desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si apunta a la portada, puede terminar con o sin `/`. Si la dirección no cumple estos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. Cada archivo admite hasta 64 KiB. Omite los datos que aún no conozcas.
+Usa «comillas latinas» para citar dentro del texto y evita espacios al principio o al final. Copia el enlace HTTPS desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si no cumple esos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. No recortes la dirección si eso cambia el destino.
+
+### Guardar el borrador en GitHub
+
+1. [Crea un archivo](https://github.com/brechas-cl/registro/new/main). Si GitHub te ofrece crear un *fork*, acepta. Es una copia del repositorio en tu cuenta donde puedes trabajar sin cambiar el registro oficial. Si no aparece el editor, [crea tu copia](https://github.com/brechas-cl/registro/fork) o abre la que ya tienes y elige **Add file → Create new file**.
+2. En el nombre del archivo escribe `fichas/<id>.json`. Sustituye `<id>` por un nombre breve que distinga el incidente, de hasta 100 caracteres. Usa letras minúsculas sin tildes, números y guiones simples entre palabras. Escribe también `fichas/` aunque la carpeta aún no exista. Pega y completa la plantilla.
+3. **Revisa antes de guardar.** Comprueba el vínculo con Chile, [los enlaces y el texto](SECURITY.md), el nombre del archivo y los datos de autoría. Incluso un borrador o una copia descartada pueden quedar públicos para siempre. Si usas [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
+4. Pulsa **Commit changes** o **Propose changes**. Elige una rama nueva si GitHub te lo pregunta. La rama es el espacio donde guardarás los cambios de esta propuesta. Cada versión guardada se llama *commit*.
+5. Abre la solicitud hacia `main` de `brechas-cl/registro`. Si vuelves a la portada de tu copia, selecciona la rama donde guardaste el archivo y usa **Contribute → Open pull request**. En el menú junto a **Create pull request**, elige **Create draft pull request**. Un borrador permite recibir comentarios mientras sigues trabajando. Indica en la descripción qué falta o en qué necesitas ayuda.
+
+Cuando el texto se entienda y hayas contrastado las fuentes, pulsa **Ready for review** para pedir revisión. Si ya llegaste a ese punto, puedes elegir **Create pull request** directamente. **No necesitas completar la ficha a solas ni inventar una fecha de publicación.**
 
 ### Completar la ficha
 
-En la pestaña **Checks** de la PR, abre `proposal` de la última versión que guardaste y revisa el resumen:
+En la pestaña **Checks** de la PR, abre `proposal` de la última versión que guardaste y revisa el resumen. Para hacer cambios, abre el archivo en la rama de tu propuesta, pulsa el lápiz y guarda en **esa misma rama**. La PR se actualiza sola.
 
-- **`proposal` pasó:** ya puedes pedir revisión. Si faltan datos, el resumen los enumera. Es normal que GitHub muestre `pendiente` como omitido y que `validate` todavía no aparezca entre las comprobaciones ejecutadas.
-- **`proposal` falló:** revisa el mensaje. Para corregir el texto, una fecha, el tipo de fuente o una coma final, edita la ficha en la misma rama y guarda los cambios. GitHub repetirá la comprobación.
-- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Comprueba la versión completa. Si falla, corrige lo indicado en la misma PR.
+- **`proposal` pasó:** la propuesta se puede revisar. El resumen indica qué falta. Mientras falten campos o la PR sea un borrador, es normal que `pendiente` aparezca como omitido y `validate` aún no se ejecute.
+- **`proposal` falló:** revisa el mensaje. Puedes corregir el texto, una fecha, el tipo de fuente o una coma final. Al guardar, GitHub repetirá la comprobación.
+- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Si falla, corrige lo indicado en la misma PR. Si pasa, todavía corresponde a las personas responsables [decidir si integran la ficha](#de-la-propuesta-a-la-publicación).
 
 Mantenimiento te ayuda a completar las referencias y confirma `publishedOn`, la fecha de publicación de la ficha. Si trabajas desde un fork, puedes permitir que editen tu rama. Si prefieres editarla tú, pide que te sugieran los cambios en la PR y guárdalos en esa misma rama.
 
@@ -67,7 +82,7 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 - Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. Requiere categorías y fuentes originales. El sitio calcula el nivel.
 - Al preparar la integración, Mantenimiento confirma `publishedOn`, la fecha de publicación de esta versión en el registro. No inventes fechas ni agregues nombres de revisores o decisiones internas.
 
-La ficha es el único archivo que debes editar. Cuando `validate` pase, una persona autorizada puede integrar la versión tras la [revisión correspondiente](#de-la-propuesta-a-la-publicación).
+Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin historial previo en `changes`. Omite los datos opcionales desconocidos. No tienes que generar otros archivos.
 
 ## Investigación documental
 
@@ -81,7 +96,7 @@ Puedes participar en cualquier conversación sin postular ni esperar una asignac
 4. Contrasta las fechas, unidades, territorios y grados de certeza. Puedes usar la [tabla de contraste](#plantilla-de-contraste-de-fuentes).
 5. Propón un párrafo de la [ficha](#plantilla-de-ficha), justifica el riesgo con la [metodología](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) o revisa una redacción anterior. Si cambia la fuente, indica qué afirmaciones deben revisarse otra vez.
 
-Si hay novedades, indica qué cambió y enlaza la nueva fuente pública. Si detectas un error, señala la sección y propón una corrección fundamentada en una Issue o un PR. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
+Si hay novedades, indica qué cambió y enlaza la nueva fuente pública en la misma conversación. Si detectas un error, señala la sección y propón una corrección fundamentada en una Issue o una PR. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
 
 También puedes revisar el [catálogo de fuentes](https://github.com/brechas-cl/brechas.cl/blob/main/docs/catalogo-fuentes.md) o comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md). Aporta la sección oficial, la fecha de consulta y tu conclusión en la tarea correspondiente de `brechas.cl`, sin incluir casos reales en ese repositorio.
 
@@ -115,7 +130,7 @@ Usa una fila por afirmación y versión del documento. Distingue lo que el emiso
 
 ## Plantilla de ficha
 
-Puedes proponer solo la parte que hayas comprobado. Usa esta pauta para la conversación o para preparar [la ficha en JSON](#enviar-una-ficha-por-pr). No subas notas de trabajo ni archivos adjuntos.
+Esta pauta sirve para ordenar la investigación. Puedes aportar un párrafo en la conversación. Para crear el archivo usa [la plantilla JSON de cuatro campos](#campos-de-la-propuesta). No pegues esta lista en el archivo ni subas notas de trabajo o adjuntos.
 
 ```text
 Título y organizaciones involucradas:
@@ -150,7 +165,11 @@ Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectif
 
 ## Correcciones, actualizaciones y retiros
 
-Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan y actualiza las afectadas en el mismo PR. El límite de un incidente por PR se aplica a las altas. Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Edita el archivo vigente, actualiza `publishedOn` y agrega al final de `changes` un objeto con `date` igual a esa fecha, `kind`, `reason` y `scope`. Conserva los cambios anteriores y renueva las tres decisiones por versión.
+Si detectas un error o encuentras nuevos antecedentes, puedes [avisar en una Issue](https://github.com/brechas-cl/registro/issues/new) con la fuente pública. Si prefieres proponer el cambio, abre la ficha vigente, pulsa el lápiz y conserva el nombre del archivo. Guarda tus cambios en una rama nueva y [abre la PR](#guardar-el-borrador-en-github).
+
+Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan y actualiza las afectadas en la misma PR. El límite de un incidente por PR se aplica a las altas.
+
+Antes de integrar, Mantenimiento confirma `publishedOn` para esta versión. Conserva las entradas anteriores de `changes` y agrega al final un objeto por cambio con `date` igual a esa fecha, `kind`, `reason` y `scope`. Renueva las tres decisiones por versión.
 
 Ante una exposición personal o la pérdida de autorización, limita el acceso de inmediato. Elimina el archivo y tramita el retiro urgente por separado, aunque la colección quede vacía. Actualiza la revisión del sitio y comprueba las salidas y copias bajo control del proyecto. No reproduzcas lo retirado. El historial puede persistir: sigue [SECURITY.md](SECURITY.md) y la [política de transparencia](https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md).
 

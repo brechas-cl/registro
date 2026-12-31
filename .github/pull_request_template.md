@@ -1,10 +1,11 @@
 ## Cambio propuesto
 
-¿Qué propones y en qué necesitas ayuda? No hace falta repetir la ficha. Cuando el texto esté listo, pulsa **Ready for review**. Puedes pedir revisión aunque `validate` esté pendiente. Mantenimiento confirma la fecha antes de integrar.
+¿Qué propones y en qué necesitas ayuda? Si es una ficha, basta con indicar qué falta confirmar. No hace falta repetir el contenido del archivo.
 
 ## Verificación
 
-- En **Checks**, `proposal` indica qué falta para integrar. Si trabajaste localmente, indica los controles que ejecutaste.
+- Para una ficha, revisa **Checks → proposal**. Cuando el texto se entienda y hayas contrastado las fuentes, pulsa **Ready for review** si abriste un borrador. Puedes pedir revisión aunque falten referencias o la fecha que confirma Mantenimiento. `validate` se ejecutará cuando la propuesta esté completa y lista para revisión.
+- Si trabajaste localmente, indica los controles que ejecutaste.
 - [ ] Revisé los archivos, el historial y esta solicitud para su divulgación permanente. No contienen datos personales, ejemplos, adjuntos, credenciales, enlaces a filtraciones ni antecedentes privados.
 
 Si hubo asistencia automatizada, indica qué tareas realizó y qué controles se verificaron, sin copiar conversaciones ni registros de ejecución.

@@ -2,15 +2,22 @@
 
 Este es el repositorio de datos de [brechas.cl](https://github.com/brechas-cl/brechas.cl), una iniciativa ciudadana independiente y gratuita. Documentamos brechas de datos personales que afectan a personas en Chile, incluso cuando la organización tiene su sede en otro país.
 
-**[Buscar conversaciones](https://github.com/brechas-cl/registro/discussions)** · **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr)**
+## ¿Viste una noticia sobre una posible brecha?
 
-¿Viste una noticia sobre un incidente que podría afectar a personas en Chile? Busca primero la organización en Discussions. Si ya se investiga el mismo hecho, **basta con comentar allí para aportar una fuente**. Si es nuevo, [comparte la noticia en General](https://github.com/brechas-cl/registro/discussions/new?category=general). Indica la organización, comparte un enlace público seguro y explica en una frase qué dato apunta a ese vínculo.
+**[Busca la organización en Discussions](https://github.com/brechas-cl/registro/discussions)**, el foro público del registro. Si ya hay una conversación sobre el mismo hecho, comenta con el enlace y explica qué aporta. **Con eso ya contribuiste.**
 
-La comunidad [investiga en público](CONTRIBUTING.md#investigación-documental). Puedes aportar una fuente, hacer una pregunta, contrastar cifras, discutir las consecuencias o revisar un párrafo. No necesitas saber programar, postular ni completar la investigación por tu cuenta.
+Si el hecho es nuevo, [usa la plantilla para compartir una noticia](CONTRIBUTING.md#tu-primer-aporte). Basta con el nombre de la organización, un enlace público seguro y una frase que explique por qué el incidente pudo afectar a personas en Chile.
 
-Para empezar una ficha, [copia la plantilla](CONTRIBUTING.md#enviar-una-ficha-por-pr) y completa cuatro campos en el navegador. Abre una PR como borrador y, cuando el texto esté listo, pulsa **Ready for review**. Puedes ir directo a la PR sin abrir una discusión ni una Issue. Si detectas un error concreto, [abre una Issue](https://github.com/brechas-cl/registro/issues/new) o envía la corrección directamente.
+Para participar necesitas una cuenta de GitHub y un navegador. No necesitas saber programar, pedir una asignación ni terminar la investigación por tu cuenta.
 
 **Protege a las personas afectadas.** Habla de categorías de datos. Nunca publiques RUT, nombres de víctimas, datos de contacto, capturas, credenciales, muestras ni enlaces a filtraciones. Revisa la [política de privacidad y moderación](SECURITY.md) antes de compartir un enlace.
+
+## ¿Quieres seguir colaborando?
+
+- **[Investigar con otras personas](CONTRIBUTING.md#investigación-documental).** Busca el aviso original, contrasta cifras o señala qué falta confirmar.
+- **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr).** Si ya tienes un resumen, puedes proponerlo directamente para revisión. La guía explica cómo completar cuatro campos y guardar el borrador desde el navegador.
+- **[Avisar de un error concreto](https://github.com/brechas-cl/registro/issues/new).** Indica qué habría que corregir y por qué. Si el error expone a alguien, [repórtalo sin reproducirlo](SECURITY.md#si-encuentras-información-expuesta).
+- **[Hacer una pregunta](https://github.com/brechas-cl/registro/discussions/categories/q-a).** Si te atascas, cuéntanos en qué paso necesitas ayuda.
 
 ## Qué documentamos
 
@@ -30,9 +37,9 @@ Consulta la [metodología de verificación y riesgo](https://github.com/brechas-
 
 ## Colección oficial
 
-**Una ficha es un archivo. Una contribución es una PR. El registro oficial es `main`. El historial es Git.**
+**Una ficha es un archivo. Se propone mediante una solicitud de cambio (*pull request* o PR). El registro oficial es `main`. El historial es Git.**
 
-Cada archivo `fichas/<id>.json` en `main` es una ficha aceptada. La carpeta aparecerá con la primera. El sitio lee las fichas de una [revisión exacta autorizada](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md) y genera las descargas. Las propuestas abiertas quedan fuera del registro oficial.
+Solo las fichas que las personas responsables integran en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. El sitio genera las páginas y descargas a partir de una [versión autorizada de la colección](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md).
 
 Consulta la [guía de contribución](CONTRIBUTING.md) y las [instrucciones para agentes](AGENTS.md).
 
