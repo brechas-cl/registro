@@ -124,7 +124,7 @@
           "accessedOn": {
             "type": "string",
             "format": "date",
-            "description": "Fecha de consulta efectiva de la fuente."
+            "description": "Fecha en que se consultó la fuente para esta ficha. Puede variar entre fichas que citan el mismo documento. Excluye este campo al comparar fuentes que comparten un id y conserva la fecha en cada ficha."
           }
         }
       },
@@ -722,7 +722,15 @@
           "territory": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 150
+            "maxLength": 150,
+            "not": {
+              "enum": [
+                "Chile",
+                "República de Chile",
+                "CL",
+                "CHL"
+              ]
+            }
           },
           "period": {
             "$ref": "#/$defs/period"
@@ -757,7 +765,7 @@
       },
       "minItems": 0,
       "uniqueItems": true,
-      "description": "Cifras de alcance y colectivo documentados. No sumar cifras solapadas, estimaciones o unidades diferentes; territory solo para alcance territorial distinto de Chile y global."
+      "description": "Cifras de alcance y colectivo documentados. Usa scope: chile para todo Chile y scope: global para el alcance mundial. Usa scope: territory para otros países, regiones o comunas. Al verificar los nombres reservados para Chile, ignora diferencias de mayúsculas, tildes y espacios. No sumes cifras solapadas, estimaciones ni unidades diferentes."
     },
     "risk": {
       "type": "object",
@@ -835,7 +843,7 @@
           "uniqueItems": true
         }
       },
-      "description": "Evaluar gravedad y exposición de un mismo escenario. Si hay grupos/organizaciones, vincularlos cuando corresponda y verificar que las referencias respaldan el mismo escenario. No usar datos descartados ni rebajar retrospectivamente una exposición confirmada por medidas posteriores."
+      "description": "Evalúa la gravedad y la exposición del mismo escenario. Si el riesgo identifica un grupo, una organización o ambos, exige al menos una categoría confirmed o possible respaldada para ese mismo alcance. Si usas ambos identificadores, deben ser coherentes con la organización del grupo cuando esté documentada. Una categoría sin alcance especificado no respalda por sí sola un riesgo acotado. Las fuentes del daño y de la exposición deben respaldar el mismo escenario. No uses datos descartados ni rebajes retrospectivamente una exposición confirmada por medidas posteriores."
     },
     "changes": {
       "type": "array",
@@ -1436,6 +1444,7 @@
         "type": "array",
         "minItems": 1,
         "contains": {
+          "$comment": "Esta comprobación solo exige una categoría confirmada o posible en la ficha. El validador semántico debe comprobar que el respaldo corresponda al grupo u organización del riesgo.",
           "type": "object",
           "required": [
             "status"
@@ -1634,5 +1643,5 @@
   },
   "title": "brechas.cl — candidato a contrato v4 (borrador)",
   "description": "Propuesta de evolución del contrato v3 del registro público. No aprobada. Requiere migración de categorías y recomendaciones, validación semántica y coordinación con el sitio. No modifica el contrato de propuestas ciudadanas.",
-  "$comment": "Validación adicional obligatoria: IDs únicos por entidad; referencias sourceId, organizationId, groupId y actionId; coherencia de grupos/organizaciones y fuentes por escenario; orden de fechas y páginas; coherencia de origen entre fichas; clasificación de fuentes y contradicciones; exclusión de descartes de métricas, riesgo y recomendaciones derivadas; privacidad y vigencia de enlaces. No se resuelve con JSON Schema estándar. Requiere FormatChecker o equivalente."
+  "$comment": "Validación adicional obligatoria: IDs únicos por entidad; referencias sourceId, organizationId, groupId y actionId; correspondencia de las categorías y fuentes con el alcance del riesgo; comparación de fuentes compartidas sin accessedOn; rechazo de alias nacionales normalizados en territory; orden de fechas y páginas; coherencia de origen entre fichas; clasificación de fuentes y contradicciones; exclusión de descartes de métricas, riesgo y recomendaciones derivadas; privacidad y vigencia de enlaces. No se resuelve con JSON Schema estándar. Requiere FormatChecker o equivalente."
 }
