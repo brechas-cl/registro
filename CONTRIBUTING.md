@@ -198,11 +198,7 @@ El control rechaza cambios en los tres JSON de v1, archivos o campos no admitido
 
 ### Actualización del sitio
 
-Con la [entrega automática](https://github.com/brechas-cl/brechas.cl/blob/main/docs/repositorio.md#preparar-la-entrega) activa, integrar en `main` inicia la publicación en `preview.brechas.cl` y `brechas.cl`. Confirma antes la autorización para ambos dominios. Después de `validate`, `refresh` envía solo el SHA público a la CI del sitio. GitHub procesa los metadatos de la ejecución y de la instalación. El aviso no contiene fichas ni decisiones privadas. Una PR no tiene acceso a la clave del entorno.
-
-Antes de integrar este flujo, comprueba que el sitio ya tenga una versión estable compatible. Administración debe permitir `actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e` y restringir el entorno `site-refresh` a la rama `main`. Usa una GitHub App exclusiva, instalada solo en `brechas-cl/brechas.cl` con permiso de escritura en Actions. Configura en ese entorno la variable `SITE_APP_CLIENT_ID` y el secreto `SITE_APP_PRIVATE_KEY` de la App. No los guardes en archivos del registro.
-
-Comprueba `/registro.txt` en ambos dominios. Si falla el aviso, reintenta el trabajo `refresh` de la revisión vigente. Si falla la compilación, sigue el procedimiento de entrega del sitio. No restaures datos retirados desde una revisión anterior.
+Cuando `validate` confirma un cambio integrado en `main`, `refresh` envía a la CI del sitio solo el SHA del commit. Ambos dominios se actualizan con esa revisión del registro. La vista previa (`preview.brechas.cl`) usa el código de `main` del sitio y producción (`brechas.cl`) usa la última versión estable compatible.
 
 ### Controles del repositorio
 
