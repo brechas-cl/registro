@@ -56,7 +56,8 @@ const files = [
 ];
 const schemaPath = 'v3/schema.json';
 const production = ['cards.mjs', schemaPath];
-const optionalFiles = new Set(['verify.test.mjs', 'v1/schema.json']);
+const draftSchemaPath = 'v1/schema.json';
+const optionalFiles = new Set(['verify.test.mjs', draftSchemaPath]);
 const retiredSnapshots = ['v3/registry.json', 'v3/manifest.json'];
 const initialEmptyTrees = new Set([
   '6d1215ae02fae30a8a09da310fc017eea239d629',
@@ -66,6 +67,14 @@ const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
   '.github', '.github/workflows', '.github/editorial', 'fichas', 'v1', 'v3',
 ]);
+
+function checkDraftSchema(bytes) {
+  try {
+    JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
+    throw new CardError(`Revisa ${draftSchemaPath}: debe contener JSON válido en UTF-8.`);
+  }
+}
 
 function checkTree(prefix, remaining, cards) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
@@ -80,6 +89,8 @@ function checkTree(prefix, remaining, cards) {
       cards.push(path);
     } else if (!entry.isFile() || (!optionalFiles.has(path) && !remaining.delete(path))) {
       throw new Error();
+    } else if (path === draftSchemaPath) {
+      checkDraftSchema(readFileSync(join(root, path)));
     }
   }
 }
@@ -205,6 +216,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
     else if (!optionalFiles.has(path) && !remaining.delete(path)) throw new Error();
+    if (path === draftSchemaPath) checkDraftSchema(gitBytes('cat-file', 'blob', id));
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.

@@ -112,6 +112,23 @@ test('the draft schema is optional in the working tree, base and history', (t) =
   verify(withDraft);
 });
 
+for (const [kind, contents] of [['empty', ''], ['malformed', '{"type":']]) {
+  test(`rejects ${kind} JSON in the draft schema locally and in history`, (t) => {
+    const { cwd, commit, verify } = repository(t);
+    const base = commit({});
+    const directory = join(cwd, 'v1');
+    const path = join(directory, 'schema.json');
+    const proposalError = /v1\/schema\.json: debe contener JSON válido/;
+    mkdirSync(directory);
+    writeFileSync(path, contents);
+    verify(base, { proposalError });
+    commit({});
+    rmSync(path);
+    commit({});
+    verify(base, { proposalError });
+  });
+}
+
 test('other files in the draft directory are rejected locally and in history', (t) => {
   const { cwd, commit, verify } = repository(t);
   const base = commit({});
