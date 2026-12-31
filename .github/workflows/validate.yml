@@ -3,26 +3,50 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  proposal:
+    name: ${{ github.event_name == 'push' && 'validate' || 'proposal' }}
+    outputs:
+      gate: ${{ steps.review.outputs.ready == 'true' && !github.event.pull_request.draft && 'validate' || 'pendiente' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Probar el validador con datos sintéticos
+        run: node --test verify.test.mjs
       - if: github.event_name == 'pull_request'
+        id: review
+        name: Comprobar la propuesta y su historial
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node verify.mjs --proposal --history "$BASE_SHA"
+      - if: github.event_name == 'push'
+        run: node verify.mjs
+
+  integration:
+    needs: proposal
+    name: ${{ needs.proposal.outputs.gate || 'pendiente' }}
+    if: needs.proposal.outputs.gate == 'validate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - name: Comprobar requisitos de integración
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node verify.mjs --history "$BASE_SHA"
-      - if: github.event_name == 'push'
-        run: node verify.mjs

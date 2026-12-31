@@ -2,7 +2,7 @@
 
 ## Qué puedes discutir en público
 
-Usa las [conversaciones de registro](CONTRIBUTING.md#tu-primer-aporte) para proponer incidentes, contrastar noticias y documentos públicos, redactar y corregir información. Habla de las organizaciones y las categorías de datos comprometidas, nunca de personas identificables. Puedes mencionar que una fuente habla de RUT expuestos, pero no escribir los números.
+En [Discussions](https://github.com/brechas-cl/registro/discussions) puedes [compartir una noticia](CONTRIBUTING.md#tu-primer-aporte), contrastar documentos públicos y ayudar a redactar una ficha. Habla de las organizaciones y las categorías de datos comprometidas, nunca de personas identificables. Puedes mencionar que una fuente habla de RUT expuestos, pero no escribir los números.
 
 Antes de publicar, revisa el título, el texto, la dirección completa del enlace, sus redirecciones y el destino. Comparte solo páginas públicas que se puedan consultar sin iniciar sesión. Si el enlace o la combinación de datos identifica a alguien o facilita el acceso a una filtración, busca otra fuente.
 
@@ -10,11 +10,11 @@ Antes de publicar, revisa el título, el texto, la dirección completa del enlac
 - No adjuntes archivos, capturas ni muestras. No publiques bases filtradas ni enlaces directos o indirectos para conseguirlas.
 - No compartas relatos individuales, notificaciones privadas ni expedientes. No hay un canal habilitado para denuncias, solicitudes personales de rectificación o retiro, antecedentes reservados ni reportes de seguridad del software. No los pidas en los comentarios.
 
-Estas reglas rigen también para las respuestas y ediciones. En archivos, ramas, historial de Git y solicitudes de cambio, incluidos sus comentarios, la [versión 1](README.md#versión-1-preparación) excluye además los casos, los ejemplos y los borradores de fichas.
+Estas reglas rigen también para respuestas, ediciones, ramas, historial de Git y solicitudes de cambio. Las [propuestas de fichas por PR](CONTRIBUTING.md#enviar-una-ficha-por-pr) admiten exclusivamente información documental pública apta para conservación permanente. **Un borrador también es público.** Si usas el navegador, revisa cada cambio antes de guardarlo. Si trabajas en tu computador, revisa todos los commits antes de subirlos. Una rama, una copia del repositorio o una PR descartada pueden seguir disponibles indefinidamente. No copies conversaciones ni datos de sus participantes a la ficha.
 
 ## Si encuentras información expuesta
 
-No la cites, descargues, reenvíes ni abras otra conversación para describirla. Si la publicaste, retírala de inmediato. Usa la opción de reporte de GitHub en el contenido afectado sin copiar los datos.
+No la cites, descargues, reenvíes ni abras otra conversación para describirla. Si la publicaste, retírala de inmediato. Usa la opción de reporte de GitHub en el contenido afectado sin copiar los datos. Si ya se subió a Git, suspende la difusión, solicita a GitHub la eliminación de las referencias y copias expuestas y revisa también forks, ejecuciones de CI, artefactos y cachés. Un commit de retiro no borra el historial.
 
 ## Moderación
 

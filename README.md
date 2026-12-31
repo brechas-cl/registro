@@ -2,13 +2,22 @@
 
 Este es el repositorio de datos de [brechas.cl](https://github.com/brechas-cl/brechas.cl), una iniciativa ciudadana independiente y gratuita. Documentamos brechas de datos personales que afectan a personas en Chile, incluso cuando la organización tiene su sede en otro país.
 
-**[Proponer un incidente](CONTRIBUTING.md#tu-primer-aporte)** · [Ver las conversaciones](https://github.com/brechas-cl/registro/issues) · [Ayudar a redactar una ficha](CONTRIBUTING.md#pauta-de-redacción)
+## ¿Viste una noticia sobre una posible brecha?
 
-¿Viste una noticia sobre un incidente que podría afectar a personas en Chile? **Indica la organización, comparte un enlace público seguro y explica en una frase qué dato apunta a ese vínculo.** Puedes iniciar la conversación sin esperar un comunicado oficial.
+**[Busca la organización en Discussions](https://github.com/brechas-cl/registro/discussions)**, el foro público del registro. Si ya hay una conversación sobre el mismo hecho, comenta con el enlace y explica qué aporta. **Con eso ya contribuiste.**
 
-La comunidad [investiga en público](CONTRIBUTING.md#investigación-documental). Puedes aportar una fuente, hacer una pregunta, contrastar cifras, discutir las consecuencias o revisar un párrafo. No necesitas saber programar, postular ni completar la investigación por tu cuenta.
+Si el hecho es nuevo, [usa la plantilla para compartir una noticia](CONTRIBUTING.md#tu-primer-aporte). Basta con el nombre de la organización, un enlace público seguro y una frase que explique por qué el incidente pudo afectar a personas en Chile.
+
+Para participar necesitas una cuenta de GitHub y un navegador. No necesitas saber programar, pedir una asignación ni terminar la investigación por tu cuenta.
 
 **Protege a las personas afectadas.** Habla de categorías de datos. Nunca publiques RUT, nombres de víctimas, datos de contacto, capturas, credenciales, muestras ni enlaces a filtraciones. Revisa la [política de privacidad y moderación](SECURITY.md) antes de compartir un enlace.
+
+## ¿Quieres seguir colaborando?
+
+- **[Investigar con otras personas](CONTRIBUTING.md#investigación-documental).** Busca el aviso original, contrasta cifras o señala qué falta confirmar.
+- **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr).** Si ya tienes un resumen, puedes proponerlo directamente para revisión. La guía explica cómo completar cuatro campos y guardar el borrador desde el navegador.
+- **[Avisar de un error concreto](https://github.com/brechas-cl/registro/issues/new).** Indica qué habría que corregir y por qué. Si el error expone a alguien, [repórtalo sin reproducirlo](SECURITY.md#si-encuentras-información-expuesta).
+- **[Hacer una pregunta](https://github.com/brechas-cl/registro/discussions/categories/q-a).** Si te atascas, cuéntanos en qué paso necesitas ayuda.
 
 ## Qué documentamos
 
@@ -26,25 +35,13 @@ La cobertura depende de las fuentes públicas disponibles. El registro es parcia
 
 Consulta la [metodología de verificación y riesgo](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) y cómo tratamos las [correcciones, actualizaciones y retiros](CONTRIBUTING.md#correcciones-actualizaciones-y-retiros).
 
-## Versión 1: preparación
+## Colección oficial
 
-El sitio consulta una [revisión exacta de este repositorio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md). El contrato v1 solo admite un registro vacío. Para incorporar datos se necesita un contrato de producción aprobado y una decisión humana de apertura conforme a la [hoja de ruta](https://github.com/brechas-cl/brechas.cl/blob/main/docs/roadmap.md#condiciones-de-apertura).
+**Una ficha es un archivo. Se propone mediante una solicitud de cambio (*pull request* o PR). El registro oficial es `main`. El historial es Git.**
 
-Las conversaciones de GitHub quedan fuera de estos archivos. Consulta la [política de seguridad](SECURITY.md) para saber qué información requiere reserva.
+Solo las fichas que las personas responsables integran en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. La [publicación en el sitio](CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se decide por separado.
 
-El contrato define tres archivos en la raíz:
-
-- `manifest.json`: indica la versión e incluye las sumas SHA-256 de `registry.json` y `schema.json`.
-- `schema.json`: define la única estructura admitida en esta versión: el registro vacío.
-- `registry.json`: contiene la versión y las listas vacías de organizaciones, fuentes, incidentes e historial.
-
-Para verificar el repositorio de destino ya integrado, ejecuta desde su raíz con Node.js 24:
-
-```sh
-node verify.mjs
-```
-
-En Git y en solicitudes de cambio (PR) solo se admiten cambios técnicos y de documentación. No subas casos, ejemplos, adjuntos ni antecedentes privados. Consulta la [guía de contribución](CONTRIBUTING.md#contribuciones-técnicas-a-este-repositorio) y las [restricciones para agentes](AGENTS.md).
+Consulta la [guía de contribución](CONTRIBUTING.md) y las [instrucciones para agentes](AGENTS.md).
 
 ## Licencia
 
