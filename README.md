@@ -2,9 +2,9 @@
 
 Este es el repositorio de datos de [brechas.cl](https://github.com/brechas-cl/brechas.cl), una iniciativa ciudadana independiente y gratuita. Documentamos brechas de datos personales que afectan a personas en Chile, incluso cuando la organización tiene su sede en otro país.
 
-**[Buscar en Discussions](https://github.com/brechas-cl/registro/discussions)** · **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr)**
+**[Buscar conversaciones](https://github.com/brechas-cl/registro/discussions)** · **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr)**
 
-¿Viste una noticia sobre un incidente que podría afectar a personas en Chile? Busca primero la organización en Discussions. Si ya se investiga el mismo hecho, aporta la fuente en esa conversación. Si es nuevo, [comparte la noticia en General](https://github.com/brechas-cl/registro/discussions/new?category=general). **Indica la organización, comparte un enlace público seguro y explica en una frase qué dato apunta a ese vínculo.**
+¿Viste una noticia sobre un incidente que podría afectar a personas en Chile? Busca primero la organización en Discussions. Si ya se investiga el mismo hecho, **basta con comentar allí para aportar una fuente**. Si es nuevo, [comparte la noticia en General](https://github.com/brechas-cl/registro/discussions/new?category=general). Indica la organización, comparte un enlace público seguro y explica en una frase qué dato apunta a ese vínculo.
 
 La comunidad [investiga en público](CONTRIBUTING.md#investigación-documental). Puedes aportar una fuente, hacer una pregunta, contrastar cifras, discutir las consecuencias o revisar un párrafo. No necesitas saber programar, postular ni completar la investigación por tu cuenta.
 

@@ -49,9 +49,11 @@ Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y direct
 
 En la pestaña **Checks** de la PR, abre `proposal` y revisa el resumen:
 
-- **`proposal` pasó:** ya puedes pedir revisión. Si faltan datos, el resumen los enumera y `validate` queda a la espera. Mantenimiento te ayuda a completar las referencias y confirma la fecha. Si trabajas desde un fork, puedes permitir que editen tu rama o aplicar tú los cambios sugeridos.
+- **`proposal` pasó:** ya puedes pedir revisión. Si faltan datos, el resumen los enumera. Es normal que GitHub muestre `pendiente` como omitido y que `validate` todavía no aparezca entre las comprobaciones ejecutadas.
 - **`proposal` falló:** revisa el mensaje. Para corregir el texto, una fecha, el tipo de fuente o una coma final, edita la ficha en la misma rama y guarda los cambios. GitHub repetirá la comprobación.
 - **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Comprueba la versión completa. Si falla, corrige lo indicado en la misma PR.
+
+Mantenimiento te ayuda a completar las referencias y confirma la fecha. Si trabajas desde un fork, puedes permitir que editen tu rama. Si prefieres editarla tú, pide que te sugieran los cambios en la PR y guárdalos en esa misma rama.
 
 Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURITY.md](SECURITY.md). Corregir la ficha no borra lo que ya se compartió.
 

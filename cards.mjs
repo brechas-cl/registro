@@ -120,7 +120,7 @@ function validate(rule, value, field) {
 }
 
 function historicalPunctuation(raw) {
-  const tokens = /(:\s*"[^"\\,{}\[\]:\r\n]*)"([\p{L}\p{N}][\p{L}\p{N} .-]*)"([^"\\,{}\[\]:\r\n]*")(?=\s*[,}])|"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/gu;
+  const tokens = /(:\s*"[^"\\,{}\[\]:\r\n]*(?:: +)?)"([\p{L}\p{N}][\p{L}\p{N} .-]*)"([^"\\,{}\[\]:\r\n]*")(?=\s*[,}])|"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/gu;
   return raw.replace(tokens, (token, start, words, end) => {
     if (start) return `${start}\\"${words}\\"${end}`;
     return token === ',' ? '' : token;
