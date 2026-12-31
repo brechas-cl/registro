@@ -43,7 +43,7 @@ Propón un incidente por PR. Si ya existe, actualiza la ficha o colabora en el P
 | `organizations` | Lista de objetos con `name`, el nombre de cada organización. |
 | `sources` | Lista de objetos con `url`, el enlace público seguro. Puede ser una noticia. |
 
-Usa textos sin espacios en los extremos y enlaces HTTPS públicos y directos, sin `?`, `#`, `;`, `%` ni `&`. Si la dirección no cumple estos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. Cada archivo admite hasta 64 KiB. Omite los datos que aún no conozcas.
+Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y directo desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si la dirección no cumple estos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. Cada archivo admite hasta 64 KiB. Omite los datos que aún no conozcas.
 
 ### Completar la ficha
 

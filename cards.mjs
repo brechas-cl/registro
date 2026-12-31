@@ -64,7 +64,7 @@ function requireValid(ok, message) {
   if (!ok) throw new CardError(message);
 }
 
-function checkString(value, rule) {
+function checkString(value, rule, intermediate = false) {
   if (typeof value !== 'string' || value !== value.trim() || !/[\p{L}\p{N}]/u.test(value) ||
       /[\p{Cc}\p{Cf}<>@]|\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/u.test(value)) return false;
   if (value.length > rule.maxLength || (rule.pattern && !new RegExp(rule.pattern).test(value))) return false;
@@ -75,7 +75,7 @@ function checkString(value, rule) {
   }
   if (rule.format === 'uri') {
     const url = URL.parse(value);
-    return url && url.href === value && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(url.hostname) &&
+    return url && (intermediate || url.href === value) && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(url.hostname) &&
       !url.username && !url.password && !url.port && !/[?#;%&]/.test(value);
   }
   return !value.includes('://');
@@ -95,8 +95,8 @@ function validate(rule, value, field, intermediate = false) {
   }
   if (rule.enum) return requireValid(rule.enum.includes(value), message);
   switch (rule.type) {
-    case 'string': return requireValid(checkString(value, rule), rule.format === 'uri'
-      ? `Revisa ${field}: usa un enlace HTTPS público y directo, sin ?, #, ;, % ni &.`
+    case 'string': return requireValid(checkString(value, rule, intermediate), rule.format === 'uri'
+      ? `Revisa ${field}: copia el enlace HTTPS directo desde el navegador, con dominio en minúsculas y sin ?, #, ;, % ni &.`
       : rule.format === 'date' ? `Revisa ${field}: usa una fecha real AAAA-MM-DD, no futura.` : message);
     case 'integer': return requireValid(Number.isSafeInteger(value) && value >= rule.minimum, message);
     case 'array':
