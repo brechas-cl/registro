@@ -3,12 +3,14 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "id",
     "title",
     "summary",
     "impactInChile",
     "organizations",
-    "sources"
+    "sources",
+    "facts",
+    "publishedOn",
+    "recommendedActions"
   ],
   "properties": {
     "id": {
@@ -38,10 +40,7 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "name",
-          "sector",
-          "ownership",
-          "country"
+          "name"
         ],
         "properties": {
           "id": {
@@ -151,7 +150,35 @@
         }
       },
       "minItems": 0,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "const": "personal_data_breach"
+              }
+            },
+            "required": [
+              "fact"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "const": "impact_in_chile"
+              }
+            },
+            "required": [
+              "fact"
+            ]
+          }
+        }
+      ]
     },
     "uncertainty": {
       "type": "string",
@@ -333,6 +360,34 @@
       },
       "minItems": 0,
       "uniqueItems": true
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "risk"
+      ]
+    },
+    {
+      "required": [
+        "uncertainty"
+      ]
+    }
+  ],
+  "if": {
+    "required": [
+      "risk"
+    ]
+  },
+  "then": {
+    "required": [
+      "dataCategories"
+    ],
+    "properties": {
+      "dataCategories": {
+        "type": "array",
+        "minItems": 1
+      }
     }
   }
 }

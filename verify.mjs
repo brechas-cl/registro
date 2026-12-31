@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { artifacts, CardError, cardPath, checkCollection, readCard } from './cards.mjs';
+import { CardError, cardPath, checkCollection, readCard, schema } from './cards.mjs';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -52,9 +52,13 @@ const files = [
   '.github/pull_request_template.md',
   '.github/workflows/validate.yml',
 ];
-const generated = [...artifacts([]).keys()];
-const initialEmptyTree = '6d1215ae02fae30a8a09da310fc017eea239d629';
-const production = ['cards.mjs', ...generated];
+const schemaPath = 'v3/schema.json';
+const production = ['cards.mjs', schemaPath];
+const retiredSnapshots = ['v3/registry.json', 'v3/manifest.json'];
+const initialEmptyTrees = new Set([
+  '6d1215ae02fae30a8a09da310fc017eea239d629',
+  'fd82088a84767128b6333e1fdc0d7b85a07acd8d',
+]);
 const directories = new Set(['.github', '.github/workflows', '.github/editorial', 'fichas', 'v3']);
 
 function checkTree(prefix, remaining, cards) {
@@ -80,11 +84,10 @@ function collect(paths, read, proposal) {
   return entries;
 }
 
-function verify(proposal, generate) {
+function verify(proposal, writeSchema) {
   const remaining = new Set([...files, ...production]);
   const cards = [];
   checkTree('', remaining, cards);
-  if (generate) for (const path of generated) remaining.delete(path);
   if (remaining.size || !readFileSync(join(root, 'AGENTS.md'), 'utf8').trim()) throw new Error();
 
   for (const [name, expected] of data) {
@@ -93,13 +96,11 @@ function verify(proposal, generate) {
       throw new Error();
     }
   }
-  const entries = collect(cards, (path) => readFileSync(join(root, path)), proposal);
-  if (proposal) return;
-  if (generate) mkdirSync(join(root, 'v3'), { recursive: true });
-  for (const [path, bytes] of artifacts(entries)) {
-    const file = join(root, path);
-    if (generate) writeFileSync(file, bytes);
-    if (!readFileSync(file).equals(bytes)) throw new CardError('Regenera la colección con node verify.mjs --generate.');
+  collect(cards, (path) => readFileSync(join(root, path)), proposal);
+  const file = join(root, schemaPath);
+  if (writeSchema) writeFileSync(file, canonical(schema));
+  if (!readFileSync(file).equals(canonical(schema))) {
+    throw new CardError('El esquema no coincide con el contrato. Mantenimiento: ejecuta node verify.mjs --schema.');
   }
 }
 
@@ -113,9 +114,41 @@ function git(...args) {
   });
 }
 
-function inheritsCollection(commit) {
-  const parents = git('rev-list', '--parents', '-n', '1', commit).trim().split(' ').slice(1);
-  return parents.some((parent) => !git('diff', '--name-only', parent, commit, '--', 'v3/'));
+function checkVersions(base, previous, entries) {
+  const active = new Map(previous.map((entry) => [entry.id, entry]));
+  const added = entries.filter(({ id }) => !active.has(id));
+  if (added.length > 1) throw new CardError('Propón un solo incidente nuevo por PR.');
+  if (added.length && entries.length !== previous.length + 1) {
+    throw new CardError('Conserva el nombre de la ficha al corregirla. Tramita los retiros por separado.');
+  }
+  const sourceIds = new Map(previous.flatMap(({ sources }) => sources.map(({ url, id }) => [url, id])));
+  for (const entry of entries) {
+    if (entry.sources.some(({ url, id }) => sourceIds.has(url) && sourceIds.get(url) !== id)) {
+      throw new CardError('Conserva el identificador de cada fuente ya citada.');
+    }
+    const prior = active.get(entry.id);
+    const after = entry.changes ?? [];
+    if (!prior) {
+      if (after.length) throw new CardError('No copies el historial de otra versión al incorporar una ficha.');
+      const path = `fichas/${entry.id}.json`;
+      const removal = git('log', '--first-parent', '--diff-filter=D', '-1', '--format=%H', base, '--', path).trim();
+      if (removal) {
+        const { publishedOn } = JSON.parse(git('cat-file', 'blob', `${removal}^:${path}`));
+        if (!publishedOn || entry.publishedOn <= publishedOn) {
+          throw new CardError('Ficha retirada: confirma una nueva fecha de publicación posterior a la anterior.');
+        }
+        console.log('Reincorporación: confirma la nueva revisión y deja el motivo público en el commit de integración.');
+      }
+      continue;
+    }
+    if (isDeepStrictEqual(prior, entry)) continue;
+    const before = prior.changes ?? [];
+    if (entry.publishedOn < prior.publishedOn || after.length <= before.length ||
+        !isDeepStrictEqual(before, after.slice(0, before.length)) ||
+        after.slice(before.length).some(({ date }) => date !== entry.publishedOn)) {
+      throw new CardError('Agrega la corrección o actualización a changes con la fecha de esta versión.');
+    }
+  }
 }
 
 function checkCommit(commit, baseline, proposal, head = false) {
@@ -128,7 +161,9 @@ function checkCommit(commit, baseline, proposal, head = false) {
     const [mode, type, id] = entry.slice(0, tab).split(' ');
     if (mode === '040000' && type === 'tree' && directories.has(path)) continue;
     if (mode !== '100644' || type !== 'blob') throw new Error();
-    if (!head && retiredForms.includes(path)) {
+    if (!head && baseline && retiredSnapshots.includes(path)) {
+      if (baseline.blobs.has('cards.mjs')) throw new Error();
+    } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
     else if (!remaining.delete(path)) throw new Error();
@@ -149,33 +184,25 @@ function checkCommit(commit, baseline, proposal, head = false) {
       throw new Error();
     }
   }
-  if (legacy) return { blobs, entries: [] };
-  if (!head && baseline && !baseline.blobs.has('cards.mjs') && !cards.length &&
-      git('rev-parse', `${commit}:v3`).trim() === initialEmptyTree) return;
+  if (legacy) return { commit, blobs, entries: [] };
+  if (retiredSnapshots.some((path) => blobs.has(path))) {
+    if (cards.length || !initialEmptyTrees.has(git('rev-parse', `${commit}:v3`).trim())) throw new Error();
+    return;
+  }
   if (head && cards.filter((path) => !baseline.blobs.has(path)).length > 1) {
     throw new CardError('Propón un solo incidente nuevo por PR.');
   }
   const read = (path) => Buffer.from(git('cat-file', 'blob', blobs.get(path)));
+  if (baseline && !head) {
+    for (const path of cards) {
+      if (baseline.blobs.get(path) !== blobs.get(path)) readCard(path, read(path), true);
+    }
+    return;
+  }
+  if (head && !read(schemaPath).equals(canonical(schema))) throw new CardError('Revisa v3/schema.json.');
   const entries = collect(cards, read, proposal);
-  if (!proposal || !inheritsCollection(commit)) {
-    if (proposal) checkCollection(entries, false);
-    for (const [path, bytes] of artifacts(entries)) {
-      if (!read(path).equals(bytes)) throw new CardError('La colección no coincide con las fichas en un commit.');
-    }
-  }
-  if (baseline && !proposal) {
-    for (const entry of entries) {
-      const previous = baseline.entries.find((item) => item.id === entry.id);
-      if (!previous || isDeepStrictEqual(previous, entry)) continue;
-      const before = previous.changes ?? [];
-      const after = entry.changes ?? [];
-      if (entry.publishedOn < previous.publishedOn || after.length <= before.length ||
-          !isDeepStrictEqual(before, after.slice(0, before.length)) || after.at(-1).date !== entry.publishedOn) {
-        throw new CardError('Agrega la corrección o actualización a changes con la fecha de esta versión.');
-      }
-    }
-  }
-  return { blobs, entries };
+  if (head && !proposal) checkVersions(baseline.commit, baseline.entries, entries);
+  return { commit, blobs, entries };
 }
 
 function verifyHistory(base, proposal) {
@@ -198,10 +225,10 @@ function verifyHistory(base, proposal) {
 try {
   const args = process.argv.slice(2);
   const proposal = args[0] === '--proposal';
-  const generate = args[0] === '--generate';
-  if (proposal || generate) args.shift();
-  if (generate && args.length) throw new Error();
-  verify(proposal, generate);
+  const writeSchema = args[0] === '--schema';
+  if (proposal || writeSchema) args.shift();
+  if (writeSchema && args.length) throw new Error();
+  verify(proposal, writeSchema);
   if (args.length) {
     if (args.length !== 2 || args[0] !== '--history') throw new Error();
     verifyHistory(args[1], proposal);

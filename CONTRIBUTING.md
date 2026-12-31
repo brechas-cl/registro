@@ -18,10 +18,21 @@ La conversación es pública desde el primer mensaje. Describe categorías de da
 
 Propón un incidente por PR. Si ya existe, actualiza la ficha o colabora en el PR abierto. Antes de subir una rama, corrobora el indicio de impacto local en la fuente y revisa el [destino del enlace](SECURITY.md). Si te ayuda [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
 
-1. Clona el repositorio con el historial completo, crea una rama desde `main` actualizada y ejecuta `node verify.mjs` con Node.js 24. Si trabajas desde un fork, sincronízalo primero con `main` de `brechas-cl/registro`. No necesitas instalar dependencias.
-2. Crea `fichas/<id>.json` en UTF-8, con los cuatro campos de abajo. Usa un nombre estable de hasta 100 caracteres, con letras minúsculas sin tildes, números y guiones simples entre palabras. Mantén el identificador al corregir la ficha.
-3. Ejecuta `node verify.mjs --proposal`. Corrige los errores y revisa el diff, incluidos los archivos nuevos. Una rama pública ya divulga lo que contiene, aunque el PR se rechace. Comprueba que se pueda conservar permanentemente cada campo y enlace, y revisa también nombres, mensajes y metadatos de Git. Ante dudas usa la conversación pública para pedir orientación general sin exponer el material.
-4. Prepara el commit y ejecuta `node verify.mjs --proposal --history "$(git rev-parse origin/main)"`. Sube la rama a tu fork y abre el PR hacia `main` de registro. Atribuye cada afirmación, señala qué falta comprobar y pide aportes concretos. No necesitas esperar la apertura del sitio ni llenar los campos pendientes con suposiciones.
+1. Copia esta plantilla y [crea un archivo en GitHub](https://github.com/brechas-cl/registro/new/main). Si GitHub te ofrece crear una copia del repositorio (*fork*), acepta. No necesitas instalar nada.
+2. Escribe `fichas/<id>.json` como ruta. Reemplaza `<id>` por un nombre estable de hasta 100 caracteres con minúsculas sin tildes, números y guiones simples entre palabras. Pega la plantilla y completa los cuatro campos.
+
+```json
+{
+  "summary": "",
+  "impactInChile": "",
+  "organizations": [{ "name": "" }],
+  "sources": [{ "url": "" }]
+}
+```
+
+3. Revisa el texto, los enlaces, el nombre del archivo y los datos del commit antes de pulsar **Propose changes** o **Commit changes**. Usa una rama nueva. Todo lo que envíes puede quedar en Git para siempre, incluso si se rechaza la PR.
+4. Abre la PR hacia `main` de `brechas-cl/registro`. En el menú de **Create pull request**, elige **Create draft pull request** si quieres seguir trabajando. Indica en qué necesitas ayuda. Puedes editar la misma ficha en la rama de la PR y guardar cada cambio ahí.
+5. Cuando el texto se entienda y hayas contrastado las fuentes, pulsa **Ready for review**. Si ya está listo, puedes abrir la PR directamente para revisión. Mantenimiento te ayudará a completar las referencias y confirmará la fecha de publicación en esa misma PR.
 
 ### Campos de la propuesta
 
@@ -36,17 +47,19 @@ Usa textos sin espacios en los extremos y enlaces HTTPS públicos en su forma ca
 
 ### Completar la ficha
 
-En un borrador, `proposal` valida la propuesta y su historial. Cuando marques el PR como listo para revisión, `validate` vuelve a comprobarlos y exige además la versión completa y la colección al día. Para integrar se necesita `validate`. Puedes hacer todos los cambios en la misma rama.
+En **Checks**, `proposal` comprueba el borrador. Al pedir revisión, `validate` indica qué falta para integrar. Si falla, abre el paso marcado y corrige el campo indicado en la misma rama. No tienes que cerrar la PR ni inventar una fecha para pedir revisión. Si trabajas desde un fork, puedes permitir ediciones de mantenimiento o aplicar tú los cambios sugeridos.
 
-- Completa el [esquema de ficha](v3/schema.json): `id` igual al nombre sin extensión y `title` neutral de hasta 120 caracteres. Usa fechas `AAAA-MM-DD`.
-- Agrega `id`, `sector`, `country` y `ownership` (`public` o `private`) a cada organización. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización.
+### Para quien revisa la ficha
+
+- Completa el [esquema de producción](v3/schema.json) con un `title` neutral de hasta 120 caracteres. El nombre del archivo sin extensión identifica la ficha. Si incluyes `id`, debe coincidir. Usa fechas `AAAA-MM-DD`.
+- Agrega `id` a cada organización. `sector`, `country` y `ownership` (`public` o `private`) son opcionales. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización.
 - En `facts` incluye una lista de objetos con `fact` y `sourceId`. Acredita `personal_data_breach` e `impact_in_chile` por separado. Cada referencia debe apuntar a una fuente `original` de la misma ficha. Completa en `impactInChile` el alcance realmente acreditado.
 - Añade `recommendedActions` con al menos una acción respaldada. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
 - Para las categorías conocidas, usa `dataCategories` con `category` y `sourceId`. Para las cifras, usa `figures` con `value` entero, `unit` (`people` o `records`), `scope` (`chile`, `global` o `unknown`), `precision` (`confirmed` o `estimated`) y `sourceId`. Cita originales y omite cifras desconocidas.
 - Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. Requiere categorías y fuentes originales. El sitio calcula el nivel.
 - Al preparar la integración, Mantenimiento confirma `publishedOn`, la fecha de publicación de esta versión en el registro. No inventes fechas ni agregues nombres de revisores o decisiones internas.
 
-Con la ficha completa, ejecuta `node verify.mjs --generate` para generar `v3/`, revisa el resultado e incluye los cambios generados en la rama. No edites a mano los consolidados ni los tres JSON de la raíz. Repite los [controles de integración](#antes-de-subir-una-rama). Solo una persona autorizada puede integrar la versión tras la [revisión correspondiente](#de-la-propuesta-a-la-publicación).
+La ficha es el único archivo que debes editar. Cuando `validate` pase, una persona autorizada puede integrar la versión tras la [revisión correspondiente](#de-la-propuesta-a-la-publicación).
 
 ## Investigación documental
 
@@ -131,24 +144,26 @@ Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectif
 
 Si un original cambia, aunque conserve la misma dirección, revisa todas las fichas que lo citan y actualiza las afectadas en el mismo PR. El límite de un incidente por PR se aplica a las altas. Una corrección (`correction`) enmienda un error. Una actualización (`update`) incorpora nuevos antecedentes. Edita el archivo vigente, actualiza `publishedOn` y agrega al final de `changes` un objeto con `date` igual a esa fecha, `kind`, `reason` y `scope`. Conserva los cambios anteriores y renueva las tres decisiones por versión.
 
-Ante una exposición personal o la pérdida de autorización, limita el acceso de inmediato. Para retirar una ficha elimina su archivo, ejecuta `node verify.mjs --generate` y tramita la integración urgente, aunque la colección quede vacía. Actualiza la revisión del sitio y comprueba las salidas y copias bajo control del proyecto. No reproduzcas lo retirado. El historial puede persistir: sigue [SECURITY.md](SECURITY.md) y la [política de transparencia](https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md).
+Ante una exposición personal o la pérdida de autorización, limita el acceso de inmediato. Elimina el archivo y tramita el retiro urgente por separado, aunque la colección quede vacía. Actualiza la revisión del sitio y comprueba las salidas y copias bajo control del proyecto. No reproduzcas lo retirado. El historial puede persistir: sigue [SECURITY.md](SECURITY.md) y la [política de transparencia](https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md).
+
+Para reincorporar una ficha, usa la misma ruta y solo el texto autorizado de nuevo. Comprueba el control de retiros vigente y renueva las tres decisiones. Usa una fecha de publicación posterior a la anterior. Deja constancia del retiro y del regreso en los respectivos commits de integración, con un motivo apto para difusión. No copies el historial anterior a `changes`. El sitio muestra la ficha vigente como cualquier otra.
 
 ## Contribuciones técnicas a este repositorio
 
-Antes de abrir una solicitud de cambio (PR), revisa los archivos, el historial de la rama y el texto que vas a publicar. Ejecuta `node verify.mjs` desde la raíz del repositorio integrado con Node.js 24.
+Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. Solo si modificas el contrato en `cards.mjs`, actualiza `v3/schema.json` con `node verify.mjs --schema`. Los tres JSON históricos v1 de la raíz se mantienen intactos. V2 corresponde al ensayo del sitio.
 
 `@KroderDev` es el responsable de la revisión técnica indicada en `.github/CODEOWNERS`. Esa revisión y la verificación automática no constituyen aprobación editorial.
 
 ### Antes de subir una rama
 
-Trabaja desde `main` actualizada, con el historial completo. Inspecciona los cambios **antes** de incorporarlos a Git. Una vez preparados los commits, comprueba el árbol y el historial local con Node.js 24:
+Trabaja con el historial completo. Revisa archivos, nombres, mensajes y metadatos **antes** de incorporarlos a Git. Actualiza el remoto que apunta a `brechas-cl/registro`: usa `upstream` si `origin` es tu fork. Para un borrador añade `--proposal` inmediatamente después de `verify.mjs` en ambos comandos.
 
 ```sh
 node verify.mjs
 node verify.mjs --history "$(git rev-parse origin/main)"
 ```
 
-La segunda comprobación recorre los commits posteriores a la base. Admite propuestas intermedias y exige la colección completa al final. Rechaza cambios en los tres JSON de la versión 1, archivos fuera de la lista permitida y tipos de archivo no admitidos, incluso si se corrigieron después. Si aparece material restringido, detente y sigue [SECURITY.md](SECURITY.md). Borrar un archivo en otro commit no impide divulgarlo al subir la rama. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. Admite campos pendientes en commits intermedios y exige la versión completa al integrar. Rechaza cambios en los tres JSON de v1, archivos o campos no admitidos y datos restringidos que detecte, incluso si se corrigieron después. Si aparece material restringido, detente y sigue [SECURITY.md](SECURITY.md). Borrar un archivo en otro commit no impide divulgarlo al subir la rama. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
 Para migrar, integra primero el productor v3 y verifica su colección vacía. Comprueba la compatibilidad del sitio antes de seleccionar una revisión para la web. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior. Consulta el [procedimiento de adquisición](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md).
 

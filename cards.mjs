@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
 const id = { type: 'string', pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 100 };
@@ -11,7 +10,7 @@ const object = (properties, required = Object.keys(properties)) => ({
 });
 const organization = object({
   id, name: text, sector: text, ownership: choice('public', 'private'), country: text,
-});
+}, ['id', 'name']);
 const source = object({
   id, title: text, publisher: text, url: { ...text, format: 'uri', pattern: '^https://' },
   publishedOn: date, kind: choice('original', 'secondary', 'information_request'),
@@ -34,17 +33,31 @@ const card = object({
     explanation: text, harmSourceId: id, exposureSourceIds: list(id, 1),
   }),
   changes: list(object({ date, kind: choice('correction', 'update'), reason: text, scope: text })),
-}, ['id', 'title', 'summary', 'impactInChile', 'organizations', 'sources']);
+}, ['title', 'summary', 'impactInChile', 'organizations', 'sources', 'facts', 'publishedOn', 'recommendedActions']);
 const draft = object({
   ...card.properties,
   organizations: list(object(organization.properties, ['name']), 1),
   sources: list(object(source.properties, ['url']), 1),
 }, ['summary', 'impactInChile', 'organizations', 'sources']);
 
-export const schema = { $schema: 'https://json-schema.org/draft/2020-12/schema', ...card };
-export const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
+const requiredFacts = ['personal_data_breach', 'impact_in_chile'];
+export const schema = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  ...card,
+  properties: {
+    ...card.properties,
+    facts: {
+      ...card.properties.facts,
+      allOf: requiredFacts.map((fact) => ({
+        contains: { type: 'object', properties: { fact: { const: fact } }, required: ['fact'] },
+      })),
+    },
+  },
+  anyOf: [{ required: ['risk'] }, { required: ['uncertainty'] }],
+  if: { required: ['risk'] },
+  then: { required: ['dataCategories'], properties: { dataCategories: { type: 'array', minItems: 1 } } },
+};
 export const cardPath = /^fichas\/[a-z0-9]+(-[a-z0-9]+)*\.json$/;
-const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export class CardError extends Error {}
 
 function requireValid(ok, message) {
@@ -68,42 +81,58 @@ function checkString(value, rule) {
   return !value.includes('://');
 }
 
-function validate(rule, value, field) {
+function validate(rule, value, field, intermediate = false) {
   const message = `Revisa ${field}: valor ausente, no permitido o repetido.`;
+  if (intermediate) {
+    if (value === '' || value === null) return;
+    if (rule.format === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  }
+  if (value === undefined) {
+    throw new CardError(field === 'ficha.publishedOn'
+      ? 'Mantenimiento debe confirmar publishedOn antes de integrar. Ya puedes pedir revisión.'
+      : `Falta ${field}. Consulta los campos de la ficha en CONTRIBUTING.md.`);
+  }
   if (rule.enum) return requireValid(rule.enum.includes(value), message);
   switch (rule.type) {
-    case 'string': return requireValid(checkString(value, rule), message);
+    case 'string': return requireValid(checkString(value, rule), rule.format === 'uri'
+      ? `Revisa ${field}: usa un enlace HTTPS público y directo, sin parámetros ni fragmentos.`
+      : rule.format === 'date' ? `Revisa ${field}: usa una fecha real AAAA-MM-DD, no futura.` : message);
     case 'integer': return requireValid(Number.isSafeInteger(value) && value >= rule.minimum, message);
     case 'array':
-      requireValid(Array.isArray(value) && value.length >= rule.minItems, message);
+      requireValid(Array.isArray(value) && (intermediate || value.length >= rule.minItems),
+        `Revisa ${field}: usa una lista con al menos ${rule.minItems} elementos.`);
       for (const [index, item] of value.entries()) {
-        validate(rule.items, item, `${field}[${index}]`);
-        requireValid(!value.slice(0, index).some((prev) => isDeepStrictEqual(prev, item)), message);
+        validate(rule.items, item, `${field}[${index}]`, intermediate);
+        if (!intermediate) requireValid(!value.slice(0, index).some((prev) => isDeepStrictEqual(prev, item)), message);
       }
       return;
     case 'object':
-      requireValid(value && typeof value === 'object' && !Array.isArray(value) &&
-        Object.keys(value).every((key) => Object.hasOwn(rule.properties, key)), message);
+      requireValid(value && typeof value === 'object' && !Array.isArray(value), `Usa un objeto JSON en ${field}.`);
+      requireValid(Object.keys(value).every((key) => Object.hasOwn(rule.properties, key)),
+        `Hay un campo desconocido en ${field}. Campos permitidos: ${Object.keys(rule.properties).join(', ')}.`);
       for (const [key, child] of Object.entries(rule.properties)) {
-        if (rule.required.includes(key) || Object.hasOwn(value, key)) validate(child, value[key], `${field}.${key}`);
+        if ((!intermediate && rule.required.includes(key)) || Object.hasOwn(value, key)) {
+          validate(child, value[key], `${field}.${key}`, intermediate);
+        }
       }
       return;
     default: throw new Error();
   }
 }
 
-export function readCard(path, bytes) {
+export function readCard(path, bytes, intermediate = false) {
   try {
     requireValid(bytes.length <= 65536, 'La ficha supera 64 KiB.');
     const raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     const entry = JSON.parse(raw);
     const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => part.startsWith('"') ? part : '');
     requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas ni escapes redundantes.');
-    validate(draft, entry, 'ficha');
+    validate(draft, entry, 'ficha', intermediate);
+    if (intermediate) return;
     const filename = path.slice('fichas/'.length, -'.json'.length);
     requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
       'Usa un nombre de archivo válido que coincida con id si está presente.');
-    return entry;
+    return { ...entry, id: filename };
   } catch (error) {
     if (error instanceof CardError) throw error;
     throw new CardError('Revisa la sintaxis y la codificación UTF-8 de la ficha.');
@@ -143,23 +172,11 @@ export function checkCollection(entries, proposal) {
     if (risk) requireValid(dataCategories.length && [risk.harmSourceId, ...risk.exposureSourceIds].every((id) => originals.has(id)),
       'El riesgo requiere categorías y fuentes originales del daño y la exposición.');
     if (proposal) continue;
-    for (const fact of ['personal_data_breach', 'impact_in_chile']) {
+    for (const fact of requiredFacts) {
       requireValid(facts.some((item) => item.fact === fact), `Falta acreditar ${fact} con un original.`);
     }
-    requireValid(publishedOn && entry.recommendedActions && (risk || entry.uncertainty),
-      'Faltan publishedOn, recommendedActions o la explicación del riesgo indeterminado en uncertainty.');
+    requireValid(risk || entry.uncertainty, 'Explica en uncertainty por qué el riesgo es indeterminado.');
     requireValid(entry.sources.every((s) => s.publishedOn <= publishedOn) &&
       changes.every((c) => c.date <= publishedOn), 'La publicación no puede ser anterior a las fuentes o los cambios.');
   }
-}
-
-export function artifacts(entries) {
-  const output = new Map([
-    ['v3/registry.json', canonical({ version: 3, entries })],
-    ['v3/schema.json', canonical(schema)],
-  ]);
-  const files = {};
-  for (const [path, bytes] of output) files[path.slice(3)] = sha256(bytes);
-  output.set('v3/manifest.json', canonical({ version: 3, files }));
-  return output;
 }
