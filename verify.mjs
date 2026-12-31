@@ -40,9 +40,11 @@ const retiredForms = [
   '.github/editorial/actualizacion.yml',
   '.github/editorial/correccion.yml',
 ];
+const editorialSkill = '.agents/skills/brechas-editorial/SKILL.md';
+const agentFiles = ['AGENTS.md', editorialSkill];
 const files = [
   ...data.keys(),
-  'AGENTS.md',
+  ...agentFiles,
   'verify.mjs',
   'README.md',
   'SECURITY.md',
@@ -60,7 +62,10 @@ const initialEmptyTrees = new Set([
   '6d1215ae02fae30a8a09da310fc017eea239d629',
   'fd82088a84767128b6333e1fdc0d7b85a07acd8d',
 ]);
-const directories = new Set(['.github', '.github/workflows', '.github/editorial', 'fichas', 'v3']);
+const directories = new Set([
+  '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
+  '.github', '.github/workflows', '.github/editorial', 'fichas', 'v3',
+]);
 
 function checkTree(prefix, remaining, cards) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
@@ -89,7 +94,10 @@ function verify(proposal, writeSchema) {
   const remaining = new Set([...files, ...production]);
   const cards = [];
   checkTree('', remaining, cards);
-  if (remaining.size || !readFileSync(join(root, 'AGENTS.md'), 'utf8').trim()) throw new Error();
+  if (remaining.size) throw new Error();
+  for (const path of agentFiles) {
+    if (!readFileSync(join(root, path), 'utf8').trim()) throw new Error();
+  }
 
   for (const [name, expected] of data) {
     const file = join(root, name);
@@ -201,13 +209,17 @@ function checkCommit(commit, baseline, proposal, head = false) {
   }
   // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
+  // Earlier commits on the branch introducing the skill may predate it, but HEAD must include it.
+  if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
   const forms = retiredForms.filter((path) => blobs.has(path));
   if (forms.length && forms.length !== retiredForms.length) throw new Error();
   const legacy = !baseline && !cards.length && production.every((path) => remaining.has(path));
   if (legacy) for (const path of production) remaining.delete(path);
   if (remaining.size) throw new Error();
-  const agents = blobs.get('AGENTS.md');
-  if (agents && !git('cat-file', 'blob', agents).trim()) throw new Error();
+  for (const path of agentFiles) {
+    const id = blobs.get(path);
+    if (id && !git('cat-file', 'blob', id).trim()) throw new Error();
+  }
   for (const [path, expected] of data) {
     const id = blobs.get(path);
     if (baseline ? id !== baseline.blobs.get(path) : git('cat-file', 'blob', id) !== expected.toString()) {

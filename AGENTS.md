@@ -1,6 +1,10 @@
 # Instrucciones para agentes en brechas-cl/registro
 
-Estas reglas cubren todo el repositorio y también rigen al delegar trabajo. Antes de actuar, lee [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md) y [SECURITY.md](SECURITY.md). Usa español de Chile en los textos, inglés en el código y Conventional Commits.
+Estas reglas cubren todo el repositorio y también rigen al delegar trabajo. Antes de actuar, lee [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md) y [SECURITY.md](SECURITY.md). Usa español de Chile en los textos e inglés en el código.
+
+Para redactar o revisar textos de brechas.cl, usa la skill [brechas-editorial](.agents/skills/brechas-editorial/SKILL.md). Si tu herramienta no carga skills, lee el archivo y aplica la pauta del formato correspondiente.
+
+Usa [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) en los mensajes de commit y en los títulos de las PR. Escribe `tipo: descripción` o `tipo(alcance): descripción`. El título de la PR debe resumir el cambio completo.
 
 ## Alcance
 
