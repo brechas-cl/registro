@@ -119,17 +119,28 @@ function validate(rule, value, field) {
   }
 }
 
-function parseCard(bytes) {
+function historicalPunctuation(raw) {
+  const tokens = /(:\s*"[^"\\,{}\[\]:\r\n]*)"([\p{L}\p{N}][\p{L}\p{N} .-]*)"([^"\\,{}\[\]:\r\n]*")(?=\s*[,}])|"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/gu;
+  return raw.replace(tokens, (token, start, words, end) => {
+    if (start) return `${start}\\"${words}\\"${end}`;
+    return token === ',' ? '' : token;
+  });
+}
+
+function parseCard(bytes, historical = false) {
   try {
     requireValid(bytes.length <= 65536, 'La ficha supera 64 KiB.');
-    const raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const raw = historical ? historicalPunctuation(decoded) : decoded;
     const entry = JSON.parse(raw);
     const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => part.startsWith('"') ? part : '');
     requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas ni escapes redundantes.');
     return entry;
   } catch (error) {
     if (error instanceof CardError) throw error;
-    throw new CardError('Revisa la sintaxis y la codificación UTF-8 de la ficha.');
+    throw new CardError(historical
+      ? 'No se pudo comprobar una versión anterior de la ficha. Pide ayuda a Mantenimiento sin copiar su contenido.'
+      : 'Revisa el JSON en UTF-8. Quita las comas finales y usa « » para citar dentro del texto.');
   }
 }
 
@@ -149,7 +160,7 @@ export function checkHistoricalCard(bytes) {
         'El historial contiene texto o un enlace no permitido. Revisa SECURITY.md.');
     }
   }
-  inspect(parseCard(bytes), draft);
+  inspect(parseCard(bytes, true), draft);
 }
 
 export function readCard(path, bytes) {
@@ -159,6 +170,25 @@ export function readCard(path, bytes) {
   requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
     'Usa un nombre de archivo válido que coincida con id si está presente.');
   return { ...entry, id: filename };
+}
+
+export function pendingFields(entries) {
+  const pending = new Set();
+  for (const entry of entries) {
+    for (const field of card.required) {
+      if (!Object.hasOwn(entry, field) && field !== 'facts') pending.add(field);
+    }
+    for (const field of ['organizations', 'sources']) {
+      for (const key of card.properties[field].items.required) {
+        if (entry[field].some((item) => !Object.hasOwn(item, key))) pending.add(`${field}.${key}`);
+      }
+    }
+    for (const fact of requiredFacts) {
+      if (!entry.facts?.some((item) => item.fact === fact)) pending.add(`facts: ${fact}`);
+    }
+    if (!entry.risk && !entry.uncertainty) pending.add('uncertainty');
+  }
+  return [...pending];
 }
 
 export function checkCollection(entries, proposal) {

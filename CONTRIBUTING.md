@@ -30,7 +30,7 @@ Propón un incidente por PR. Si ya existe, actualiza la ficha o colabora en el P
 }
 ```
 
-3. Revisa el texto, los enlaces, el nombre del archivo y los datos del commit antes de pulsar **Propose changes** o **Commit changes**. Usa una rama nueva. Todo lo que envíes puede quedar en Git para siempre, incluso si se rechaza la PR.
+3. Usa «comillas latinas» para citar dentro del texto y evita la coma después del último campo. Revisa el texto, los enlaces, el nombre del archivo y los datos del commit antes de pulsar **Propose changes** o **Commit changes**. Usa una rama nueva. Todo lo que envíes puede quedar en Git para siempre, incluso si se rechaza la PR.
 4. Abre la PR hacia `main` de `brechas-cl/registro`. En el menú de **Create pull request**, elige **Create draft pull request** si quieres seguir trabajando. Indica en qué necesitas ayuda. Puedes editar la misma ficha en la rama de la PR y guardar cada cambio ahí.
 5. Cuando el texto se entienda y hayas contrastado las fuentes, pulsa **Ready for review**. Si ya está listo, puedes abrir la PR directamente para revisión. Mantenimiento te ayudará a completar las referencias y confirmará la fecha de publicación en esa misma PR.
 
@@ -47,7 +47,11 @@ Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y direct
 
 ### Completar la ficha
 
-En **Checks**, `proposal` comprueba el borrador. Al pedir revisión, `validate` indica qué falta para integrar. Si escribiste mal una fecha o el tipo de fuente, edita la ficha en la misma rama y guarda la corrección. GitHub volverá a comprobar esos campos en la última versión. No tienes que cerrar la PR ni inventar una fecha para pedir revisión. Si trabajas desde un fork, puedes permitir ediciones de mantenimiento o aplicar tú los cambios sugeridos.
+En la pestaña **Checks** de la PR, abre `proposal` y revisa el resumen:
+
+- **`proposal` pasó:** ya puedes pedir revisión. Si faltan datos, el resumen los enumera y `validate` queda a la espera. Mantenimiento te ayuda a completar las referencias y confirma la fecha. Si trabajas desde un fork, puedes permitir que editen tu rama o aplicar tú los cambios sugeridos.
+- **`proposal` falló:** revisa el mensaje. Para corregir el texto, una fecha, el tipo de fuente o una coma final, edita la ficha en la misma rama y guarda los cambios. GitHub repetirá la comprobación.
+- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Comprueba la versión completa. Si falla, corrige lo indicado en la misma PR.
 
 Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURITY.md](SECURITY.md). Corregir la ficha no borra lo que ya se compartió.
 
@@ -165,7 +169,9 @@ node verify.mjs
 node verify.mjs --history "$(git rev-parse origin/main)"
 ```
 
-En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. En cada uno exige fichas JSON legibles en UTF-8, de hasta 64 KiB, sin claves duplicadas ni escapes redundantes. Rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. El formato de los campos, sus valores permitidos y los datos obligatorios se comprueban en la última versión según el estado de la PR. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. Cada ficha debe poder interpretarse en UTF-8, pesar como máximo 64 KiB y estar libre de claves duplicadas y escapes redundantes. Solo al revisar versiones intermedias se toleran comas finales y comillas dobles sin escapar alrededor de una frase sencilla dentro de un campo. Si una versión anterior sigue sin poder interpretarse, pide ayuda a Mantenimiento sin copiar el contenido.
+
+El control rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
 Para migrar, integra primero el productor v3 y verifica su colección vacía. Comprueba la compatibilidad del sitio antes de seleccionar una revisión para la web. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior. Consulta el [procedimiento de adquisición](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md).
 

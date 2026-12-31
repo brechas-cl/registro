@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { CardError, cardPath, checkCollection, checkHistoricalCard, readCard, schema } from './cards.mjs';
+import { CardError, cardPath, checkCollection, checkHistoricalCard, pendingFields, readCard, schema } from './cards.mjs';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -96,12 +96,27 @@ function verify(proposal, writeSchema) {
       throw new Error();
     }
   }
-  collect(cards, (path) => readFileSync(join(root, path)), proposal);
+  const entries = collect(cards, (path) => readFileSync(join(root, path)), proposal);
   const file = join(root, schemaPath);
   if (writeSchema) writeFileSync(file, canonical(schema));
   if (!readFileSync(file).equals(canonical(schema))) {
     throw new CardError('El esquema no coincide con el contrato. Mantenimiento: ejecuta node verify.mjs --schema.');
   }
+  return entries;
+}
+
+function reportProposal(entries) {
+  const fields = pendingFields(entries);
+  const message = fields.length ? [
+    'Propuesta válida. Puedes pedir revisión. La integración está pendiente.',
+    'Falta completar o comprobar: ' + fields.map((field) => `\`${field}\``).join(', ') + '.',
+    'Mantenimiento ayuda a completar las referencias y confirma la fecha de publicación. No inventes datos.',
+    'Guarda los cambios en la misma rama para repetir la comprobación.',
+  ].join('\n\n') : 'Propuesta válida. Con la PR lista para revisión se comprobará la integración.';
+  console.log(message);
+  const { GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
+  if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${message}\n`);
+  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `ready=${fields.length === 0}\n`);
 }
 
 function gitBytes(...args) {
@@ -232,12 +247,13 @@ try {
   const writeSchema = args[0] === '--schema';
   if (proposal || writeSchema) args.shift();
   if (writeSchema && args.length) throw new Error();
-  verify(proposal, writeSchema);
+  const entries = verify(proposal, writeSchema);
   if (args.length) {
     if (args.length !== 2 || args[0] !== '--history') throw new Error();
     verifyHistory(args[1], proposal);
   }
-  console.log(proposal ? 'Propuesta válida para discusión.' : 'Registro válido.');
+  if (proposal) reportProposal(entries);
+  else console.log('Registro válido.');
 } catch (error) {
   console.error(error instanceof CardError ? error.message : 'El repositorio no cumple el contrato del registro.');
   process.exitCode = 1;
