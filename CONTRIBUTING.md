@@ -196,7 +196,13 @@ En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda c
 
 El control rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
-Para migrar, integra primero el productor v3 y verifica su colección vacía. Antes de seleccionar una revisión para la web, comprueba que el [procedimiento de adquisición del sitio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md) y el código de `main` ya lean directamente `fichas/<id>.json`. Mientras requieran una colección y un manifiesto globales de v3, deja `BRECHAS_REGISTRY_REVISION` sin definir para usar la copia histórica vacía. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior.
+### Actualización del sitio
+
+Con la [entrega automática](https://github.com/brechas-cl/brechas.cl/blob/main/docs/repositorio.md#preparar-la-entrega) activa, integrar en `main` inicia la publicación en `preview.brechas.cl` y `brechas.cl`. Confirma antes la autorización para ambos dominios. Después de `validate`, `refresh` envía solo el SHA público a la CI del sitio. GitHub procesa los metadatos de la ejecución y de la instalación. El aviso no contiene fichas ni decisiones privadas. Una PR no tiene acceso a la clave del entorno.
+
+Antes de integrar este flujo, comprueba que el sitio ya tenga una versión estable compatible. Administración debe permitir `actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e` y restringir el entorno `site-refresh` a la rama `main`. Usa una GitHub App exclusiva, instalada solo en `brechas-cl/brechas.cl` con permiso de escritura en Actions. Configura en ese entorno la variable `SITE_APP_CLIENT_ID` y el secreto `SITE_APP_PRIVATE_KEY` de la App. No los guardes en archivos del registro.
+
+Comprueba `/registro.txt` en ambos dominios. Si falla el aviso, reintenta el trabajo `refresh` de la revisión vigente. Si falla la compilación, sigue el procedimiento de entrega del sitio. No restaures datos retirados desde una revisión anterior.
 
 ### Controles del repositorio
 
