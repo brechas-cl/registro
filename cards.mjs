@@ -64,30 +64,28 @@ function requireValid(ok, message) {
   if (!ok) throw new CardError(message);
 }
 
-function checkString(value, rule, intermediate = false) {
+function allowedContent(value, rule) {
+  if (/[\p{Cc}\p{Cf}<>@]|\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/u.test(value)) return false;
+  if (rule.format !== 'uri') return !value.includes('://');
+  const url = URL.parse(value);
+  return url && /^https:\/\//i.test(value) && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(url.hostname) &&
+    !url.username && !url.password && !url.port && !/[?#;%&]/.test(value);
+}
+
+function checkString(value, rule) {
   if (typeof value !== 'string' || value !== value.trim() || !/[\p{L}\p{N}]/u.test(value) ||
-      /[\p{Cc}\p{Cf}<>@]|\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/u.test(value)) return false;
+      !allowedContent(value, rule)) return false;
   if (value.length > rule.maxLength || (rule.pattern && !new RegExp(rule.pattern).test(value))) return false;
   if (rule.format === 'date') {
     const day = new Date(value);
     return /^[1-9]\d{3}-\d\d-\d\d$/.test(value) && !isNaN(day) &&
       day.toISOString().startsWith(value) && day <= new Date();
   }
-  if (rule.format === 'uri') {
-    const url = URL.parse(value);
-    return url && (intermediate || url.href === value) && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(url.hostname) &&
-      !url.username && !url.password && !url.port && !/[?#;%&]/.test(value);
-  }
-  return !value.includes('://');
+  return rule.format !== 'uri' || URL.parse(value).href === value;
 }
 
-function validate(rule, value, field, intermediate = false) {
+function validate(rule, value, field) {
   const message = `Revisa ${field}: valor ausente, no permitido o repetido.`;
-  if (intermediate) {
-    if (typeof value === 'string') value = value.replace(/^ +| +$/g, '');
-    if (value === '' || value === null) return;
-    if (rule.format === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return;
-  }
   if (value === undefined) {
     throw new CardError(field === 'ficha.publishedOn'
       ? 'Mantenimiento debe confirmar publishedOn antes de integrar. Ya puedes pedir revisión.'
@@ -95,16 +93,16 @@ function validate(rule, value, field, intermediate = false) {
   }
   if (rule.enum) return requireValid(rule.enum.includes(value), message);
   switch (rule.type) {
-    case 'string': return requireValid(checkString(value, rule, intermediate), rule.format === 'uri'
+    case 'string': return requireValid(checkString(value, rule), rule.format === 'uri'
       ? `Revisa ${field}: copia el enlace HTTPS directo desde el navegador, con dominio en minúsculas y sin ?, #, ;, % ni &.`
       : rule.format === 'date' ? `Revisa ${field}: usa una fecha real AAAA-MM-DD, no futura.` : message);
     case 'integer': return requireValid(Number.isSafeInteger(value) && value >= rule.minimum, message);
     case 'array':
-      requireValid(Array.isArray(value) && (intermediate || value.length >= rule.minItems),
+      requireValid(Array.isArray(value) && value.length >= rule.minItems,
         `Revisa ${field}: usa una lista con al menos ${rule.minItems} elementos.`);
       for (const [index, item] of value.entries()) {
-        validate(rule.items, item, `${field}[${index}]`, intermediate);
-        if (!intermediate) requireValid(!value.slice(0, index).some((prev) => isDeepStrictEqual(prev, item)), message);
+        validate(rule.items, item, `${field}[${index}]`);
+        requireValid(!value.slice(0, index).some((prev) => isDeepStrictEqual(prev, item)), message);
       }
       return;
     case 'object':
@@ -112,8 +110,8 @@ function validate(rule, value, field, intermediate = false) {
       requireValid(Object.keys(value).every((key) => Object.hasOwn(rule.properties, key)),
         `Hay un campo desconocido en ${field}. Campos permitidos: ${Object.keys(rule.properties).join(', ')}.`);
       for (const [key, child] of Object.entries(rule.properties)) {
-        if ((!intermediate && rule.required.includes(key)) || Object.hasOwn(value, key)) {
-          validate(child, value[key], `${field}.${key}`, intermediate);
+        if (rule.required.includes(key) || Object.hasOwn(value, key)) {
+          validate(child, value[key], `${field}.${key}`);
         }
       }
       return;
@@ -121,23 +119,46 @@ function validate(rule, value, field, intermediate = false) {
   }
 }
 
-export function readCard(path, bytes, intermediate = false) {
+function parseCard(bytes) {
   try {
     requireValid(bytes.length <= 65536, 'La ficha supera 64 KiB.');
     const raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     const entry = JSON.parse(raw);
     const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => part.startsWith('"') ? part : '');
     requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas ni escapes redundantes.');
-    validate(draft, entry, 'ficha', intermediate);
-    if (intermediate) return;
-    const filename = path.slice('fichas/'.length, -'.json'.length);
-    requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
-      'Usa un nombre de archivo válido que coincida con id si está presente.');
-    return { ...entry, id: filename };
+    return entry;
   } catch (error) {
     if (error instanceof CardError) throw error;
     throw new CardError('Revisa la sintaxis y la codificación UTF-8 de la ficha.');
   }
+}
+
+export function checkHistoricalCard(bytes) {
+  function inspect(value, rule) {
+    if (Array.isArray(value)) {
+      for (const item of value) inspect(item, rule.items ?? rule);
+    } else if (value && typeof value === 'object') {
+      const fields = (rule.items ?? rule).properties;
+      for (const [key, child] of Object.entries(value)) {
+        requireValid(fields && Object.hasOwn(fields, key), 'El historial contiene un campo no admitido.');
+        inspect(child, fields[key]);
+      }
+    } else if (typeof value === 'string') {
+      const text = value.replace(/^ +| +$/g, '');
+      requireValid(!text || allowedContent(text, rule),
+        'El historial contiene texto o un enlace no permitido. Revisa SECURITY.md.');
+    }
+  }
+  inspect(parseCard(bytes), draft);
+}
+
+export function readCard(path, bytes) {
+  const entry = parseCard(bytes);
+  validate(draft, entry, 'ficha');
+  const filename = path.slice('fichas/'.length, -'.json'.length);
+  requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
+    'Usa un nombre de archivo válido que coincida con id si está presente.');
+  return { ...entry, id: filename };
 }
 
 export function checkCollection(entries, proposal) {

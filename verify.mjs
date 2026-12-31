@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { CardError, cardPath, checkCollection, readCard, schema } from './cards.mjs';
+import { CardError, cardPath, checkCollection, checkHistoricalCard, readCard, schema } from './cards.mjs';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -104,14 +104,17 @@ function verify(proposal, writeSchema) {
   }
 }
 
-function git(...args) {
+function gitBytes(...args) {
   return execFileSync('git', ['--no-replace-objects', ...args], {
     cwd: root,
     env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
-    encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
   });
+}
+
+function git(...args) {
+  return gitBytes(...args).toString('utf8');
 }
 
 function checkVersions(base, previous, entries) {
@@ -193,10 +196,10 @@ function checkCommit(commit, baseline, proposal, head = false) {
   if (head && cards.filter((path) => !baseline.blobs.has(path)).length > 1) {
     throw new CardError('Propón un solo incidente nuevo por PR.');
   }
-  const read = (path) => Buffer.from(git('cat-file', 'blob', blobs.get(path)));
+  const read = (path) => gitBytes('cat-file', 'blob', blobs.get(path));
   if (baseline && !head) {
     for (const path of cards) {
-      if (baseline.blobs.get(path) !== blobs.get(path)) readCard(path, read(path), true);
+      if (baseline.blobs.get(path) !== blobs.get(path)) checkHistoricalCard(read(path));
     }
     return;
   }
@@ -219,7 +222,7 @@ function verifyHistory(base, proposal) {
   const baseline = checkCommit(base);
   // Include every merged branch, even when the merge itself restores the contract.
   for (const commit of git('rev-list', `${base}..${head}`).trim().split('\n')) {
-    if (commit) checkCommit(commit, baseline, proposal || commit !== head, commit === head);
+    if (commit) checkCommit(commit, baseline, proposal, commit === head);
   }
 }
 

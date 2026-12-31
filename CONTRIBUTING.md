@@ -47,7 +47,9 @@ Usa textos sin espacios en los extremos. Copia el enlace HTTPS público y direct
 
 ### Completar la ficha
 
-En **Checks**, `proposal` comprueba el borrador. Al pedir revisión, `validate` indica qué falta para integrar. Si falla, abre el paso marcado y corrige el campo indicado en la misma rama. No tienes que cerrar la PR ni inventar una fecha para pedir revisión. Si trabajas desde un fork, puedes permitir ediciones de mantenimiento o aplicar tú los cambios sugeridos.
+En **Checks**, `proposal` comprueba el borrador. Al pedir revisión, `validate` indica qué falta para integrar. Si escribiste mal una fecha o el tipo de fuente, edita la ficha en la misma rama y guarda la corrección. GitHub volverá a comprobar esos campos en la última versión. No tienes que cerrar la PR ni inventar una fecha para pedir revisión. Si trabajas desde un fork, puedes permitir ediciones de mantenimiento o aplicar tú los cambios sugeridos.
+
+Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURITY.md](SECURITY.md). Corregir la ficha no borra lo que ya se compartió.
 
 ### Para quien revisa la ficha
 
@@ -163,7 +165,7 @@ node verify.mjs
 node verify.mjs --history "$(git rev-parse origin/main)"
 ```
 
-En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. Admite campos pendientes en commits intermedios y exige la versión completa al integrar. Rechaza cambios en los tres JSON de v1, archivos o campos no admitidos y datos restringidos que detecte, incluso si se corrigieron después. Si aparece material restringido, detente y sigue [SECURITY.md](SECURITY.md). Borrar un archivo en otro commit no impide divulgarlo al subir la rama. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. En cada uno exige fichas JSON legibles en UTF-8, de hasta 64 KiB, sin claves duplicadas ni escapes redundantes. Rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. El formato de los campos, sus valores permitidos y los datos obligatorios se comprueban en la última versión según el estado de la PR. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
 Para migrar, integra primero el productor v3 y verifica su colección vacía. Comprueba la compatibilidad del sitio antes de seleccionar una revisión para la web. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior. Consulta el [procedimiento de adquisición](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md).
 
