@@ -1,0 +1,25 @@
+{
+  "title": "Banco Falabella: posible divulgación de movimientos bancarios",
+  "summary": "Una columna de La Tercera describe el acceso sin autorización a los movimientos de una cuenta corriente y la divulgación de esa información a un tercero.",
+  "impactInChile": "Según La Tercera, el caso se tramitó en Iquique y el banco supo de la divulgación por el reclamo de un cliente. Estos antecedentes aportan un indicio de impacto en Chile.",
+  "organizations": [
+    {
+      "id": "banco-falabella",
+      "name": "Banco Falabella",
+      "sector": "Banca",
+      "country": "Chile",
+      "ownership": "private"
+    }
+  ],
+  "sources": [
+    {
+      "id": "la-tercera-secreto-bancario-2026",
+      "title": "Nueva ley de protección de datos y el secreto bancario",
+      "publisher": "La Tercera",
+      "url": "https://www.latercera.com/opinion/noticia/nueva-ley-de-proteccion-de-datos-y-el-secreto-bancario/",
+      "publishedOn": "2026-07-24",
+      "kind": "secondary"
+    }
+  ],
+  "uncertainty": "La columna citada no identifica al banco. Falta una fuente pública original apta para citar que confirme que el incidente afectó a Banco Falabella, cuándo ocurrió y qué alcance tuvo en Chile."
+}
