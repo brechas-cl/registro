@@ -222,7 +222,6 @@ function checkCommit(commit, baseline, proposal, head = false) {
     if (mode === '040000' && type === 'tree' && (directories.has(path) || (!head && path === 'v3'))) continue;
     if (mode !== '100644' || type !== 'blob') throw new Error();
     if (!head && path === retiredSchema) {
-      // A base predating cards.mjs can only cross the original rollout of v3.
       if (baseline) {
         const expected = baseline.blobs.has('cards.mjs') ? baseline.blobs.get(path) : originalSchemaBlob;
         if (id !== expected) throw new Error();
@@ -235,9 +234,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
       path !== guideSchemaPath && path !== guideValidatorPath && !remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
-  // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
-  // Earlier commits on the branch introducing the skill may predate it, but HEAD must include it.
   if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
   const hasGuides = blobs.has(guideSchemaPath);
   if (hasGuides !== blobs.has(guideValidatorPath) ||
@@ -245,7 +242,6 @@ function checkCommit(commit, baseline, proposal, head = false) {
   if (hasGuides) checkGuideSchema(gitBytes('cat-file', 'blob', blobs.get(guideSchemaPath)));
   const forms = retiredForms.filter((path) => blobs.has(path));
   if (forms.length && forms.length !== retiredForms.length) throw new Error();
-  // The archive was empty before individual cards were introduced.
   if (!baseline && !cards.length && !paths.length && !blobs.has(retiredSchema) && !blobs.has(v1Path)) {
     remaining.delete('cards.mjs');
   }
@@ -262,7 +258,6 @@ function checkCommit(commit, baseline, proposal, head = false) {
   }
   if (head) checkAdditions(baseline.blobs, blobs, cards);
   const read = (path) => gitBytes('cat-file', 'blob', blobs.get(path));
-  // No cards were published before v1. Never interpret a card with a retired contract.
   const requireV1 = head || cards.length || hasGuides || (baseline?.v1 && !initialDrafts);
   const v1 = blobs.has(v1Path) && readV1Schema(read(v1Path), requireV1);
   if (v1 ? !blobs.has(v1ValidatorPath) : requireV1 || blobs.has(v1ValidatorPath)) throw new Error();
@@ -296,12 +291,10 @@ function verifyHistory(base, proposal) {
   if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') throw new Error();
   if (git('cat-file', '-t', base).trim() !== 'commit') throw new Error();
   git('merge-base', '--is-ancestor', base, head);
-  // Partial clones can treat missing objects as promised rather than corrupt.
   const objects = git('rev-list', '--objects', '--no-object-names', '--missing=print', head);
   if (objects.includes('?')) throw new Error();
   git('fsck', '--full', '--no-reflogs', '--no-dangling', head);
   const baseline = checkCommit(base);
-  // Include every merged branch, even when the merge itself restores the contract.
   for (const commit of git('rev-list', `${base}..${head}`).trim().split('\n')) {
     if (commit) checkCommit(commit, baseline, proposal, commit === head);
   }
