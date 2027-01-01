@@ -43,10 +43,11 @@ const retiredForms = [
   '.github/editorial/correccion.yml',
 ];
 const editorialSkill = '.agents/skills/brechas-editorial/SKILL.md';
-const agentFiles = ['AGENTS.md', editorialSkill];
+const methodology = 'docs/metodologia.md';
+const requiredTextFiles = ['AGENTS.md', editorialSkill, methodology];
 const files = [
   ...data.keys(),
-  ...agentFiles,
+  ...requiredTextFiles,
   'verify.mjs',
   'README.md',
   'SECURITY.md',
@@ -72,7 +73,7 @@ const initialEmptyTrees = new Set([
 ]);
 const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
-  '.github', '.github/workflows', '.github/editorial', 'fichas', 'guias', 'v1', 'v3',
+  '.github', '.github/workflows', '.github/editorial', 'docs', 'fichas', 'guias', 'v1', 'v3',
 ]);
 
 function readV1Schema(bytes, required) {
@@ -125,7 +126,7 @@ function verify(proposal, writeSchema) {
   const guides = [];
   checkTree('', remaining, cards, guides);
   if (remaining.size) throw new Error();
-  for (const path of agentFiles) {
+  for (const path of requiredTextFiles) {
     if (!readFileSync(join(root, path), 'utf8').trim()) throw new Error();
   }
 
@@ -246,8 +247,12 @@ function checkCommit(commit, baseline, proposal, head = false) {
   }
   // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
-  // Earlier commits on the branch introducing the skill may predate it, but HEAD must include it.
-  if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
+  // Earlier revisions may predate the skill or the methodology. HEAD must include both.
+  if (!head) {
+    for (const path of [editorialSkill, methodology]) {
+      if (!baseline?.blobs.has(path)) remaining.delete(path);
+    }
+  }
   const hasGuides = blobs.has(guideSchemaPath);
   if (hasGuides !== blobs.has(guideValidatorPath) ||
       (!hasGuides && (head || baseline?.blobs.has(guideSchemaPath) || (paths.length && !initialDrafts)))) throw new Error();
@@ -257,7 +262,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
   const legacy = !baseline && !cards.length && !paths.length && production.every((path) => remaining.has(path));
   if (legacy) for (const path of production) remaining.delete(path);
   if (remaining.size) throw new Error();
-  for (const path of agentFiles) {
+  for (const path of requiredTextFiles) {
     const id = blobs.get(path);
     if (id && !git('cat-file', 'blob', id).trim()) throw new Error();
   }

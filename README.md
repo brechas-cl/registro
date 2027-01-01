@@ -23,7 +23,7 @@ Para participar necesitas una cuenta de GitHub y un navegador. No necesitas sabe
 
 Una ficha explica qué ocurrió, qué datos están involucrados, qué impacto se acreditó en Chile, qué sigue sin saberse y qué puede hacer una persona potencialmente afectada. Documentar una brecha no permite confirmar si los datos de una persona en particular quedaron expuestos.
 
-Priorizamos los incidentes ocurridos en **2025 y 2026**. También puedes aportar antecedentes históricos. Los [criterios de la colección inicial](https://github.com/brechas-cl/brechas.cl/blob/main/docs/coleccion-inicial.md) se aplican al seleccionar fichas para publicar. Una propuesta en discusión no cuenta como una brecha verificada.
+Para la colección inicial priorizamos incidentes ocurridos en **2025 y 2026**. Importa cuándo ocurrió el hecho, no cuándo se anunció. Si el año sigue en duda y puede cambiar la selección, dejamos la ficha pendiente. Solo consideramos incidentes de 2024 si hay evidencia sólida de la brecha y del impacto en Chile, y un seguimiento posterior que aclare ese impacto o las medidas que pueden tomar las personas.
 
 La cobertura depende de las fuentes públicas disponibles. El registro es parcial: que una organización no aparezca no significa que nunca haya tenido una brecha. Tampoco se puede deducir cuántas brechas ocurrieron en el país a partir de esta colección.
 
@@ -33,7 +33,13 @@ La cobertura depende de las fuentes públicas disponibles. El registro es parcia
 - **Alcance.** Indicamos la fuente de cada cifra, qué se cuenta, a qué territorio corresponde y si es una estimación o una cantidad confirmada. Si se desconoce el territorio, lo señalamos. Una cantidad desconocida no equivale a cero.
 - **Riesgo.** Evaluamos el daño posible y la evidencia de exposición. Una brecha verificada puede tener riesgo indeterminado. En ese caso explicamos qué falta aclarar.
 
-Consulta la [metodología de verificación y riesgo](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) y cómo tratamos las [correcciones, actualizaciones y retiros](CONTRIBUTING.md#correcciones-actualizaciones-y-retiros).
+Consulta cómo tratamos las [correcciones, actualizaciones y retiros](CONTRIBUTING.md#correcciones-actualizaciones-y-retiros).
+
+## Dónde se mantienen los criterios de investigación
+
+La [metodología](docs/metodologia.md) explica cómo verificamos los hechos y evaluamos el riesgo. La [guía de contribución](CONTRIBUTING.md#investigación-documental) indica cómo contrastar fuentes y proponer una ficha. Ambas se actualizan en este repositorio.
+
+El [hito de la colección inicial](https://github.com/brechas-cl/brechas.cl/milestone/13) reúne las tareas de [selección de incidentes](https://github.com/brechas-cl/brechas.cl/issues/132), [seguimiento de fuentes](https://github.com/brechas-cl/brechas.cl/issues/133) y [custodia privada](https://github.com/brechas-cl/brechas.cl/issues/134).
 
 ## Colección oficial
 

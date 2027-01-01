@@ -88,19 +88,21 @@ Para corregir una [guía práctica](guias/), propón una PR aparte. Identifica e
 
 ## Investigación documental
 
-Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Distingue lo que informa el medio de lo que está comprobado. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.
+Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Investiga también cuando la organización no haya respondido o niegue el incidente. Busca documentos de primera mano, incluidas investigaciones independientes. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.
+
+**Que no puedas publicar una fuente no anula lo que aporta a la investigación.** Puede cambiar qué necesitas comprobar o alertarte de que una afirmación es demasiado categórica. Si contiene información expuesta, sigue [SECURITY.md](SECURITY.md#si-encuentras-información-expuesta). Continúa el contraste sin compartir el material ni instrucciones para encontrarlo. Si es el único antecedente, la pregunta sigue abierta: no presentes el hecho como confirmado ni como refutado. Sin un enlace seguro, espera antes de abrir una propuesta pública.
 
 ### Cómo avanzar entre varias personas
 
-1. Compara fechas y organizaciones. ¿Se trata de un hecho distinto o de información nueva sobre el mismo hecho?
+1. Compara el período, el origen y los sistemas afectados. Si varias organizaciones participaron en un mismo incidente, prepara una sola ficha. Un oficio, una demanda o una actualización no bastan para contar otro incidente.
 2. Busca los documentos originales. ¿Qué se sabe de la exposición de datos personales? ¿Qué indica que afectó a personas en Chile? La sede de la organización no acredita el impacto local.
-3. Identifica quién hizo cada afirmación. El organismo que publica un documento puede estar difundiendo la declaración de un tercero. Una republicación no aporta otra confirmación independiente. Consulta el [catálogo de fuentes](https://github.com/brechas-cl/brechas.cl/blob/main/docs/catalogo-fuentes.md) para conocer el alcance de cada fuente.
+3. Identifica [qué comprobó cada fuente](docs/metodologia.md#identidad-de-las-fuentes). Un organismo puede publicar la declaración de un tercero sin confirmarla. Revisa la versión vigente, las rectificaciones y las condiciones de uso del original. Si hay dudas sobre el permiso para reutilizarlo, pide una revisión jurídica antes de hacerlo.
 4. Contrasta las fechas, unidades, territorios y grados de certeza. Puedes usar la [tabla de contraste](#plantilla-de-contraste-de-fuentes).
-5. Propón un párrafo de la [ficha](#plantilla-de-ficha), justifica el riesgo con la [metodología](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) o revisa una redacción anterior. Si cambia la fuente, indica qué afirmaciones deben revisarse otra vez.
+5. Propón un párrafo de la [ficha](#plantilla-de-ficha), justifica el riesgo con la [metodología](docs/metodologia.md) o revisa una redacción anterior. Si cambia la fuente, indica qué afirmaciones deben revisarse otra vez.
 
 Si hay novedades, indica qué cambió y enlaza la nueva fuente pública en la misma conversación. Si detectas un error, señala la sección y propón una corrección fundamentada en una Issue o una PR. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
 
-También puedes revisar el [catálogo de fuentes](https://github.com/brechas-cl/brechas.cl/blob/main/docs/catalogo-fuentes.md) o comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md). Aporta la sección oficial, la fecha de consulta y tu conclusión en la tarea correspondiente de `brechas.cl`, sin incluir casos reales en ese repositorio.
+Propón aquí las mejoras a los [criterios de investigación](README.md#dónde-se-mantienen-los-criterios-de-investigación). Para comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md), aporta la sección oficial, la fecha de consulta y tu conclusión. Los cambios de software se proponen en `brechas.cl`, sin incluir casos reales.
 
 ## Pauta de redacción
 
@@ -116,7 +118,7 @@ Escribe para quien acaba de enterarse de una brecha. El comienzo de la ficha deb
 
 **Lenguaje.** Usa español claro de Chile, tus propias palabras y una idea por párrafo. Explica los términos técnicos. Evita el alarmismo y las atribuciones de negligencia sin respaldo. Sigue la [carta fundacional](https://github.com/brechas-cl/brechas.cl/blob/main/docs/fundamentos.md).
 
-**Incertidumbre.** Atribuye cada afirmación a quien pueda respaldarla. Explica qué acredita una actuación oficial sin anticipar su resultado. Si el riesgo es indeterminado, explica por qué, aunque la brecha esté verificada.
+**Incertidumbre.** Atribuye cada afirmación a quien pueda respaldarla. Distingue «la organización no informó la cifra», «no pudimos corroborarla» y «las fuentes discrepan». Explica qué acredita una actuación oficial sin anticipar su resultado. Si el riesgo es indeterminado, explica por qué, aunque la brecha esté verificada.
 
 **Cifras.** Mantén juntos cantidad, unidad, territorio, grado de certeza y fuente. Distingue personas, cuentas y registros. No sumes grupos que puedan superponerse ni extrapoles una cifra para Chile a partir de una estimación mundial. Una cantidad desconocida no equivale a cero.
 
@@ -124,7 +126,7 @@ Escribe para quien acaba de enterarse de una brecha. El comienzo de la ficha deb
 
 ## Plantilla de contraste de fuentes
 
-Usa una fila por afirmación y versión del documento. Distingue lo que el emisor acredita de primera mano de lo que atribuye a otra fuente.
+Usa una fila por afirmación y versión del documento. Distingue lo que el emisor acredita de primera mano de lo que atribuye a otra fuente. En público, incluye solo referencias seguras. No registres aquí material reservado ni pistas para localizarlo.
 
 | Afirmación | Emisor, título, tipo y enlace al original | Fecha de publicación, versión y fecha de consulta | Sección | Qué respalda o refuta | Contradicciones y límites | Próxima revisión |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -159,9 +161,9 @@ Qué queda por revisar:
 
 ## De la propuesta a la publicación
 
-Para [admitir una ficha](https://github.com/brechas-cl/brechas.cl/blob/main/docs/coleccion-inicial.md), los mantenedores autorizados comprueban por separado la brecha de datos personales y el impacto en personas en Chile. Ambos hechos requieren respaldo público original. Un mismo documento puede acreditar los dos. La noticia que inició la conversación orienta la búsqueda, pero no sustituye esta verificación.
+Para admitir una ficha, los mantenedores autorizados aplican los [criterios de la colección inicial](README.md#qué-documentamos) y comprueban por separado la brecha de datos personales y el impacto en personas en Chile. Ambos hechos requieren respaldo público original. Un mismo documento puede acreditar los dos. Una investigación de primera mano puede ser original aunque no provenga de la organización afectada. Una noticia que solo reproduce declaraciones ajenas no sustituye esa verificación.
 
-El [procedimiento privado](https://github.com/brechas-cl/brechas.cl/blob/main/docs/investigacion-privada.md) protege los expedientes, permisos, deliberaciones internas y decisiones. Quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
+La [verificación editorial propia](docs/metodologia.md#verificación-editorial-propia) y la custodia privada se ensayan solo con datos ficticios. No está habilitada la apertura de expedientes reales. Los expedientes, permisos, deliberaciones internas y decisiones quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
 
 Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectificación privada. Cada versión requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación sobre el mismo contenido, incluido el permiso expreso de conservación permanente por campo. Si cambia un dato o una fuente, repite la revisión. Ninguna etiqueta, prueba automática o revisión comunitaria equivale a esas decisiones. La integración en `main` puede hacerse desde la primera ficha.
 
