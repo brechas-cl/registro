@@ -50,3 +50,24 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node verify.mjs --history "$BASE_SHA"
+
+  refresh:
+    needs: proposal
+    if: github.repository == 'brechas-cl/registro' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions: {}
+    environment: site-refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        with:
+          client-id: ${{ vars.SITE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SITE_APP_PRIVATE_KEY }}
+          owner: brechas-cl
+          repositories: brechas.cl
+          permission-actions: write
+      - name: Solicitar la compilación del sitio
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api --method POST repos/brechas-cl/brechas.cl/actions/workflows/ci.yml/dispatches -f ref=main -f "inputs[registry_revision]=$GITHUB_SHA"

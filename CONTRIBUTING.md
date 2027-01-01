@@ -196,7 +196,9 @@ En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda c
 
 El control rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
-Para migrar, integra primero el productor v3 y verifica su colección vacía. Antes de seleccionar una revisión para la web, comprueba que el [procedimiento de adquisición del sitio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md) y el código de `main` ya lean directamente `fichas/<id>.json`. Mientras requieran una colección y un manifiesto globales de v3, deja `BRECHAS_REGISTRY_REVISION` sin definir para usar la copia histórica vacía. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior.
+### Actualización del sitio
+
+Cuando `validate` confirma un cambio integrado en `main`, `refresh` envía a la CI del sitio solo el SHA del commit. Ambos dominios se actualizan con esa revisión del registro. La vista previa (`preview.brechas.cl`) usa el código de `main` del sitio y producción (`brechas.cl`) usa la última versión estable compatible.
 
 ### Controles del repositorio
 
