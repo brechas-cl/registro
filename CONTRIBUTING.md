@@ -86,6 +86,16 @@ Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin h
 
 Para corregir una [guía práctica](guias/), propón una PR aparte. Identifica el paso, la sección de la fuente oficial y la fecha de consulta. Revisa el [esquema v1 de guías](v1/guide.schema.json) y la [política editorial](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md).
 
+### Catálogo de organizaciones
+
+Para empezar un borrador basta con el nombre de la organización en la [plantilla de cuatro campos](#campos-de-la-propuesta). Si todas las organizaciones de la ficha ya están en el catálogo, sustituye `organizations` por `organizationIds`. Incluye al menos un identificador, sin repeticiones y en el orden en que deben aparecer en la ficha. Usa solo uno de los dos campos. Cada identificador de `organizationIds` debe corresponder a un archivo del catálogo.
+
+Cada archivo `organizaciones/<id>.json` admite hasta 64 KiB. Incluye `id` igual al nombre del archivo sin extensión y `name`. Conserva el identificador aunque cambie el nombre de la organización. Los únicos campos opcionales son `sector`, `ownership` y `country` (país de la sede). Elige el sector entre los valores del [esquema de organizaciones](v1/organization.schema.json) y omite los datos desconocidos. Si una ficha incluye directamente una organización del catálogo con el mismo `id`, todos los campos y valores deben coincidir. Ante un aviso de posible alias, comprueba si se trata de la misma entidad. Dos organizaciones pueden tener el mismo nombre.
+
+Antes de corregir el catálogo, compara el resultado con la última publicación confirmada. Identifica todas las fichas afectadas, incluso si solo cambia el nombre que muestra el sitio para distinguir organizaciones homónimas. Renueva las tres decisiones para cada ficha afectada. El verificador avisa de cambios directos en los datos compartidos, pero no detecta todos los cambios de presentación.
+
+Conserva las referencias sin copiar los datos del catálogo. Si corriges un dato que cambia el sentido de una ficha, registra la fecha y el motivo en `changes` según el procedimiento de [correcciones](#correcciones-actualizaciones-y-retiros). Separa esas correcciones de las altas. Antes de retirar una organización, comprueba que ninguna ficha siga haciendo referencia a su identificador.
+
 ## Investigación documental
 
 Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Investiga también cuando la organización no haya respondido o niegue el incidente. Busca documentos de primera mano, incluidas investigaciones independientes. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.
@@ -183,6 +193,10 @@ Para reincorporar una ficha, usa la misma ruta y solo el texto autorizado de nue
 
 Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. El verificador comprueba los bytes de `v1/schema.json` y aplica sus reglas con `v1/validation.mts`.
 
+El [ADR 0014](https://github.com/brechas-cl/brechas.cl/blob/main/docs/architecture/decisions/0014-organization-catalog.md) define cómo comparten el catálogo el registro y el sitio. Ambos deben reconocer la misma huella SHA-256 de [v1/organization.schema.json](v1/organization.schema.json): `3624853aa773c58c492ceed8a79d1f708077ef385216254841a28b0999e93722`. Este archivo activa el catálogo solo con v1. Sin él, no se admiten la carpeta ni las referencias nuevas. Una vez activado, el marcador debe conservarse. Las fichas v1 clásicas siguen siendo válidas.
+
+El verificador valida todas las organizaciones, incluso las que no tienen ficha, y resuelve las referencias antes de aplicar las reglas de v1. El lector debe mostrar solo las organizaciones vinculadas a fichas. Ensaya la transición y las correcciones compartidas con datos sintéticos antes de integrar.
+
 Para probar el validador, ejecuta `node --test verify.test.mjs` con Node.js 24 y Git. Las pruebas usan datos sintéticos y repositorios temporales para comprobar altas, correcciones, retiros, historial, referencias compartidas y textos Unicode. Funcionan con la colección vacía, sin instalar dependencias ni descargar el sitio. GitHub Actions ejecuta el mismo comando en cada PR y al integrar en `main`.
 
 `@KroderDev` es el responsable de la revisión técnica indicada en `.github/CODEOWNERS`. Esa revisión y la verificación automática no constituyen aprobación editorial.
@@ -198,7 +212,7 @@ node verify.mjs --history "$(git rev-parse origin/main)"
 
 En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. Cada ficha debe poder interpretarse en UTF-8, pesar como máximo 64 KiB y estar libre de claves duplicadas y escapes redundantes. Solo al revisar versiones intermedias se toleran comas finales y comillas dobles sin escapar alrededor de una frase sencilla dentro de un campo. Si una versión anterior sigue sin poder interpretarse, pide ayuda a Mantenimiento sin copiar el contenido.
 
-El control rechaza cambios en los tres JSON históricos de la raíz, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+El control rechaza cambios en los tres JSON históricos de la raíz, archivos o campos no admitidos, referencias al catálogo sin destino, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La comparación histórica llega hasta `HEAD`: los cambios sin confirmar solo se comprueban como árbol de trabajo. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
 ### Actualización del sitio
 
