@@ -1,0 +1,47 @@
+{
+  "title": "La Municipalidad de Futrono entregó datos personales de vendedores de inmuebles",
+  "summary": "En 2025, la Municipalidad de Futrono respondió a una solicitud de información sobre los inmuebles que compró en 2024. Según el Consejo para la Transparencia (CPLT), el municipio entregó datos personales de vendedores sin protegerlos.",
+  "impactInChile": "El CPLT registró por separado la respuesta de Futrono y vinculó los datos con quienes vendieron inmuebles al municipio. El informe no indica cuántas personas figuraban en esa respuesta.",
+  "uncertainty": "El riesgo es indeterminado. El CPLT describe los tipos de datos en conjunto para los municipios fiscalizados, sin precisar cuáles entregó Futrono. El informe tampoco indica si los datos circularon después de esa respuesta.",
+  "recommendedActions": [
+    {
+      "action": "Si vendiste un inmueble a la Municipalidad de Futrono en 2024, usa el formulario «Contacto» del sitio municipal para preguntar a qué oficina puedes consultar si la respuesta incluyó tus datos.",
+      "sourceId": "futrono-contacto",
+      "locator": { "section": "¿Tienes alguna consulta o sugerencia?" }
+    }
+  ],
+  "organizationIds": ["municipalidad-futrono"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 45, "section": "Anexo 4. Ausencia de protección de datos personales: Municipalidad de Futrono" } },
+    { "fact": "impact_in_chile", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 40, "section": "Anexo 3. Futrono: entrega de información" } },
+    { "fact": "impact_in_chile", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 20, "section": "Protección de datos personales, nota 20: vendedores de los inmuebles" } }
+  ],
+  "incidentTypes": [
+    { "type": "unauthorized_disclosure", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 45, "section": "Anexo 4. Municipalidad de Futrono" } }
+  ],
+  "affectedGroups": [
+    { "id": "vendedores", "group": "other", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 20, "section": "Nota 20" } }
+  ],
+  "timeline": [
+    { "event": "occurred", "date": "2025", "precision": "exact", "detail": "El municipio entregó la respuesta durante la fiscalización del CPLT.", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 10, "endPage": 11, "section": "Período de las solicitudes y cierre de la fiscalización" } }
+  ],
+  "sources": [
+    {
+      "id": "cplt-inmuebles-2025",
+      "title": "Análisis de gastos municipales en bienes inmuebles (informe de diciembre de 2025, disponible en «Descargar»)",
+      "publisher": "Consejo para la Transparencia",
+      "url": "https://www.consejotransparencia.cl/fiscalizacion_ta/analisis-de-gastos-municipales-en-bienes-inmuebles/",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "futrono-contacto",
+      "title": "Contacto",
+      "publisher": "Municipalidad de Futrono",
+      "url": "https://www.munifutrono.cl/contacto/",
+      "publishedOn": "2012-11-21",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
