@@ -1,0 +1,58 @@
+{
+  "title": "Las Condes: postulantes al subsidio de educación superior podían ver datos bancarios de otras personas",
+  "summary": "La Municipalidad de Las Condes constató que quienes iniciaron sesión con ClaveÚnica para postular al subsidio de educación superior de 2025 podían acceder a datos de otros postulantes, incluso de años anteriores. La plataforma dejó expuestos nombres y apellidos, RUT, números de cuenta bancaria y nombres de los bancos.",
+  "impactInChile": "El subsidio está dirigido a estudiantes que viven en Las Condes. En su decreto del 3 de octubre de 2025, el municipio confirmó la exposición de datos de vecinos de la comuna. Contabilizó 3.056 inicios de sesión en mayo y junio de 2025 para esa convocatoria. Esa cifra no indica cuántas personas quedaron expuestas ni cuántas consultaron datos ajenos.",
+  "uncertainty": "El riesgo sigue indeterminado porque el decreto no confirma si otros postulantes consultaron, copiaron o compartieron los datos. Tampoco acredita que se pudiera acceder a ellos sin iniciar sesión.",
+  "recommendedActions": [
+    {
+      "action": "Si postulaste al subsidio de educación superior de Las Condes en 2025 o en años anteriores, llama al Centro de Atención Telefónica que figura en «Atención al Vecino» del sitio municipal. Pregunta cómo solicitar información sobre la posible exposición de tus datos.",
+      "sourceId": "las-condes-atencion-vecino",
+      "locator": { "section": "Centro de Atención Telefónica" }
+    }
+  ],
+  "organizationIds": ["municipalidad-las-condes"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } },
+    { "fact": "impact_in_chile", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } }
+  ],
+  "affectedGroups": [
+    { "id": "postulantes", "group": "applicants", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } }
+  ],
+  "dataCategories": [
+    { "category": "identity", "type": "full_name", "status": "confirmed", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } },
+    { "category": "identity", "type": "rut", "status": "confirmed", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } },
+    { "category": "financial", "type": "bank_account", "status": "confirmed", "detail": "Número de cuenta y nombre del banco.", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } }
+  ],
+  "timeline": [
+    { "event": "occurred", "date": "2025", "precision": "exact", "detail": "Los datos quedaron expuestos durante la postulación al subsidio de educación superior.", "sourceId": "las-condes-decreto-3453-2025", "locator": { "page": 8 } }
+  ],
+  "sources": [
+    {
+      "id": "las-condes-decreto-3453-2025",
+      "title": "Decreto municipal, sección 1.ª, N.º 3453",
+      "publisher": "Municipalidad de Las Condes",
+      "url": "https://archivos.lascondes.cl/descargas/transparencia/actos_resoluciones/decretos/dec-contratacion/publicas/2025/octubre/decreto.3453.03oct2025.pdf",
+      "publishedOn": "2025-10-03",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "las-condes-programas-sociales",
+      "title": "Departamento de Programas Sociales",
+      "publisher": "Municipalidad de Las Condes",
+      "url": "https://www.lascondes.cl/beneficios/guia-de-beneficios-sociales/departamento-de-subsidios-y-programas-sociales/",
+      "publishedOn": "2023-10-13",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "las-condes-atencion-vecino",
+      "title": "Atención al Vecino",
+      "publisher": "Municipalidad de Las Condes",
+      "url": "https://www.lascondes.cl/municipalidad/unidades-municipales/atencion-al-vecino/",
+      "publishedOn": "2025-02-18",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
