@@ -163,7 +163,7 @@ Para [admitir una ficha](https://github.com/brechas-cl/brechas.cl/blob/main/docs
 
 El [procedimiento privado](https://github.com/brechas-cl/brechas.cl/blob/main/docs/investigacion-privada.md) protege los expedientes, permisos, deliberaciones internas y decisiones. Quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
 
-Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectificación privada. Cada versión requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación sobre el mismo contenido, incluido el permiso expreso de conservación permanente por campo. Si cambia un dato o una fuente, repite la revisión. Ninguna etiqueta, prueba automática o revisión comunitaria equivale a esas decisiones. La integración en `main` puede hacerse desde la primera ficha. La [apertura del sitio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/roadmap.md#condiciones-de-apertura) se decide por separado.
+Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectificación privada. Cada versión requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación sobre el mismo contenido, incluido el permiso expreso de conservación permanente por campo. Si cambia un dato o una fuente, repite la revisión. Ninguna etiqueta, prueba automática o revisión comunitaria equivale a esas decisiones. La integración en `main` puede hacerse desde la primera ficha.
 
 ## Correcciones, actualizaciones y retiros
 
