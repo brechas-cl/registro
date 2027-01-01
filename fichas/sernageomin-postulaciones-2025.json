@@ -1,0 +1,61 @@
+{
+  "title": "Sernageomin quedó sin acceso a los antecedentes de postulación al Curso de Expertos de marzo de 2026",
+  "summary": "El Centro de Capacitación de Sernageomin informó que, tras el ciberataque del 14 de diciembre de 2025, no podía consultar los antecedentes guardados en la plataforma de postulaciones. Pidió a todas las personas cuyas postulaciones rechazó que volvieran a presentar una copia de su cédula y los documentos que acreditaban su título profesional, experiencia laboral y cotizaciones previsionales.",
+  "impactInChile": "El Centro informó que 112 personas ya habían pedido reconsiderar el rechazo y también debían reenviar sus antecedentes. La postulación exigía acreditar cotizaciones en una AFP y experiencia en faenas mineras. Estos requisitos vinculan el proceso con Chile, pero el aviso no precisa cuántas personas estaban en el país ni el total de postulantes afectados.",
+  "uncertainty": "El riesgo es indeterminado. Sernageomin no aclaró en el aviso si recuperó los antecedentes ni cuánto tiempo estuvieron fuera de su alcance. La solicitud de reenviar los documentos no demuestra una pérdida definitiva, acceso de terceros ni divulgación.",
+  "recommendedActions": [
+    {
+      "action": "Si postulaste al curso de marzo de 2026 y tienes dudas sobre tus antecedentes, busca «Centro de Capacitación, Región Metropolitana» en la página «Direcciones regionales» de Sernageomin. Llama al número indicado para consultas sobre postulaciones.",
+      "sourceId": "sernageomin-directorio",
+      "locator": { "section": "Centro de Capacitación, Región Metropolitana: información sobre postulación a los distintos cursos" }
+    }
+  ],
+  "organizationIds": ["sernageomin"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "sernageomin-reconsideracion", "locator": { "section": "Solicitud de Reconsideración – Curso de Expertos Marzo 2026: antecedentes de la postulación inicial" } }
+  ],
+  "incidentTypes": [
+    { "type": "data_unavailability", "sourceId": "sernageomin-reconsideracion" }
+  ],
+  "affectedGroups": [
+    { "id": "postulantes", "group": "applicants", "sourceId": "sernageomin-reconsideracion" }
+  ],
+  "dataCategories": [
+    { "category": "identity", "status": "confirmed", "detail": "Copia de la cédula nacional de identidad.", "sourceId": "sernageomin-reconsideracion" },
+    { "category": "education", "type": "academic_documents", "status": "confirmed", "detail": "Certificado de título profesional.", "sourceId": "sernageomin-reconsideracion" },
+    { "category": "employment", "type": "employment_records", "status": "confirmed", "detail": "Documentos de experiencia laboral en minería y certificado de cotizaciones previsionales.", "sourceId": "sernageomin-reconsideracion" }
+  ],
+  "timeline": [
+    { "event": "occurred", "date": "2025-12-14", "precision": "exact", "detail": "El Centro de Capacitación atribuyó la interrupción de la plataforma de postulaciones al ciberataque de ese día.", "sourceId": "sernageomin-reconsideracion" },
+    { "event": "publicly_disclosed", "date": "2025-12-18", "precision": "exact", "detail": "Sernageomin informó la interrupción temporal del portal institucional y de sus plataformas internas. El comunicado no menciona las postulaciones.", "sourceId": "sernageomin-comunicado-2025" }
+  ],
+  "sources": [
+    {
+      "id": "sernageomin-reconsideracion",
+      "title": "Centro de Capacitación",
+      "publisher": "Servicio Nacional de Geología y Minería",
+      "url": "https://www.sernageomin.cl/centro-de-capacitacion/",
+      "publishedOn": "2025-12-19",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "sernageomin-comunicado-2025",
+      "title": "Comunicado Oficial: Sernageomin informa sobre ataque cibernético a sus servidores",
+      "publisher": "Servicio Nacional de Geología y Minería",
+      "url": "https://www.sernageomin.cl/comunicado-oficial/",
+      "publishedOn": "2025-12-18",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "sernageomin-directorio",
+      "title": "Direcciones regionales",
+      "publisher": "Servicio Nacional de Geología y Minería",
+      "url": "https://www.sernageomin.cl/direcciones-regionales-sernageomin/",
+      "publishedOn": "2025-12-18",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
