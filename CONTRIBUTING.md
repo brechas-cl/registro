@@ -179,7 +179,7 @@ Para reincorporar una ficha, usa la misma ruta y solo el texto autorizado de nue
 
 ## Contribuciones técnicas a este repositorio
 
-Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. El verificador comprueba los bytes de `v1/schema.json` y aplica sus reglas con `v1/validation.mts`. Conserva intactos los tres JSON históricos de la raíz.
+Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. El verificador comprueba los bytes de `v1/schema.json` y aplica sus reglas con `v1/validation.mts`.
 
 Para probar el validador, ejecuta `node --test verify.test.mjs` con Node.js 24 y Git. Las pruebas usan datos sintéticos y repositorios temporales para comprobar altas, correcciones, retiros, historial, referencias compartidas y textos Unicode. Funcionan con la colección vacía, sin instalar dependencias ni descargar el sitio. GitHub Actions ejecuta el mismo comando en cada PR y al integrar en `main`.
 
