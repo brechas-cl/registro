@@ -133,7 +133,7 @@ function historicalPunctuation(raw) {
   });
 }
 
-function parseCard(bytes, historical = false) {
+export function parseCard(bytes, historical = false) {
   try {
     requireValid(bytes.length <= 65536, 'La ficha supera 64 KiB.');
     const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -141,7 +141,7 @@ function parseCard(bytes, historical = false) {
     const entry = JSON.parse(raw);
     const compact = raw.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\s+/g,
       (part) => part.trim().replace(/\.0+$/, ''));
-    requireValid(compact === JSON.stringify(entry), 'Usa enteros sin exponentes y JSON sin claves duplicadas ni escapes redundantes.');
+    requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas, números no canónicos ni escapes redundantes.');
     return entry;
   } catch (error) {
     if (error instanceof CardError) throw error;
@@ -180,35 +180,6 @@ export function readCard(path, bytes) {
   requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
     'Usa un nombre de archivo válido que coincida con id si está presente.');
   return { ...entry, id: filename };
-}
-
-export function pendingFields(entries) {
-  const pending = new Set();
-  const sharedSources = new Map();
-  for (const entry of entries) {
-    for (const field of card.required) {
-      if (!Object.hasOwn(entry, field) && field !== 'facts') pending.add(field);
-    }
-    for (const field of ['organizations', 'sources']) {
-      for (const key of card.properties[field].items.required) {
-        if (entry[field].some((item) => !Object.hasOwn(item, key))) pending.add(`${field}.${key}`);
-      }
-    }
-    for (const fact of requiredFacts) {
-      if (!entry.facts?.some((item) => item.fact === fact)) pending.add(`facts: ${fact}`);
-    }
-    for (const item of entry.sources) {
-      if (!source.required.every((key) => Object.hasOwn(item, key))) continue;
-      if (sharedSources.has(item.id) && !isDeepStrictEqual(sharedSources.get(item.id), item)) {
-        pending.add('sources: unificar los datos de la fuente compartida entre fichas');
-      }
-      sharedSources.set(item.id, item);
-    }
-    if (entry.sources.every((item) => item.kind && item.kind !== 'original')) pending.add('fuente original');
-    if (!entry.recommendedActions?.length) pending.add('recommendedActions');
-    if (!entry.risk && !entry.uncertainty) pending.add('uncertainty');
-  }
-  return [...pending];
 }
 
 export function checkCollection(entries, proposal) {

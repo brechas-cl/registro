@@ -74,12 +74,12 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 
 ### Para quien revisa la ficha
 
-- Completa el [esquema de producción](v3/schema.json) con un `title` neutral de hasta 120 caracteres. El nombre del archivo sin extensión identifica la ficha. Si incluyes `id`, debe coincidir. Usa fechas `AAAA-MM-DD`.
-- Agrega `id` a cada organización. `sector`, `country` y `ownership` (`public` o `private`) son opcionales. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización.
+- Completa el [contrato v1 de fichas](v1/schema.json) con un `title` neutral de hasta 120 caracteres. El nombre del archivo sin extensión identifica la ficha. Si incluyes `id`, debe coincidir. Usa fechas `AAAA-MM-DD` salvo cuando el esquema admita una fecha parcial.
+- Agrega `id` a cada organización. `sector`, `country` y `ownership` (`public` o `private`) son opcionales. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización. `accessedOn` es opcional y puede variar entre fichas.
 - En `facts` incluye una lista de objetos con `fact` y `sourceId`. Acredita `personal_data_breach` e `impact_in_chile` por separado. Cada referencia debe apuntar a una fuente `original` de la misma ficha. Completa en `impactInChile` el alcance realmente acreditado.
-- Puedes dejar `recommendedActions` vacío mientras investigas. Para integrar la ficha, añade al menos una acción respaldada. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
-- Para las categorías conocidas, usa `dataCategories` con `category` y `sourceId`. Para las cifras, usa `figures` con `value` entero, `unit` (`people` o `records`), `scope` (`chile`, `global` o `unknown`), `precision` (`confirmed` o `estimated`) y `sourceId`. Cita originales y omite cifras desconocidas.
-- Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. Requiere categorías y fuentes originales. El sitio calcula el nivel.
+- Puedes dejar `recommendedActions` vacío mientras investigas. Para integrar la ficha, añade al menos un objeto con `action` y `sourceId`. Indica en `action` para quién sirve la medida. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
+- Para las categorías documentadas, usa `dataCategories` con `category`, `sourceId` y `status` (`confirmed`, `possible` o `ruled_out`). Para las cifras, usa `figures` con `value` entero, `unit` (`people`, `records` o `accounts`), `scope`, `precision` (`confirmed` o `estimated`) y `sourceId`. Usa `chile` para todo Chile y `territory` con un nombre para otros territorios. Cita originales y omite cifras desconocidas.
+- Si corresponde, fundamenta `risk` con `severity` (`limited`, `substantial` o `severe`), `exposure` (`contained`, `possible` o `confirmed`), `explanation`, `harmSourceId` y una lista `exposureSourceIds`. El grupo o la organización que indiques debe tener al menos una categoría confirmada o posible en ese mismo alcance. El sitio calcula el nivel.
 - Al preparar la integración, Mantenimiento confirma `publishedOn`, la fecha de publicación de esta versión en el registro. No inventes fechas ni agregues nombres de revisores o decisiones internas.
 
 Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin historial previo en `changes`. Si necesitas corregir o retirar otra ficha, hazlo en una PR aparte. Omite los datos opcionales desconocidos. No tienes que generar otros archivos.
@@ -177,7 +177,7 @@ Para reincorporar una ficha, usa la misma ruta y solo el texto autorizado de nue
 
 ## Contribuciones técnicas a este repositorio
 
-Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. Solo si modificas el contrato en `cards.mjs`, actualiza `v3/schema.json` con `node verify.mjs --schema`. Los tres JSON históricos v1 de la raíz se mantienen intactos. V2 corresponde al ensayo del sitio.
+Estas instrucciones son para desarrollo local. GitHub ejecuta las comprobaciones para quienes usan el navegador. Con Node.js 24, usa `node verify.mjs --proposal` para el borrador y `node verify.mjs` para la versión completa. El verificador comprueba los bytes de `v1/schema.json` y aplica sus reglas con `v1/validation.mts`. Los tres JSON históricos de la raíz y `v3/schema.json` se conservan para comprobar revisiones anteriores.
 
 Para probar el validador, ejecuta `node --test verify.test.mjs` con Node.js 24 y Git. Las pruebas usan datos sintéticos y repositorios temporales para comprobar altas, correcciones, retiros, historial, referencias compartidas y textos Unicode. Funcionan con la colección vacía, sin instalar dependencias ni descargar el sitio. GitHub Actions ejecuta el mismo comando en cada PR y al integrar en `main`.
 
@@ -194,11 +194,13 @@ node verify.mjs --history "$(git rev-parse origin/main)"
 
 En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. Cada ficha debe poder interpretarse en UTF-8, pesar como máximo 64 KiB y estar libre de claves duplicadas y escapes redundantes. Solo al revisar versiones intermedias se toleran comas finales y comillas dobles sin escapar alrededor de una frase sencilla dentro de un campo. Si una versión anterior sigue sin poder interpretarse, pide ayuda a Mantenimiento sin copiar el contenido.
 
-El control rechaza cambios en los tres JSON de v1, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+El control rechaza cambios en los tres JSON históricos de la raíz, archivos o campos no admitidos, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
+
+Para activar v1, integra primero el lector compatible en el sitio y luego el contrato en registro. Comprueba la colección vacía con el [procedimiento de adquisición del sitio](https://github.com/brechas-cl/brechas.cl/blob/main/docs/adquisicion.md) antes de integrar la primera ficha v1. Si falla la entrega, suspéndela y genera otra revisión desde el estado vigente. No restaures datos retirados desde una revisión anterior.
 
 ### Actualización del sitio
 
-Cuando `validate` confirma un cambio integrado en `main`, `refresh` envía a la CI del sitio solo el SHA del commit. Ambos dominios se actualizan con esa revisión del registro. La vista previa (`preview.brechas.cl`) usa el código de `main` del sitio y producción (`brechas.cl`) usa la última versión estable compatible.
+Cuando `validate` confirma un cambio integrado en `main`, `refresh` envía a la CI del sitio solo el SHA del commit. La vista previa (`preview.brechas.cl`) usa el código de `main` del sitio. Producción (`brechas.cl`) mantiene la portada «En preparación» hasta la primera versión estable a partir de `v1.0.0`; desde entonces usa la última versión estable compatible.
 
 ### Controles del repositorio
 

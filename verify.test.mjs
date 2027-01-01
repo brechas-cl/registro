@@ -4,7 +4,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { checkCollection, readCard } from './cards.mjs';
+import { cardV1Validation, checkV1Collection } from './v1/validation.mts';
+import schema from './v1/schema.json' with { type: 'json' };
 
 const editorialSkill = '.agents/skills/brechas-editorial/SKILL.md';
 const card = {
@@ -15,7 +16,7 @@ const card = {
     publishedOn: '2000-01-01', kind: 'original',
   }],
   facts: ['personal_data_breach', 'impact_in_chile'].map((fact) => ({ fact, sourceId: 'source' })),
-  publishedOn: '2000-01-01', recommendedActions: ['Acción'], uncertainty: 'Alcance',
+  publishedOn: '2000-01-01', recommendedActions: [{ action: 'Acción', sourceId: 'source' }], uncertainty: 'Alcance',
 };
 const correction = { date: '2000-01-02', kind: 'correction', reason: 'Errata', scope: 'Título' };
 const corrected = { ...card, title: 'Título corregido', publishedOn: correction.date, changes: [correction] };
@@ -29,7 +30,8 @@ function repository(t) {
   ], { cwd, env, encoding: 'utf8' }).trim();
   git('init', '-q');
   for (const path of [
-    'verify.mjs', 'cards.mjs', 'v3/schema.json', 'manifest.json', 'registry.json', 'schema.json',
+    'verify.mjs', 'cards.mjs', 'v1/schema.json', 'v1/validation.mts', 'v3/schema.json',
+    'manifest.json', 'registry.json', 'schema.json',
     'AGENTS.md', editorialSkill, 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
     '.github/pull_request_template.md', '.github/workflows/validate.yml',
   ]) {
@@ -97,44 +99,41 @@ test('the editorial skill must remain present and nonempty after its introductio
   verify(base, { proposalError: /no cumple el contrato/ });
 });
 
-test('the draft schema is optional in the working tree, base and history', (t) => {
+test('activates v1 from a v3 base and accepts the first v1 card', (t) => {
   const { cwd, commit, verify } = repository(t);
+  const paths = ['v1/schema.json', 'v1/validation.mts'];
+  for (const path of paths) rmSync(join(cwd, path));
   const base = commit({});
-  const directory = join(cwd, 'v1');
-  const path = join(directory, 'schema.json');
-  mkdirSync(directory);
-  writeFileSync(path, '{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"}\n');
+  writeFileSync(join(cwd, paths[0]), '{"type":"object"}\n');
   const withDraft = commit({});
+  for (const path of paths) copyFileSync(join(import.meta.dirname, path), join(cwd, path));
+  const active = commit({});
   verify(base);
-  rmSync(path);
-  commit({});
-  verify(base);
+  verify(withDraft);
+  commit({ a: card });
+  verify(active);
   verify(withDraft);
 });
 
 for (const [kind, contents] of [['empty', ''], ['malformed', '{"type":']]) {
-  test(`rejects ${kind} JSON in the draft schema locally and in history`, (t) => {
+  test(`rejects ${kind} v1 schema locally and in history`, (t) => {
     const { cwd, commit, verify } = repository(t);
     const base = commit({});
-    const directory = join(cwd, 'v1');
-    const path = join(directory, 'schema.json');
-    const proposalError = /v1\/schema\.json: debe contener JSON válido/;
-    mkdirSync(directory);
+    const path = join(cwd, 'v1/schema.json');
+    const proposalError = /v1\/schema\.json: no coincide/;
     writeFileSync(path, contents);
     verify(base, { proposalError });
     commit({});
-    rmSync(path);
+    copyFileSync(join(import.meta.dirname, 'v1/schema.json'), path);
     commit({});
     verify(base, { proposalError });
   });
 }
 
-test('other files in the draft directory are rejected locally and in history', (t) => {
+test('unrecognized files in v1 are rejected locally and in history', (t) => {
   const { cwd, commit, verify } = repository(t);
   const base = commit({});
-  const directory = join(cwd, 'v1');
-  const path = join(directory, 'notes.md');
-  mkdirSync(directory);
+  const path = join(cwd, 'v1', 'notes.md');
   writeFileSync(path, '');
   verify(base, { proposalError: /no cumple el contrato/ });
   commit({});
@@ -187,14 +186,51 @@ test('a shared source can change on both cards if their prior changes are preser
 });
 
 test('integration rejects conflicting data for a shared organization or source', () => {
-  const read = (id, entry) => readCard(`fichas/${id}.json`, Buffer.from(JSON.stringify(entry)));
+  const validation = cardV1Validation(schema);
+  const read = (id, entry) => validation.read(`fichas/${id}.json`, entry, false);
   const first = read('a', card);
   for (const field of ['organizations', 'sources']) {
     const item = field === 'organizations' ? { ...card.organizations[0], sector: 'Sin información' }
       : { ...card.sources[0], title: 'Otro título' };
     const second = read('b', { ...card, [field]: [item] });
-    assert.throws(() => checkCollection([first, second], false), new RegExp(`Revisa ${field}:`));
+    assert.throws(() => checkV1Collection([first, second], false), new RegExp(`Revisa ${field}:`));
   }
+});
+
+test('v1 shares source identity while preserving the consultation date per card', () => {
+  const validation = cardV1Validation(schema);
+  const entries = ['2000-01-02', '2000-01-03'].map((accessedOn, i) =>
+    validation.read(`fichas/test-${i}.json`, { ...card, sources: [{ ...card.sources[0], accessedOn }] }, false));
+  assert.deepEqual(checkV1Collection(entries, false), []);
+  assert.deepEqual(entries.map((entry) => entry.sources[0].accessedOn), ['2000-01-02', '2000-01-03']);
+});
+
+test('v1 requires evidence for the same group and excludes ruled-out evidence', () => {
+  const validation = cardV1Validation(schema);
+  const scoped = {
+    ...card,
+    affectedGroups: ['a', 'b'].map((id) => ({ id, group: 'customers', sourceId: 'source', organizationId: 'org' })),
+    risk: {
+      severity: 'limited', exposure: 'possible', explanation: 'Riesgo', harmSourceId: 'source',
+      exposureSourceIds: ['source'], groupId: 'a', organizationId: 'org',
+    },
+    dataCategories: [{ category: 'identity', status: 'possible', sourceId: 'source', groupId: 'b' }],
+  };
+  const check = (entry) => checkV1Collection([validation.read('fichas/a.json', entry, false)], false);
+  assert.throws(() => check(scoped), /ese mismo alcance/);
+  scoped.dataCategories[0].groupId = 'a';
+  assert.deepEqual(check(scoped), []);
+  scoped.dataCategories[0].status = 'ruled_out';
+  assert.throws(() => check(scoped), /ficha.dataCategories/);
+});
+
+test('v1 rejects normalized aliases for all of Chile as a territory', () => {
+  const validation = cardV1Validation(schema);
+  const check = (territory) => checkV1Collection([validation.read('fichas/a.json', {
+    ...card, figures: [{ scope: 'territory', territory, precision: 'estimated', unit: 'accounts', value: 20, sourceId: 'source' }],
+  }, false)], false);
+  for (const value of ['C.L.', 'República-de-Chile', 'chl']) assert.throws(() => check(value), /scope: chile/);
+  assert.deepEqual(check('Región del Biobío'), []);
 });
 
 test('ignorable letters alone do not satisfy a text field in either mode', (t) => {
@@ -202,7 +238,7 @@ test('ignorable letters alone do not satisfy a text field in either mode', (t) =
   const base = commit({});
   for (const title of ['\u3164', '\u115F']) {
     commit({ a: { ...card, title } });
-    verify(base, { proposalError: /ficha\.title/ });
+    verify(base, { proposalError: /texto o un enlace no permitido/ });
   }
   commit({ a: { ...card, title: 'Á' } });
   verify(base);
