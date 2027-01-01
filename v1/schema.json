@@ -196,73 +196,43 @@
     "recommendedActions": {
       "type": "array",
       "items": {
-        "oneOf": [
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "actionId": {
-                "$ref": "#/$defs/identifier"
-              },
-              "appliesTo": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/dataType"
-                },
-                "minItems": 1,
-                "uniqueItems": true
-              },
-              "organizationId": {
-                "$ref": "#/$defs/identifier"
-              },
-              "groupId": {
-                "$ref": "#/$defs/identifier"
-              }
-            },
-            "required": [
-              "actionId"
-            ]
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
           },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "action": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 2000
-              },
-              "sourceId": {
-                "$ref": "#/$defs/sourceId"
-              },
-              "locator": {
-                "$ref": "#/$defs/documentLocator"
-              },
-              "appliesTo": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/dataType"
-                },
-                "minItems": 1,
-                "uniqueItems": true
-              },
-              "organizationId": {
-                "$ref": "#/$defs/identifier"
-              },
-              "groupId": {
-                "$ref": "#/$defs/identifier"
-              }
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "appliesTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/dataType"
             },
-            "required": [
-              "action",
-              "sourceId"
-            ]
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "groupId": {
+            "$ref": "#/$defs/identifier"
           }
+        },
+        "required": [
+          "action",
+          "sourceId"
         ]
       },
       "minItems": 1,
       "uniqueItems": true,
-      "description": "Referencias a un catálogo central de recomendaciones con fuentes vigentes o recomendaciones específicas documentadas. appliesTo es opcional; no derivar acciones de tipos exclusivamente descartados. Comprobar existencia del actionId y aplicabilidad externamente."
+      "description": "Recomendaciones específicas documentadas. appliesTo es opcional; no derives acciones de tipos exclusivamente descartados."
     },
     "publishedOn": {
       "type": "string",
@@ -1032,8 +1002,9 @@
                 "effectiveness"
               ],
               "properties": {
-                "effectiveness": {
-                  "required": [
+                  "effectiveness": {
+                    "type": "object",
+                    "required": [
                     "status"
                   ],
                   "properties": {
@@ -1641,7 +1612,7 @@
       ]
     }
   },
-  "title": "brechas.cl — candidato a contrato v4 (borrador)",
-  "description": "Propuesta de evolución del contrato v3 del registro público. No aprobada. Requiere migración de categorías y recomendaciones, validación semántica y coordinación con el sitio. No modifica el contrato de propuestas ciudadanas.",
-  "$comment": "Validación adicional obligatoria: IDs únicos por entidad; referencias sourceId, organizationId, groupId y actionId; correspondencia de las categorías y fuentes con el alcance del riesgo; comparación de fuentes compartidas sin accessedOn; rechazo de alias nacionales normalizados en territory; orden de fechas y páginas; coherencia de origen entre fichas; clasificación de fuentes y contradicciones; exclusión de descartes de métricas, riesgo y recomendaciones derivadas; privacidad y vigencia de enlaces. No se resuelve con JSON Schema estándar. Requiere FormatChecker o equivalente."
+  "title": "brechas.cl — contrato v1 de fichas",
+  "description": "Esquema de producción para las fichas individuales de fichas/<id>.json. El archivo schema.json de la raíz corresponde a la colección histórica vacía.",
+  "$comment": "La validación adicional comprueba IDs únicos, referencias, alcance del riesgo, fuentes compartidas sin accessedOn, alias nacionales y orden de fechas y páginas. La revisión editorial comprueba que las fuentes respalden el escenario, que los orígenes sean coherentes entre fichas y que los enlaces y las recomendaciones sigan vigentes."
 }

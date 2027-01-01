@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guía práctica de brechas.cl",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "kind", "dataCategories", "title", "path", "scope", "situations", "relatedPaths"],
+  "properties": {
+    "status": { "enum": ["draft", "published", "withdrawn"] },
+    "kind": { "$ref": "#/$defs/guideKind" },
+    "label": { "$ref": "#/$defs/text" },
+    "dataCategories": {
+      "description": "Sin subtipo se incluye la categoría completa. Una lista vacía indica una guía general por situación.",
+      "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/dataCategory" }
+    },
+    "title": { "$ref": "#/$defs/text" },
+    "path": { "$ref": "#/$defs/guidePath" },
+    "scope": { "$ref": "#/$defs/text" },
+    "situations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/situation" } },
+    "relatedPaths": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/guidePath" } },
+    "review": { "$ref": "#/$defs/review" },
+    "publishedOn": { "$ref": "#/$defs/date" },
+    "lastReviewedOn": { "$ref": "#/$defs/date" },
+    "changes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/change" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "data" } } },
+      "then": { "required": ["label"], "properties": { "dataCategories": { "type": "array", "minItems": 1 } } },
+      "else": { "not": { "required": ["label"] } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "draft" } } },
+      "then": { "not": { "anyOf": [{ "required": ["publishedOn"] }, { "required": ["lastReviewedOn"] }, { "required": ["changes"] }] } },
+      "else": { "required": ["review", "publishedOn", "lastReviewedOn", "changes"] }
+    }
+  ],
+  "$defs": {
+    "identifier": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "guidePath": { "type": "string", "maxLength": 108, "pattern": "^/guias/[a-z0-9]+(-[a-z0-9]+)*/$" },
+    "guideKind": { "enum": ["data", "situation"] },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "^\\S(.*\\S)?$" },
+    "date": { "type": "string", "format": "date", "pattern": "^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$" },
+    "dataCategory": {
+      "type": "object", "additionalProperties": false, "required": ["category"],
+      "properties": {
+        "category": { "enum": ["identity", "contact", "account", "financial", "health", "biometric", "location", "employment", "education", "legal", "communications", "activity", "other"] },
+        "type": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "category": { "const": "identity" } } }, "then": { "properties": { "type": { "enum": ["full_name", "rut", "identity_document_number", "identity_document_copy", "passport_number", "passport_copy", "date_of_birth", "age", "sex_or_gender", "nationality", "photograph", "signature", "civil_status", "family_relationships"] } } } },
+        { "if": { "properties": { "category": { "const": "contact" } } }, "then": { "properties": { "type": { "enum": ["email", "phone", "postal_address", "contact_details"] } } } },
+        { "if": { "properties": { "category": { "const": "account" } } }, "then": { "properties": { "type": { "enum": ["username", "password", "password_hash", "session_token", "security_questions", "authentication_data", "account_identifier"] } } } },
+        { "if": { "properties": { "category": { "const": "financial" } } }, "then": { "properties": { "type": { "enum": ["bank_account", "payment_card", "transaction_history", "income", "debt", "credit_history", "tax_data", "financial_records", "payment_details"] } } } },
+        { "if": { "properties": { "category": { "const": "health" } } }, "then": { "properties": { "type": { "enum": ["diagnosis", "medical_records", "treatment", "medication", "disability", "genetic_data", "health_insurance_data"] } } } },
+        { "if": { "properties": { "category": { "const": "biometric" } } }, "then": { "properties": { "type": { "enum": ["fingerprint", "facial_template", "iris_template", "voiceprint", "other_biometric_data"] } } } },
+        { "if": { "properties": { "category": { "const": "location" } } }, "then": { "properties": { "type": { "enum": ["ip_address", "gps_location", "location_history"] } } } },
+        { "if": { "properties": { "category": { "const": "employment" } } }, "then": { "properties": { "type": { "enum": ["employer", "job_title", "employment_contract", "employment_records", "payroll"] } } } },
+        { "if": { "properties": { "category": { "const": "education" } } }, "then": { "properties": { "type": { "enum": ["educational_institution", "student_records", "grades", "academic_documents", "scholarship_data"] } } } },
+        { "if": { "properties": { "category": { "const": "legal" } } }, "then": { "properties": { "type": { "enum": ["criminal_records", "complaints", "judicial_records", "disciplinary_records", "administrative_sanctions", "legal_documents"] } } } },
+        { "if": { "properties": { "category": { "const": "communications" } } }, "then": { "properties": { "type": { "enum": ["private_messages", "email_content", "call_records", "communication_metadata"] } } } },
+        { "if": { "properties": { "category": { "const": "activity" } } }, "then": { "properties": { "type": { "enum": ["purchase_history", "browsing_history", "travel_and_reservations", "vehicle_data", "usage_history", "preferences"] } } } },
+        { "if": { "properties": { "category": { "const": "other" } } }, "then": { "properties": { "type": { "enum": ["contracts", "other_personal_data"] } } } }
+      ]
+    },
+    "situation": {
+      "type": "object", "additionalProperties": false, "required": ["id", "title", "steps"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+        "title": { "$ref": "#/$defs/text" },
+        "steps": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "step": {
+      "type": "object", "additionalProperties": false, "required": ["action", "appliesTo", "primarySources"],
+      "properties": {
+        "action": { "$ref": "#/$defs/text" },
+        "appliesTo": { "$ref": "#/$defs/text" },
+        "primarySources": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/primarySource" } }
+      }
+    },
+    "primarySource": {
+      "type": "object", "additionalProperties": false, "required": ["authority", "title", "url", "section", "checkedOn"],
+      "properties": {
+        "authority": { "$ref": "#/$defs/text" }, "title": { "$ref": "#/$defs/text" },
+        "url": { "type": "string", "format": "uri", "maxLength": 2000, "pattern": "^https://[^\\s?#;%&@]+$" },
+        "section": { "$ref": "#/$defs/text" }, "inlineLabel": { "$ref": "#/$defs/text" },
+        "checkedOn": { "$ref": "#/$defs/date" }
+      }
+    },
+    "review": {
+      "type": "object", "additionalProperties": false, "required": ["ownerRole", "backupRole", "nextReviewOn"],
+      "properties": {
+        "ownerRole": { "$ref": "#/$defs/identifier" }, "backupRole": { "$ref": "#/$defs/identifier" },
+        "nextReviewOn": { "$ref": "#/$defs/date" }
+      }
+    },
+    "change": {
+      "type": "object", "additionalProperties": false, "required": ["date", "reason", "scope"],
+      "properties": { "date": { "$ref": "#/$defs/date" }, "reason": { "$ref": "#/$defs/text" }, "scope": { "$ref": "#/$defs/text" } }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 {
   "status": "draft",
+  "kind": "situation",
+  "dataCategories": [{ "category": "account" }],
   "title": "Recuperar y proteger mis cuentas",
   "path": "/guias/recuperar-proteger-cuentas/",
   "scope": "Si puedes entrar a tu Cuenta de Google, revisa la actividad y protege la cuenta. Si no puedes entrar a Gmail, empieza por la recuperación. Para ClaveÚnica, elige el paso según si aún puedes entrar a tu cuenta o al correo que registraste.",

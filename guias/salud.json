@@ -1,5 +1,8 @@
 {
   "status": "draft",
+  "kind": "data",
+  "label": "Datos de salud",
+  "dataCategories": [{ "category": "health" }],
   "title": "¿Qué hago si un aviso de filtración menciona datos de salud?",
   "path": "/guias/salud/",
   "scope": "Confirma el aviso en el sitio oficial de la institución de salud. Alguien podría hacerse pasar por ella para pedirte antecedentes clínicos, incluso si tus datos no quedaron expuestos.",

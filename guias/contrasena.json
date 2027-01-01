@@ -1,5 +1,11 @@
 {
   "status": "draft",
+  "kind": "data",
+  "label": "Contraseña",
+  "dataCategories": [
+    { "category": "account", "type": "password" },
+    { "category": "account", "type": "password_hash" }
+  ],
   "title": "¿Qué hago si mi contraseña quedó expuesta o la entregué por engaño?",
   "path": "/guias/contrasena/",
   "scope": "Si tu contraseña quedó expuesta o la entregaste por engaño, cámbiala desde el sitio oficial del servicio. Alguien podría usarla para entrar a tu cuenta. Si el aviso solo menciona tu dirección de correo, eso no confirma que tu contraseña también se haya expuesto.",

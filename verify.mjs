@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { CardError, cardPath, checkCollection, checkHistoricalCard, pendingFields, readCard, schema } from './cards.mjs';
-import { checkGuideVersions, collectGuides, guidePath, readGuide } from './guides.mjs';
+import { checkGuideVersions, collectGuides, guidePath, readGuide } from './v1/guide.validation.mts';
+import { CardError, cardPath, checkCollection, checkHistoricalCard, parseCard, readCard, schema } from './cards.mjs';
+import { CardV1Error, cardV1Validation, checkV1Collection } from './v1/validation.mts';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -47,7 +48,6 @@ const files = [
   ...data.keys(),
   ...agentFiles,
   'verify.mjs',
-  'guides.mjs',
   'README.md',
   'SECURITY.md',
   'CONTRIBUTING.md',
@@ -56,10 +56,15 @@ const files = [
   '.github/pull_request_template.md',
   '.github/workflows/validate.yml',
 ];
-const schemaPath = 'v3/schema.json';
-const production = ['cards.mjs', schemaPath];
-const draftSchemaPath = 'v1/schema.json';
-const optionalFiles = new Set(['verify.test.mjs', draftSchemaPath]);
+const v3Path = 'v3/schema.json';
+const production = ['cards.mjs', v3Path];
+const v1Path = 'v1/schema.json';
+const v1ValidatorPath = 'v1/validation.mts';
+const guideSchemaPath = 'v1/guide.schema.json';
+const guideValidatorPath = 'v1/guide.validation.mts';
+const guideDigest = '59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d';
+const activeDigest = 'fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514';
+const optionalFiles = new Set(['verify.test.mjs']);
 const retiredSnapshots = ['v3/registry.json', 'v3/manifest.json'];
 const initialEmptyTrees = new Set([
   '6d1215ae02fae30a8a09da310fc017eea239d629',
@@ -70,11 +75,15 @@ const directories = new Set([
   '.github', '.github/workflows', '.github/editorial', 'fichas', 'guias', 'v1', 'v3',
 ]);
 
-function checkDraftSchema(bytes) {
+function readV1Schema(bytes, required) {
+  if (sha256(bytes) === activeDigest) {
+    return cardV1Validation(JSON.parse(bytes.toString('utf8')));
+  }
+  if (required) throw new CardError(`Revisa ${v1Path}: no coincide con el contrato v1 activo.`);
   try {
     JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
-    throw new CardError(`Revisa ${draftSchemaPath}: debe contener JSON válido en UTF-8.`);
+    throw new CardError(`Revisa ${v1Path}: debe contener JSON válido en UTF-8.`);
   }
 }
 
@@ -93,20 +102,25 @@ function checkTree(prefix, remaining, cards, guides) {
       guides.push(path);
     } else if (!entry.isFile() || (!optionalFiles.has(path) && !remaining.delete(path))) {
       throw new Error();
-    } else if (path === draftSchemaPath) {
-      checkDraftSchema(readFileSync(join(root, path)));
     }
   }
 }
 
-function collect(paths, read, proposal) {
-  const entries = paths.sort().map((path) => readCard(path, read(path)));
+function collect(paths, read, proposal, v1) {
+  const entries = paths.sort().map((path) => v1
+    ? v1.read(path, parseCard(read(path)), proposal)
+    : readCard(path, read(path)));
+  if (v1) return { entries, pending: checkV1Collection(entries, proposal) };
   checkCollection(entries, proposal);
-  return entries;
+  return { entries, pending: [] };
+}
+
+function checkGuideSchema(bytes) {
+  if (sha256(bytes) !== guideDigest) throw new CardError(`Revisa ${guideSchemaPath}: no coincide con el contrato v1 de guías.`);
 }
 
 function verify(proposal, writeSchema) {
-  const remaining = new Set([...files, ...production]);
+  const remaining = new Set([...files, ...production, v1Path, v1ValidatorPath, guideSchemaPath, guideValidatorPath]);
   const cards = [];
   const guides = [];
   checkTree('', remaining, cards, guides);
@@ -122,18 +136,18 @@ function verify(proposal, writeSchema) {
     }
   }
   const read = (path) => readFileSync(join(root, path));
-  const entries = collect(cards, read, proposal);
-  collectGuides(guides, read);
-  const file = join(root, schemaPath);
+  const v1 = readV1Schema(read(v1Path), true);
+  checkGuideSchema(read(guideSchemaPath));
+  collectGuides(guides, (path) => parseCard(read(path)));
+  const file = join(root, v3Path);
   if (writeSchema) writeFileSync(file, canonical(schema));
   if (!readFileSync(file).equals(canonical(schema))) {
     throw new CardError('El esquema no coincide con el contrato. Mantenimiento: ejecuta node verify.mjs --schema.');
   }
-  return entries;
+  return collect(cards, read, proposal, v1);
 }
 
-function reportProposal(entries) {
-  const fields = pendingFields(entries);
+function reportProposal(fields) {
   const message = fields.length ? [
     'Propuesta válida. Puedes pedir revisión. La integración está pendiente.',
     'Falta completar o comprobar: ' + fields.map((field) => `\`${field}\``).join(', ') + '.',
@@ -209,6 +223,8 @@ function checkVersions(base, previous, entries) {
 
 function checkCommit(commit, baseline, proposal, head = false) {
   const remaining = new Set([...files, ...production]);
+  const initialDrafts = !head && commit === '502e1dffd264acd8dd32e078cecc01cfd2bb2db7';
+  if (initialDrafts) remaining.add('guides.mjs');
   const blobs = new Map();
   const cards = [];
   const paths = [];
@@ -224,15 +240,18 @@ function checkCommit(commit, baseline, proposal, head = false) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
     else if (guidePath.test(path)) paths.push(path);
-    else if (!optionalFiles.has(path) && !remaining.delete(path)) throw new Error();
-    if (path === draftSchemaPath) checkDraftSchema(gitBytes('cat-file', 'blob', id));
+    else if (!optionalFiles.has(path) && path !== v1Path && path !== v1ValidatorPath &&
+      path !== guideSchemaPath && path !== guideValidatorPath && !remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
   // Earlier commits on the branch introducing the skill may predate it, but HEAD must include it.
   if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
-  if (!head && !paths.length && !baseline?.blobs.has('guides.mjs')) remaining.delete('guides.mjs');
+  const hasGuides = blobs.has(guideSchemaPath);
+  if (hasGuides !== blobs.has(guideValidatorPath) ||
+      (!hasGuides && (head || baseline?.blobs.has(guideSchemaPath) || (paths.length && !initialDrafts)))) throw new Error();
+  if (hasGuides) checkGuideSchema(gitBytes('cat-file', 'blob', blobs.get(guideSchemaPath)));
   const forms = retiredForms.filter((path) => blobs.has(path));
   if (forms.length && forms.length !== retiredForms.length) throw new Error();
   const legacy = !baseline && !cards.length && !paths.length && production.every((path) => remaining.has(path));
@@ -255,23 +274,32 @@ function checkCommit(commit, baseline, proposal, head = false) {
   }
   if (head) checkAdditions(baseline.blobs, blobs, cards);
   const read = (path) => gitBytes('cat-file', 'blob', blobs.get(path));
+  const requireV1 = head || hasGuides || (baseline?.v1 && !initialDrafts);
+  const v1 = blobs.has(v1Path) && readV1Schema(read(v1Path), requireV1);
+  if (v1 ? !blobs.has(v1ValidatorPath) : requireV1 || blobs.has(v1ValidatorPath)) throw new Error();
+  const guideEntry = (path) => {
+    const entry = parseCard(read(path));
+    return initialDrafts ? { ...entry, kind: 'situation', dataCategories: [] } : entry;
+  };
   if (baseline && !head) {
     for (const path of cards) {
-      if (baseline.blobs.get(path) !== blobs.get(path)) checkHistoricalCard(read(path));
+      if (baseline.blobs.get(path) === blobs.get(path)) continue;
+      if (v1) v1.checkHistorical(parseCard(read(path), true));
+      else checkHistoricalCard(read(path));
     }
     for (const path of paths) {
-      if (baseline.blobs.get(path) !== blobs.get(path)) readGuide(path, read(path));
+      if (baseline.blobs.get(path) !== blobs.get(path)) readGuide(path, guideEntry(path));
     }
     return;
   }
-  if (head && !read(schemaPath).equals(canonical(schema))) throw new CardError('Revisa v3/schema.json.');
-  const entries = collect(cards, read, proposal);
-  const guides = collectGuides(paths, read);
+  if (head && !read(v3Path).equals(canonical(schema))) throw new CardError('Revisa v3/schema.json.');
+  const { entries } = collect(cards, read, proposal, v1);
+  const guides = collectGuides(paths, guideEntry);
   if (head && !proposal) {
     checkVersions(baseline.commit, baseline.entries, entries);
     checkGuideVersions(baseline.guides, guides);
   }
-  return { commit, blobs, entries, guides };
+  return { commit, blobs, entries, guides, v1: Boolean(v1) };
 }
 
 function verifyHistory(base, proposal) {
@@ -297,14 +325,15 @@ try {
   const writeSchema = args[0] === '--schema';
   if (proposal || writeSchema) args.shift();
   if (writeSchema && args.length) throw new Error();
-  const entries = verify(proposal, writeSchema);
+  const { pending } = verify(proposal, writeSchema);
   if (args.length) {
     if (args.length !== 2 || args[0] !== '--history') throw new Error();
     verifyHistory(args[1], proposal);
   }
-  if (proposal) reportProposal(entries);
+  if (proposal) reportProposal(pending);
   else console.log('Registro válido.');
 } catch (error) {
-  console.error(error instanceof CardError ? error.message : 'El repositorio no cumple el contrato del registro.');
+  console.error(error instanceof CardError || error instanceof CardV1Error
+    ? error.message : 'El repositorio no cumple el contrato del registro.');
   process.exitCode = 1;
 }

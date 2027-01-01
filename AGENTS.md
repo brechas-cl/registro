@@ -9,7 +9,7 @@ Usa [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) en lo
 ## Alcance
 
 - Con encargo expreso puedes investigar fuentes públicas legítimas y preparar una ficha, actualización o corrección en `fichas/<id>.json`. Para el [borrador](CONTRIBUTING.md#campos-de-la-propuesta) basta con resumen, organización, enlace e indicio de impacto en Chile. Puedes proponer un PR directamente. Trabaja en modo de lectura fuera del encargo y respeta cambios ajenos.
-- Usa el contrato v3. Edita solo la ficha. Su identificador es el nombre del archivo sin extensión. Puedes validar propuestas incompletas y pedir revisión antes de que Mantenimiento confirme la fecha. No modifiques los tres JSON históricos v1 de la raíz. Los cambios de contrato se evalúan primero en `brechas-cl/brechas.cl`.
+- Usa el [contrato v1 de fichas](v1/schema.json). Para una contribución editorial, edita solo la ficha. Su identificador es el nombre del archivo sin extensión. Puedes validar propuestas incompletas y pedir revisión antes de que Mantenimiento confirme la fecha. No modifiques los tres JSON históricos de la raíz. Los cambios de contrato se evalúan primero en `brechas-cl/brechas.cl`.
 - No inventes fuentes, fechas o decisiones. Las autorizaciones, la integración editorial, los retiros y las reposiciones corresponden a personas. No crees canales, etiquetas, versiones ni despliegues.
 
 ## Privacidad y permisos

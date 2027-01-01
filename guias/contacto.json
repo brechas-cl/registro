@@ -1,5 +1,8 @@
 {
   "status": "draft",
+  "kind": "data",
+  "label": "Teléfono, correo o dirección",
+  "dataCategories": [{ "category": "contact" }],
   "title": "¿Qué hago si quedaron expuestos mi número de teléfono, mi correo o mi dirección?",
   "path": "/guias/contacto/",
   "scope": "Alguien podría usar tus datos de contacto para hacer más creíble un engaño. La exposición por sí sola no demuestra que alguien haya entrado a tus cuentas. Si dudas de un aviso, llama a la organización al número que publica en su sitio oficial.",

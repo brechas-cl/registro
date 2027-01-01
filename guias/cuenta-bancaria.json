@@ -1,5 +1,8 @@
 {
   "status": "draft",
+  "kind": "data",
+  "label": "Cuenta bancaria",
+  "dataCategories": [{ "category": "financial", "type": "bank_account" }],
   "title": "¿Qué hago si se expuso mi número de cuenta bancaria?",
   "path": "/guias/cuenta-bancaria/",
   "scope": "Alguien podría usar tu número de cuenta para hacerse pasar por tu banco. Eso no significa que haya accedido a tu cuenta. Revisa el saldo en el sitio oficial del banco. Si compartiste una clave o un código, o si ves un movimiento que no autorizaste, llama de inmediato al número oficial del banco.",

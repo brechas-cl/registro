@@ -1,5 +1,12 @@
 {
   "status": "draft",
+  "kind": "data",
+  "label": "RUT o cédula de identidad",
+  "dataCategories": [
+    { "category": "identity", "type": "rut" },
+    { "category": "identity", "type": "identity_document_number" },
+    { "category": "identity", "type": "identity_document_copy" }
+  ],
   "title": "¿Qué hago si se filtró mi RUT o una copia de mi cédula de identidad?",
   "path": "/guias/rut/",
   "scope": "Alguien podría usar tus datos para hacer más creíble un mensaje falso. Eso no significa que ya te hayan suplantado. Consulta en el sitio oficial de la organización si se expuso solo tu RUT o también una copia de tu cédula.",

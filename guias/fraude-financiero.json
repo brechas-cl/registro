@@ -1,5 +1,7 @@
 {
   "status": "draft",
+  "kind": "situation",
+  "dataCategories": [{ "category": "financial" }],
   "title": "Fraude y cargos desconocidos",
   "path": "/guias/fraude-financiero/",
   "scope": "Si sospechas un fraude o ves un cargo que no reconoces, avisa de inmediato a la entidad que emitió tu tarjeta o administra tu cuenta. Si hay operaciones que no autorizaste, presenta también un reclamo formal ante esa entidad.",

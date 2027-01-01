@@ -8,7 +8,6 @@ const list = (items, minItems = 0) => ({ type: 'array', items, minItems, uniqueI
 const object = (properties, required = Object.keys(properties)) => ({
   type: 'object', additionalProperties: false, required, properties,
 });
-export { id, text, date, choice, list, object, requireValid, validate, parseEntry };
 const organization = object({
   id, name: text, sector: text, ownership: choice('public', 'private'), country: text,
 }, ['id', 'name']);
@@ -81,7 +80,7 @@ function checkString(value, rule) {
   if (rule.format === 'date') {
     const day = new Date(value);
     return /^[1-9]\d{3}-\d\d-\d\d$/.test(value) && !isNaN(day) &&
-      day.toISOString().startsWith(value) && (rule.scheduled || day <= new Date());
+      day.toISOString().startsWith(value) && day <= new Date();
   }
   if (rule.format !== 'uri') return true;
   const url = URL.parse(value);
@@ -96,13 +95,12 @@ function validate(rule, value, field) {
     }
     throw new CardError(field === 'ficha.publishedOn'
       ? 'Mantenimiento debe confirmar publishedOn antes de integrar. Ya puedes pedir revisión.'
-      : `Falta ${field}. Consulta los campos en CONTRIBUTING.md.`);
+      : `Falta ${field}. Consulta los campos de la ficha en CONTRIBUTING.md.`);
   }
   if (rule.enum) return requireValid(rule.enum.includes(value), message);
   switch (rule.type) {
     case 'string': return requireValid(checkString(value, rule), rule.format === 'uri'
       ? `Revisa ${field}: copia el enlace HTTPS directo desde el navegador, con dominio en minúsculas y sin ?, #, ;, % ni &.`
-      : rule.scheduled ? `Revisa ${field}: usa una fecha real AAAA-MM-DD.`
       : rule.format === 'date' ? `Revisa ${field}: usa una fecha real AAAA-MM-DD, no futura.` : message);
     case 'integer': return requireValid(Number.isSafeInteger(value) && value >= rule.minimum, message);
     case 'array':
@@ -135,15 +133,15 @@ function historicalPunctuation(raw) {
   });
 }
 
-function parseEntry(bytes, historical = false) {
+export function parseCard(bytes, historical = false) {
   try {
-    requireValid(bytes.length <= 65536, 'El archivo supera 64 KiB.');
+    requireValid(bytes.length <= 65536, 'La ficha supera 64 KiB.');
     const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     const raw = historical ? historicalPunctuation(decoded) : decoded;
     const entry = JSON.parse(raw);
     const compact = raw.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\s+/g,
       (part) => part.trim().replace(/\.0+$/, ''));
-    requireValid(compact === JSON.stringify(entry), 'Usa enteros sin exponentes y JSON sin claves duplicadas ni escapes redundantes.');
+    requireValid(compact === JSON.stringify(entry), 'Usa JSON sin claves duplicadas, números no canónicos ni escapes redundantes.');
     return entry;
   } catch (error) {
     if (error instanceof CardError) throw error;
@@ -169,11 +167,11 @@ export function checkHistoricalCard(bytes) {
         'El historial contiene texto o un enlace no permitido. Revisa SECURITY.md.');
     }
   }
-  inspect(parseEntry(bytes, true), draft);
+  inspect(parseCard(bytes, true), draft);
 }
 
 export function readCard(path, bytes) {
-  const entry = parseEntry(bytes);
+  const entry = parseCard(bytes);
   validate(draft, entry, 'ficha');
   for (const source of entry.sources) source.url = new URL(source.url).href;
   requireValid(new Set(entry.sources.map(({ url }) => url)).size === entry.sources.length,
@@ -182,35 +180,6 @@ export function readCard(path, bytes) {
   requireValid(checkString(filename, id) && (!entry.id || entry.id === filename),
     'Usa un nombre de archivo válido que coincida con id si está presente.');
   return { ...entry, id: filename };
-}
-
-export function pendingFields(entries) {
-  const pending = new Set();
-  const sharedSources = new Map();
-  for (const entry of entries) {
-    for (const field of card.required) {
-      if (!Object.hasOwn(entry, field) && field !== 'facts') pending.add(field);
-    }
-    for (const field of ['organizations', 'sources']) {
-      for (const key of card.properties[field].items.required) {
-        if (entry[field].some((item) => !Object.hasOwn(item, key))) pending.add(`${field}.${key}`);
-      }
-    }
-    for (const fact of requiredFacts) {
-      if (!entry.facts?.some((item) => item.fact === fact)) pending.add(`facts: ${fact}`);
-    }
-    for (const item of entry.sources) {
-      if (!source.required.every((key) => Object.hasOwn(item, key))) continue;
-      if (sharedSources.has(item.id) && !isDeepStrictEqual(sharedSources.get(item.id), item)) {
-        pending.add('sources: unificar los datos de la fuente compartida entre fichas');
-      }
-      sharedSources.set(item.id, item);
-    }
-    if (entry.sources.every((item) => item.kind && item.kind !== 'original')) pending.add('fuente original');
-    if (!entry.recommendedActions?.length) pending.add('recommendedActions');
-    if (!entry.risk && !entry.uncertainty) pending.add('uncertainty');
-  }
-  return [...pending];
 }
 
 export function checkCollection(entries, proposal) {

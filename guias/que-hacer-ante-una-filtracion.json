@@ -1,5 +1,7 @@
 {
   "status": "draft",
+  "kind": "situation",
+  "dataCategories": [],
   "title": "Primeros pasos ante una filtración",
   "path": "/guias/que-hacer-ante-una-filtracion/",
   "scope": "Un aviso de filtración no basta para saber si tus datos quedaron expuestos. Verifícalo en el sitio oficial de la organización, sin usar los enlaces ni los teléfonos del mensaje. Si entregaste datos bancarios o un código de pago, llama primero a la entidad que emitió tu tarjeta o administra tu cuenta.",

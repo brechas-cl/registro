@@ -1,28 +1,32 @@
 import { isDeepStrictEqual } from 'node:util';
-import { choice, date, id, list, object, parseEntry, requireValid, text, validate } from './cards.mjs';
+import { CardV1Error, schemaValidation } from './validation.mts';
+import schema from './guide.schema.json' with { type: 'json' };
 
 export const guidePath = /^guias\/[a-z0-9]+(-[a-z0-9]+)*\.json$/;
-const route = { ...text, pattern: '^/guias/[a-z0-9]+(-[a-z0-9]+)*/$', maxLength: 108 };
-const source = object({
-  authority: text, title: text, url: { ...text, format: 'uri', pattern: '^https://' },
-  section: text, inlineLabel: text, checkedOn: date,
-}, ['authority', 'title', 'url', 'section', 'checkedOn']);
-const step = object({ action: text, appliesTo: text, primarySources: list(source, 1) });
-const content = {
-  title: text, path: route, scope: text,
-  situations: list(object({
-    id: { ...id, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' }, title: text, steps: list(step, 1),
-  }), 1),
-  relatedPaths: list(route),
+const validation = schemaValidation(schema, 'guía.review.nextReviewOn');
+type Guide = {
+  status: 'draft' | 'published' | 'withdrawn';
+  path: string;
+  relatedPaths: string[];
+  review?: { ownerRole: string; backupRole: string; nextReviewOn: string };
+  situations: { id: string; steps: { appliesTo: string; primarySources: {
+    url: string; inlineLabel?: string; checkedOn: string;
+  }[] }[] }[];
 };
-const review = object({ ownerRole: id, backupRole: id, nextReviewOn: { ...date, scheduled: true } });
-const draft = object({ status: choice('draft'), ...content, review }, ['status', ...Object.keys(content)]);
-const reviewed = object({
-  status: choice('published', 'withdrawn'), ...content, review, publishedOn: date, lastReviewedOn: date,
-  changes: list(object({ date, reason: text, scope: text })),
-});
+type Reviewed = Guide & {
+  status: 'published' | 'withdrawn';
+  review: NonNullable<Guide['review']>;
+  publishedOn: string;
+  lastReviewedOn: string;
+  changes: { date: string; reason: string; scope: string }[];
+};
+type Entry = (Guide & { status: 'draft' }) | Reviewed;
 
-function checkDates({ publishedOn, lastReviewedOn, changes, review }) {
+function requireValid(ok: unknown, message: string): asserts ok {
+  if (!ok) throw new CardV1Error(message);
+}
+
+function checkDates({ publishedOn, lastReviewedOn, changes, review }: Reviewed) {
   const deadline = new Date(lastReviewedOn);
   const day = deadline.getUTCDate();
   deadline.setUTCMonth(deadline.getUTCMonth() + 4, 0);
@@ -36,12 +40,15 @@ function checkDates({ publishedOn, lastReviewedOn, changes, review }) {
   }
 }
 
-export function readGuide(path, bytes) {
-  const guide = parseEntry(bytes);
+export function readGuide(path: string, entry: unknown) {
+  const issue = validation.issue(schema, entry, 'guía');
+  requireValid(!issue, `Revisa ${issue}: valor ausente, no permitido o repetido.`);
+  validation.inspect(entry, schema, false);
+  const guide = entry as Entry;
   requireValid(!JSON.stringify(guide).includes('__ASTRO_IMAGE_'), 'Revisa el texto de la guía: contiene una marca reservada del sitio.');
-  validate(guide?.status === 'draft' ? draft : reviewed, guide, 'guía');
   requireValid(`${guide.path.slice(1, -1)}.json` === path, 'La ruta de la guía debe coincidir con el nombre del archivo.');
-  const { situations, review, lastReviewedOn } = guide;
+  const { situations, review } = guide;
+  const lastReviewedOn = guide.status === 'draft' ? undefined : guide.lastReviewedOn;
   if (review) requireValid(review.ownerRole !== review.backupRole, 'Asigna dos roles distintos para la revisión.');
   if (guide.status !== 'draft') checkDates(guide);
   requireValid(new Set(situations.map(({ id }) => id)).size === situations.length, 'Hay una situación con id repetido.');
@@ -65,22 +72,22 @@ export function readGuide(path, bytes) {
   return guide;
 }
 
-export function collectGuides(paths, read) {
-  const guides = new Map();
+export function collectGuides(paths: Iterable<string>, read: (path: string) => unknown) {
+  const guides = new Map<string, Entry>();
   for (const path of paths) {
     const guide = readGuide(path, read(path));
     guides.set(guide.path, guide);
   }
   for (const { path, status, relatedPaths } of guides.values()) {
     for (const target of relatedPaths) {
-      requireValid(path !== target && guides.has(target) && (status !== 'published' || guides.get(target).status === 'published'),
+      requireValid(path !== target && guides.has(target) && (status !== 'published' || guides.get(target)?.status === 'published'),
         'Revisa relatedPaths: enlaza otras guías existentes y, si publicas, solo guías publicadas.');
     }
   }
   return guides;
 }
 
-export function checkGuideVersions(previous, current) {
+export function checkGuideVersions(previous: Map<string, Entry>, current: Map<string, Entry>) {
   for (const [path, before] of previous) {
     if (before.status === 'draft') continue;
     const after = current.get(path);
@@ -91,8 +98,8 @@ export function checkGuideVersions(previous, current) {
       isDeepStrictEqual(before.changes, after.changes.slice(0, count)) &&
       after.changes.slice(count).every(({ date }) => date >= before.lastReviewedOn),
       'Conserva la fecha de publicación y el historial de la guía.');
-    const visible = ['status', ...Object.keys(content)];
-    requireValid(after.changes.length > count || visible.every((key) => isDeepStrictEqual(before[key], after[key])),
+    const visible = ({ review, lastReviewedOn, changes, ...content }: Reviewed) => content;
+    requireValid(after.changes.length > count || isDeepStrictEqual(visible(before), visible(after)),
       'Registra el motivo y alcance del cambio de la guía en changes.');
   }
   for (const [path, guide] of current) {

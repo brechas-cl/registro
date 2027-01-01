@@ -1,5 +1,8 @@
 {
   "status": "draft",
+  "kind": "data",
+  "label": "Tarjeta bancaria",
+  "dataCategories": [{ "category": "financial", "type": "payment_card" }],
   "title": "¿Qué hago si quedaron expuestos los datos de mi tarjeta bancaria?",
   "path": "/guias/tarjeta/",
   "scope": "Alguien podría usar esos datos para hacerse pasar por la entidad que emitió tu tarjeta. La exposición por sí sola no confirma un cargo indebido. Si entregaste un código o sospechas un fraude, avisa de inmediato al emisor por teléfono o desde su aplicación oficial.",
