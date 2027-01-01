@@ -33,7 +33,7 @@ function repository(t) {
   git('init', '-q');
   for (const path of [
     'v1/guide.schema.json', 'v1/guide.validation.mts',
-    'verify.mjs', 'cards.mjs', 'v1/schema.json', 'v1/validation.mts', 'v3/schema.json',
+    'verify.mjs', 'cards.mjs', 'v1/schema.json', 'v1/validation.mts',
     'manifest.json', 'registry.json', 'schema.json',
     'AGENTS.md', editorialSkill, 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
     '.github/pull_request_template.md', '.github/workflows/validate.yml',
@@ -213,8 +213,10 @@ test('the editorial skill must remain present and nonempty after its introductio
   verify(base, { proposalError: /no cumple el contrato/ });
 });
 
-test('activates v1 from a v3 base and accepts the first v1 card', (t) => {
+test('accepts the transition from an empty v3 registry to v1 and the first v1 card', (t) => {
   const { cwd, commit, verify } = repository(t);
+  mkdirSync(join(cwd, 'v3'));
+  writeFileSync(join(cwd, 'v3/schema.json'), '{}');
   const paths = ['v1/schema.json', 'v1/validation.mts', 'v1/guide.schema.json', 'v1/guide.validation.mts'];
   for (const path of paths) rmSync(join(cwd, path));
   const base = commit({});
@@ -222,11 +224,42 @@ test('activates v1 from a v3 base and accepts the first v1 card', (t) => {
   const withDraft = commit({});
   for (const path of paths) copyFileSync(join(import.meta.dirname, path), join(cwd, path));
   const active = commit({});
+  rmSync(join(cwd, 'v3'), { recursive: true });
+  const retired = commit({});
   verify(base);
   verify(withDraft);
-  commit({ a: card });
   verify(active);
+  commit({ a: card });
+  verify(retired);
   verify(withDraft);
+});
+
+test('rejects the retired schema in the working tree, at HEAD and in new history', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  const directory = join(cwd, 'v3');
+  const proposalError = /no cumple el contrato/;
+  mkdirSync(directory);
+  writeFileSync(join(directory, 'schema.json'), '{}');
+  verify(base, { proposalError });
+  commit({});
+  rmSync(directory, { recursive: true });
+  verify(base, { proposalError });
+  commit({});
+  verify(base, { proposalError });
+});
+
+test('rejects changes to the retired schema before its removal', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const directory = join(cwd, 'v3');
+  mkdirSync(directory);
+  writeFileSync(join(directory, 'schema.json'), '{}');
+  const base = commit({});
+  writeFileSync(join(directory, 'schema.json'), '[]');
+  commit({});
+  rmSync(directory, { recursive: true });
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
 });
 
 for (const [kind, contents] of [['empty', ''], ['malformed', '{"type":']]) {
