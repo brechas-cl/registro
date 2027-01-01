@@ -63,7 +63,7 @@ function repository(t) {
       if (error) assert.match(stderr, error);
     }
   }
-  return { cwd, commit, verify };
+  return { cwd, git, commit, verify };
 }
 
 const citation = {
@@ -236,6 +236,27 @@ test('accepts the transition from an empty v3 registry to v1 and the first v1 ca
   commit({ a: card });
   verify(retired);
   verify(withDraft);
+});
+
+test('a branch can inherit v3 until it merges the retirement, but cannot keep it in the merge', (t) => {
+  const { cwd, git, commit, verify } = repository(t);
+  const directory = join(cwd, 'v3');
+  mkdirSync(directory);
+  writeFileSync(join(directory, 'schema.json'), '{}');
+  const fork = commit({});
+  rmSync(directory, { recursive: true });
+  const base = commit({});
+
+  git('checkout', '-qb', 'topic', fork);
+  const topic = commit({ a: card });
+  git('merge', '-q', '--no-edit', base);
+  verify(base);
+
+  git('checkout', '-qb', 'stale', topic);
+  git('merge', '-q', '--no-edit', '-s', 'ours', base);
+  rmSync(directory, { recursive: true });
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
 });
 
 test('rejects the retired schema in the working tree, at HEAD and in new history', (t) => {

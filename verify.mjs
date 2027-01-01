@@ -223,10 +223,10 @@ function checkCommit(commit, baseline, proposal, head = false) {
     if (mode === '040000' && type === 'tree' && (directories.has(path) || (!head && path === 'v3'))) continue;
     if (mode !== '100644' || type !== 'blob') throw new Error();
     if (!head && path === retiredSchema) {
-      if (baseline) {
-        const expected = baseline.blobs.has('cards.mjs') ? baseline.blobs.get(path) : originalSchemaBlob;
-        if (id !== expected) throw new Error();
-      }
+      if (baseline?.blobs.has('cards.mjs')) {
+        const changes = git('diff-tree', '--root', '-m', '-r', '--no-commit-id', '--name-only', commit, '--', path);
+        if (changes) throw new Error();
+      } else if (baseline && id !== originalSchemaBlob) throw new Error();
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
