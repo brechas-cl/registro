@@ -4,6 +4,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { collectGuides, readGuide } from './v1/guide.validation.mts';
+import guideSchema from './v1/guide.schema.json' with { type: 'json' };
 import { cardV1Validation, checkV1Collection } from './v1/validation.mts';
 import schema from './v1/schema.json' with { type: 'json' };
 
@@ -30,6 +32,7 @@ function repository(t) {
   ], { cwd, env, encoding: 'utf8' }).trim();
   git('init', '-q');
   for (const path of [
+    'v1/guide.schema.json', 'v1/guide.validation.mts',
     'verify.mjs', 'cards.mjs', 'v1/schema.json', 'v1/validation.mts', 'v3/schema.json',
     'manifest.json', 'registry.json', 'schema.json',
     'AGENTS.md', editorialSkill, 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
@@ -61,6 +64,117 @@ function repository(t) {
   }
   return { cwd, commit, verify };
 }
+
+const citation = {
+  authority: 'Organización', title: 'Manual', section: 'Inicio', checkedOn: '2000-01-31', url: 'https://source.test/',
+};
+const step = { action: 'Acción', appliesTo: 'Simulacro', primarySources: [citation] };
+const draftGuide = {
+  kind: 'situation', dataCategories: [],
+  path: '/guias/test/', title: 'Práctica', status: 'draft', scope: 'Ejercicio', relatedPaths: [],
+  situations: [{ id: 'inicio', title: 'Inicio', steps: [step] }],
+};
+const guide = {
+  ...draftGuide, status: 'published', publishedOn: '2000-01-31', lastReviewedOn: '2000-01-31', changes: [],
+  review: { ownerRole: 'editor', backupRole: 'backup', nextReviewOn: '2000-04-30' },
+};
+
+test('guide selectors use the v1 category and subtype pairs', () => {
+  const topics = guideSchema.$defs.dataCategory;
+  const evidence = schema.properties.dataCategories.items;
+  assert.deepEqual(topics.properties.category, evidence.properties.category);
+  assert.deepEqual(topics.allOf, evidence.allOf.map(({ if: condition, then }) => ({ if: { properties: condition.properties }, then })));
+  const data = { ...draftGuide, kind: 'data', label: 'Tarjeta', dataCategories: [{ category: 'financial', type: 'payment_card' }] };
+  assert.deepEqual(readGuide('guias/test.json', data), data);
+  for (const fields of [
+    { kind: 'other' }, { kind: 'situation' }, { label: '' }, { dataCategories: [] },
+    { dataCategories: [{ category: 'contact', type: 'payment_card' }] },
+    { dataCategories: [{ category: 'other', type: 'unknown' }] },
+    { dataCategories: [{ category: 'undefined' }] },
+  ]) assert.throws(() => readGuide('guias/test.json', { ...data, ...fields }));
+});
+
+test('guides require a matching path, dated primary sources and quarterly review on publication', () => {
+  const read = (entry) => readGuide('guias/test.json', entry);
+  assert.deepEqual(read(draftGuide), draftGuide);
+  assert.deepEqual(read(guide), guide);
+  for (const fields of [
+    { path: '/guias/other/' }, { review: undefined }, { status: 'draft' }, { other: 'field' },
+    { review: { ...guide.review, nextReviewOn: '2000-05-01' } }, { review: { ...guide.review, ownerRole: 'backup' } },
+    { situations: [...guide.situations, { ...guide.situations[0], title: 'Otra' }] },
+  ]) assert.throws(() => read({ ...guide, ...fields }));
+  for (const primarySources of [
+    [], [citation, { ...citation, section: 'Otro' }], [{ ...citation, checkedOn: '2000-02-01' }],
+    [{ ...citation, url: 'https://source.test/?id=1' }], [{ ...citation, inlineLabel: 'Otra' }],
+  ]) {
+    const situations = [{ ...guide.situations[0], steps: [{ ...step, primarySources }] }];
+    assert.throws(() => read({ ...guide, situations }));
+  }
+});
+
+test('published guides cannot link to drafts, withdrawn guides, themselves or missing guides', () => {
+  const target = '/guias/target/';
+  function collect(link, other) {
+    const entries = new Map([['guias/test.json', { ...guide, relatedPaths: [link] }]]);
+    if (other) entries.set('guias/target.json', { ...other, path: target });
+    return collectGuides(entries.keys(), (path) => entries.get(path));
+  }
+  assert.equal(collect(target, guide).size, 2);
+  assert.throws(() => collect(guide.path), /relatedPaths/);
+  for (const other of [undefined, draftGuide, { ...guide, status: 'withdrawn' }]) {
+    assert.throws(() => collect(target, other), /relatedPaths/);
+  }
+});
+
+test('guides can be introduced, published and withdrawn while preserving history', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const files = ['v1/guide.schema.json', 'v1/guide.validation.mts'];
+  for (const file of files) rmSync(join(cwd, file));
+  const old = commit({});
+  for (const file of files) copyFileSync(join(import.meta.dirname, file), join(cwd, file));
+  mkdirSync(join(cwd, 'guias'));
+  const path = join(cwd, 'guias/test.json');
+  const save = (entry) => {
+    writeFileSync(path, JSON.stringify(entry));
+    return commit({});
+  };
+  const draft = save(draftGuide);
+  verify(old);
+  const published = save(guide);
+  verify(draft);
+  save({ ...guide, title: 'Otro título' });
+  verify(published, { integrationError: /motivo y alcance/ });
+  const withdrawn = save({ ...guide, status: 'withdrawn', changes: [{ date: guide.publishedOn, reason: 'Retiro', scope: 'Guía' }] });
+  verify(published);
+  save(guide);
+  verify(withdrawn, { integrationError: /historial/ });
+  rmSync(path);
+  commit({});
+  verify(published, { integrationError: /withdrawn/ });
+});
+
+test('intermediate guide versions cannot contain disallowed fields', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  mkdirSync(join(cwd, 'guias'));
+  const path = join(cwd, 'guias/test.json');
+  writeFileSync(path, JSON.stringify({ ...draftGuide, extra: 'Test' }));
+  commit({});
+  rmSync(path);
+  commit({});
+  verify(base, { proposalError: /Revisa guía/ });
+});
+
+test('the v1 guide schema must match even in intermediate revisions', (t) => {
+  const { cwd, commit, verify } = repository(t);
+  const base = commit({});
+  const path = join(cwd, 'v1/guide.schema.json');
+  writeFileSync(path, '{}');
+  commit({});
+  copyFileSync(join(import.meta.dirname, 'v1/guide.schema.json'), path);
+  commit({});
+  verify(base, { proposalError: /guide\.schema\.json/ });
+});
 
 test('the editorial skill can be introduced after earlier commits on the same branch', (t) => {
   const { cwd, commit, verify } = repository(t);
@@ -101,7 +215,7 @@ test('the editorial skill must remain present and nonempty after its introductio
 
 test('activates v1 from a v3 base and accepts the first v1 card', (t) => {
   const { cwd, commit, verify } = repository(t);
-  const paths = ['v1/schema.json', 'v1/validation.mts'];
+  const paths = ['v1/schema.json', 'v1/validation.mts', 'v1/guide.schema.json', 'v1/guide.validation.mts'];
   for (const path of paths) rmSync(join(cwd, path));
   const base = commit({});
   writeFileSync(join(cwd, paths[0]), '{"type":"object"}\n');

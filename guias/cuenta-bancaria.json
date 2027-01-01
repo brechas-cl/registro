@@ -1,0 +1,117 @@
+{
+  "status": "draft",
+  "kind": "data",
+  "label": "Cuenta bancaria",
+  "dataCategories": [{ "category": "financial", "type": "bank_account" }],
+  "title": "¿Qué hago si se expuso mi número de cuenta bancaria?",
+  "path": "/guias/cuenta-bancaria/",
+  "scope": "Alguien podría usar tu número de cuenta para hacerse pasar por tu banco. Eso no significa que haya accedido a tu cuenta. Revisa el saldo en el sitio oficial del banco. Si compartiste una clave o un código, o si ves un movimiento que no autorizaste, llama de inmediato al número oficial del banco.",
+  "situations": [
+    {
+      "id": "que-hacer-ahora",
+      "title": "Qué hacer ahora",
+      "steps": [
+        {
+          "action": "Escribe la dirección oficial del banco en el navegador y revisa el saldo de tu cuenta.",
+          "appliesTo": "Si el aviso solo menciona tu número de cuenta y no has entregado claves ni códigos.",
+          "primarySources": [
+            {
+              "authority": "Comisión para el Mercado Financiero (CMF)",
+              "title": "Protégete de los fraudes financieros",
+              "url": "https://www.cmfchile.cl/educa/621/w3-article-52008.html",
+              "section": "Advertencias Generales · Revisión de saldos; Advertencias sobre Seguridad de la información · Acceso al sitio del proveedor financiero",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Activa las notificaciones de movimientos de tu cuenta.",
+          "appliesTo": "Si tu banco ofrece esta opción, los avisos te ayudarán a detectar operaciones que no reconoces.",
+          "primarySources": [
+            {
+              "authority": "Comisión para el Mercado Financiero (CMF)",
+              "title": "Protégete de los fraudes financieros",
+              "url": "https://www.cmfchile.cl/educa/621/w3-article-52008.html",
+              "section": "Advertencias sobre Crédito · Notificaciones de transacciones de cuentas y tarjetas",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clave-o-codigo",
+      "title": "Si ya entregaste una clave o un código de verificación",
+      "steps": [
+        {
+          "action": "Llama de inmediato al número oficial de tu banco y avisa qué pasó.",
+          "appliesTo": "Si compartiste una clave o un código con alguien que decía ser del banco, aunque todavía no veas movimientos extraños.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Vishing · ¿Qué es el Vishing?, Así operan los estafadores y Recomendaciones Clave",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "movimientos-no-autorizados",
+      "title": "Si ya viste un movimiento que no autorizaste",
+      "steps": [
+        {
+          "action": "Avisa de inmediato al banco por su aplicación oficial o por teléfono y pide el bloqueo de los productos afectados.",
+          "appliesTo": "Si detectas una transferencia, un giro o un cargo que no reconoces, aunque no hayas compartido claves ni códigos.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿A qué tipo de operaciones aplica la Ley de Fraudes?; ¿Qué hacer ante un fraude? · 1. Avisa y bloquea",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Presenta un reclamo formal ante el banco por los movimientos que no reconoces.",
+          "appliesTo": "Si ya pediste el bloqueo, ese aviso no reemplaza el reclamo.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 2. Reclama · Diferencia entre aviso de bloqueo y reclamo formal",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "que-evitar",
+      "title": "Qué evitar",
+      "steps": [
+        {
+          "action": "No compartas claves ni códigos por teléfono. Corta la llamada y comunícate directamente con tu banco.",
+          "appliesTo": "Si te llaman por un supuesto movimiento sospechoso, incluso si quien llama conoce datos tuyos.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Vishing · Así operan los estafadores (preparación y contacto inicial) y Recomendaciones Clave",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": [
+    "/guias/fraude-financiero/",
+    "/guias/que-hacer-ante-una-filtracion/"
+  ]
+}

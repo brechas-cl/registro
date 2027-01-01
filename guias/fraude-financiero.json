@@ -1,0 +1,194 @@
+{
+  "status": "draft",
+  "kind": "situation",
+  "dataCategories": [{ "category": "financial" }],
+  "title": "Fraude y cargos desconocidos",
+  "path": "/guias/fraude-financiero/",
+  "scope": "Si sospechas un fraude o ves un cargo que no reconoces, avisa de inmediato a la entidad que emitió tu tarjeta o administra tu cuenta. Si hay operaciones que no autorizaste, presenta también un reclamo formal ante esa entidad.",
+  "situations": [
+    {
+      "id": "cargo-desconocido",
+      "title": "Sospecho un fraude o veo un cargo desconocido",
+      "steps": [
+        {
+          "action": "Avisa de inmediato a la entidad por su aplicación oficial o por teléfono.",
+          "appliesTo": "También si usas una tarjeta de prepago o no reconoces una transacción electrónica. Si llamas, busca el número en el sitio oficial de la entidad, no en el mensaje que recibiste.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 1. Avisa y bloquea; Angler phishing · Recomendaciones clave",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "¿Qué hacer ante un fraude?",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyvalue-67674.html",
+              "section": "¿A qué medios de pago o servicios financieros aplica la Ley de Fraudes? y ¿Qué hacer ante un fraude? · primer punto",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Pide el bloqueo de los medios de pago afectados.",
+          "appliesTo": "Hazlo en ese mismo contacto si todavía no están bloqueados.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 1. Avisa y bloquea",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Guarda el número de recepción del aviso junto con la fecha y la hora.",
+          "appliesTo": "Si hay operaciones que no autorizaste, presenta el reclamo ante la entidad aunque no hayas recibido el número de aviso.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 2. Reclama y recuadro «Importante» sobre el número de recepción después del paso 3",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarjeta-bloqueada",
+      "title": "Ya bloqueé mi tarjeta y hay operaciones que no autoricé",
+      "steps": [
+        {
+          "action": "Avisa de inmediato a la entidad que emitió la tarjeta por teléfono o mediante su aplicación oficial.",
+          "appliesTo": "Si solo bloqueaste la tarjeta y aún no informaste las operaciones que no reconoces.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 1. Avisa y bloquea",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Presenta un reclamo formal ante la entidad que emitió la tarjeta. Indica qué operaciones no autorizaste.",
+          "appliesTo": "El aviso y el bloqueo de la tarjeta no reemplazan el reclamo por las operaciones. Revisa el paso 2 del especial del SERNAC.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 2. Reclama, primer párrafo y recuadro «Importante» sobre el reclamo formal",
+              "inlineLabel": "paso 2 del especial del SERNAC",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Completa la declaración jurada en el formulario de la entidad y preséntala por el canal que te indique.",
+          "appliesTo": "Solo si la entidad te pide una declaración jurada como parte del reclamo.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 2. Reclama, formulario y canales para presentar la declaración jurada",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Denuncia el fraude ante Carabineros, la Policía de Investigaciones (PDI), el Ministerio Público o un tribunal con competencia penal.",
+          "appliesTo": "Si hubo operaciones que no autorizaste. Una constancia no reemplaza la denuncia.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 2. Reclama, lista de instituciones y recuadro «Importante» sobre la denuncia formal",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Entrega el comprobante de la denuncia a la entidad financiera ante la que reclamaste.",
+          "appliesTo": "Si ya denunciaste el fraude, entrega el comprobante cuanto antes. Es distinto del número que recibiste al dar aviso. Revisa el paso 3 del especial del SERNAC.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 3. Entrega tu comprobante",
+              "inlineLabel": "paso 3 del especial del SERNAC",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "¿Qué hacer ante un fraude?",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyvalue-67674.html",
+              "section": "¿Qué hacer ante un fraude? · tercer punto y recuadro «Importante» sobre el número de recepción",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "respuesta-del-emisor",
+      "title": "Tengo problemas con la respuesta de la entidad",
+      "steps": [
+        {
+          "action": "Ingresa un reclamo en el Portal del Consumidor del SERNAC.",
+          "appliesTo": "Si no quedas conforme con la respuesta de la entidad, entra al portal con ClaveÚnica o Clave SERNAC. Este trámite es distinto del reclamo por las operaciones ante la entidad financiera.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Reclamos y ¿Qué hacer ante un fraude? · 2. Reclama",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prevencion",
+      "title": "Quiero prevenir fraudes y detectar cargos a tiempo",
+      "steps": [
+        {
+          "action": "Escribe la dirección oficial de tu banco en el navegador.",
+          "appliesTo": "Si recibes un mensaje que te pide entrar a tu cuenta, evita el enlace del mensaje.",
+          "primarySources": [
+            {
+              "authority": "Comisión para el Mercado Financiero (CMF)",
+              "title": "Protégete de los fraudes financieros",
+              "url": "https://www.cmfchile.cl/educa/621/w3-article-52008.html",
+              "section": "Advertencias sobre Seguridad de la información · punto 5, acceso al sitio del proveedor financiero",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Activa las notificaciones de movimientos de tus cuentas y tarjetas.",
+          "appliesTo": "Si tu entidad ofrece alertas por cada operación.",
+          "primarySources": [
+            {
+              "authority": "Comisión para el Mercado Financiero (CMF)",
+              "title": "Protégete de los fraudes financieros",
+              "url": "https://www.cmfchile.cl/educa/621/w3-article-52008.html",
+              "section": "Advertencias sobre Crédito · punto 9, notificaciones de transacciones",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": ["/guias/que-hacer-ante-una-filtracion/", "/guias/recuperar-proteger-cuentas/"]
+}

@@ -1,0 +1,115 @@
+{
+  "status": "draft",
+  "kind": "data",
+  "label": "Contraseña",
+  "dataCategories": [
+    { "category": "account", "type": "password" },
+    { "category": "account", "type": "password_hash" }
+  ],
+  "title": "¿Qué hago si mi contraseña quedó expuesta o la entregué por engaño?",
+  "path": "/guias/contrasena/",
+  "scope": "Si tu contraseña quedó expuesta o la entregaste por engaño, cámbiala desde el sitio oficial del servicio. Alguien podría usarla para entrar a tu cuenta. Si el aviso solo menciona tu dirección de correo, eso no confirma que tu contraseña también se haya expuesto.",
+  "situations": [
+    {
+      "id": "que-hacer-ahora",
+      "title": "Qué hacer ahora",
+      "steps": [
+        {
+          "action": "Entra directamente al sitio oficial del servicio y cambia la contraseña.",
+          "appliesTo": "Si aún puedes entrar y usas la contraseña que quedó expuesta o que entregaste por engaño.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · puntos 1 y 3",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Phishing scams: If you've shared sensitive information",
+              "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+              "section": "Tabla Situation / Action · You've given out your password",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Cambia esa contraseña en cada cuenta donde todavía la uses. Elige una distinta para cada una.",
+          "appliesTo": "Si repetiste la contraseña, incluso si ya la cambiaste en el servicio que informó la filtración.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · punto 3",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Phishing scams: If you've shared sensitive information",
+              "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+              "section": "Tabla Situation / Action · You've given out your password",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Revisa la actividad reciente de la cuenta. Busca ingresos que no reconozcas, cambios de seguridad que no hiciste o mensajes que no enviaste.",
+          "appliesTo": "Si puedes entrar a la cuenta, aunque ya hayas cambiado la contraseña.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · punto 4",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recuperar-acceso",
+      "title": "Si ya no puedes entrar o ves actividad que no reconoces",
+      "steps": [
+        {
+          "action": "Abre la sección de ayuda o soporte del sitio oficial del servicio. Sigue las instrucciones para recuperar tu cuenta.",
+          "appliesTo": "Si tu contraseña dejó de funcionar o sospechas que alguien entró a tu cuenta. El procedimiento depende del servicio.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Recovering a hacked account",
+              "url": "https://www.ncsc.gov.uk/guidance/recovering-a-hacked-account",
+              "section": "How to tell if you've been hacked y Steps to take if your account has been hacked · 1. Contact your account provider",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "que-evitar",
+      "title": "Qué evitar",
+      "steps": [
+        {
+          "action": "No uses los enlaces ni los datos de contacto del mensaje. Consulta a la organización desde su sitio oficial para confirmar qué datos quedaron expuestos.",
+          "appliesTo": "Si recibiste un aviso de filtración y no sabes si incluye tu contraseña.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre del Reino Unido",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · punto 1",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": [
+    "/guias/recuperar-proteger-cuentas/",
+    "/guias/que-hacer-ante-una-filtracion/"
+  ]
+}

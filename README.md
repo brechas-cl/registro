@@ -41,6 +41,8 @@ Consulta la [metodología de verificación y riesgo](https://github.com/brechas-
 
 Solo las fichas que las personas responsables integran en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. La [publicación en el sitio](CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se decide por separado.
 
+El registro también reúne [guías prácticas](guias/). Solo las que tienen el estado `published` se muestran en el sitio.
+
 Consulta la [guía de contribución](CONTRIBUTING.md) y las [instrucciones para agentes](AGENTS.md).
 
 ## Licencia

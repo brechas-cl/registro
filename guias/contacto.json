@@ -1,0 +1,99 @@
+{
+  "status": "draft",
+  "kind": "data",
+  "label": "Teléfono, correo o dirección",
+  "dataCategories": [{ "category": "contact" }],
+  "title": "¿Qué hago si quedaron expuestos mi número de teléfono, mi correo o mi dirección?",
+  "path": "/guias/contacto/",
+  "scope": "Alguien podría usar tus datos de contacto para hacer más creíble un engaño. La exposición por sí sola no demuestra que alguien haya entrado a tus cuentas. Si dudas de un aviso, llama a la organización al número que publica en su sitio oficial.",
+  "situations": [
+    {
+      "id": "que-hacer-ahora",
+      "title": "Qué hacer ahora",
+      "steps": [
+        {
+          "action": "Escribe tú la dirección del sitio oficial en el navegador y consulta directamente a la organización para confirmar el aviso.",
+          "appliesTo": "Si recibiste un aviso sobre la exposición de tus datos y dudas de su origen.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | El fraude de la cuenta bancaria bloqueada",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-el-fraude-de-la-cuenta-bancaria-bloqueada/",
+              "section": "Último párrafo: contacto directo con la institución en caso de duda",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mensaje-o-llamada",
+      "title": "Si ya recibiste un mensaje o una llamada sospechosa",
+      "steps": [
+        {
+          "action": "Revisa quién envió el mensaje y no abras enlaces que no pediste.",
+          "appliesTo": "Si te llega un correo o un mensaje de texto inesperado.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Primer párrafo: remitente y enlaces no solicitados",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "No compartas códigos que no pediste ni apruebes operaciones que no iniciaste en la aplicación del banco.",
+          "appliesTo": "Si alguien te llama a nombre del banco, aunque conozca tu dirección u otros datos reales.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | El fraude de la cuenta bancaria bloqueada",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-el-fraude-de-la-cuenta-bancaria-bloqueada/",
+              "section": "Segundo párrafo: códigos de verificación y solicitudes en aplicaciones",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entrega-de-informacion",
+      "title": "Si ya entregaste información",
+      "steps": [
+        {
+          "action": "Llama al número oficial de tu banco, pide bloquear la tarjeta o cuenta afectada y cambia la clave bancaria.",
+          "appliesTo": "Si ingresaste datos bancarios en un sitio sospechoso.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tus datos bancarios",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Cambia la contraseña de esa cuenta y de las demás donde usabas la misma. Elige una distinta para cada cuenta.",
+          "appliesTo": "Si escribiste tu contraseña en un formulario sospechoso. Este paso no se refiere a la sola exposición de tu dirección de correo.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tu clave de alguna cuenta",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": [
+    "/guias/que-hacer-ante-una-filtracion/",
+    "/guias/fraude-financiero/",
+    "/guias/recuperar-proteger-cuentas/"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "status": "draft",
+  "kind": "data",
+  "label": "Datos de salud",
+  "dataCategories": [{ "category": "health" }],
+  "title": "¿Qué hago si un aviso de filtración menciona datos de salud?",
+  "path": "/guias/salud/",
+  "scope": "Confirma el aviso en el sitio oficial de la institución de salud. Alguien podría hacerse pasar por ella para pedirte antecedentes clínicos, incluso si tus datos no quedaron expuestos.",
+  "situations": [
+    {
+      "id": "que-hacer-ahora",
+      "title": "Qué hacer ahora",
+      "steps": [
+        {
+          "action": "Entra por tu cuenta al sitio oficial de la institución y revisa qué datos menciona el aviso. Si no queda claro, consulta por ese canal si te afecta y qué datos incluye.",
+          "appliesTo": "Si recibiste un aviso de filtración. Que mencione datos de contacto no significa que también incluya resultados de exámenes o diagnósticos.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Punto 1",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "No envíes antecedentes clínicos en respuesta al mensaje. Confirma la solicitud con la institución a través de su sitio oficial.",
+          "appliesTo": "Si un mensaje inesperado te pide confirmar un diagnóstico o enviar resultados de exámenes, aunque parezca venir de tu centro de salud.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Puntos 1 y 2",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antecedentes-enviados",
+      "title": "Si ya enviaste antecedentes clínicos",
+      "steps": [
+        {
+          "action": "Busca el teléfono en el sitio oficial del centro de salud y llama para preguntar si el mensaje salió de ahí.",
+          "appliesTo": "Si respondiste a una solicitud y ahora dudas de quién la envió.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Punto 1, contacto telefónico directo",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Llama al número que figura en «Contáctanos» del sitio de la Superintendencia de Salud y pregunta a qué institución acudir.",
+          "appliesTo": "Si estás en Fonasa o en una isapre y no sabes dónde consultar dentro del sistema de salud.",
+          "primarySources": [
+            {
+              "authority": "Superintendencia de Salud",
+              "title": "Recepción de consultas realizadas a la Superintendencia de Salud",
+              "url": "https://www.superdesalud.gob.cl/tramites/recepcion-de-consultas-realizadas-a-la-superintendencia-de-salud/",
+              "section": "Descripción del trámite, segundo párrafo · Por teléfono · Contáctanos",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "que-evitar",
+      "title": "Qué evitar",
+      "steps": [
+        {
+          "action": "No uses los enlaces ni los teléfonos del mensaje para comprobar si es auténtico.",
+          "appliesTo": "Si el mensaje te pide actuar de inmediato o menciona una filtración real.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "What is a data breach? · Actions to take following a breach, puntos 1 y 2",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": ["/guias/que-hacer-ante-una-filtracion/"]
+}

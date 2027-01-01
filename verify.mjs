@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { checkGuideVersions, collectGuides, guidePath, readGuide } from './v1/guide.validation.mts';
 import { CardError, cardPath, checkCollection, checkHistoricalCard, parseCard, readCard, schema } from './cards.mjs';
 import { CardV1Error, cardV1Validation, checkV1Collection } from './v1/validation.mts';
 
@@ -59,6 +60,9 @@ const v3Path = 'v3/schema.json';
 const production = ['cards.mjs', v3Path];
 const v1Path = 'v1/schema.json';
 const v1ValidatorPath = 'v1/validation.mts';
+const guideSchemaPath = 'v1/guide.schema.json';
+const guideValidatorPath = 'v1/guide.validation.mts';
+const guideDigest = '59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d';
 const activeDigest = 'fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514';
 const optionalFiles = new Set(['verify.test.mjs']);
 const retiredSnapshots = ['v3/registry.json', 'v3/manifest.json'];
@@ -68,7 +72,7 @@ const initialEmptyTrees = new Set([
 ]);
 const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
-  '.github', '.github/workflows', '.github/editorial', 'fichas', 'v1', 'v3',
+  '.github', '.github/workflows', '.github/editorial', 'fichas', 'guias', 'v1', 'v3',
 ]);
 
 function readV1Schema(bytes, required) {
@@ -83,7 +87,7 @@ function readV1Schema(bytes, required) {
   }
 }
 
-function checkTree(prefix, remaining, cards) {
+function checkTree(prefix, remaining, cards, guides) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
     const path = prefix + entry.name;
     if (entry.isSymbolicLink()) throw new Error();
@@ -91,9 +95,11 @@ function checkTree(prefix, remaining, cards) {
 
     if (directories.has(path)) {
       if (!entry.isDirectory()) throw new Error();
-      checkTree(path + '/', remaining, cards);
+      checkTree(path + '/', remaining, cards, guides);
     } else if (entry.isFile() && cardPath.test(path)) {
       cards.push(path);
+    } else if (entry.isFile() && guidePath.test(path)) {
+      guides.push(path);
     } else if (!entry.isFile() || (!optionalFiles.has(path) && !remaining.delete(path))) {
       throw new Error();
     }
@@ -109,10 +115,15 @@ function collect(paths, read, proposal, v1) {
   return { entries, pending: [] };
 }
 
+function checkGuideSchema(bytes) {
+  if (sha256(bytes) !== guideDigest) throw new CardError(`Revisa ${guideSchemaPath}: no coincide con el contrato v1 de guías.`);
+}
+
 function verify(proposal, writeSchema) {
-  const remaining = new Set([...files, ...production, v1Path, v1ValidatorPath]);
+  const remaining = new Set([...files, ...production, v1Path, v1ValidatorPath, guideSchemaPath, guideValidatorPath]);
   const cards = [];
-  checkTree('', remaining, cards);
+  const guides = [];
+  checkTree('', remaining, cards, guides);
   if (remaining.size) throw new Error();
   for (const path of agentFiles) {
     if (!readFileSync(join(root, path), 'utf8').trim()) throw new Error();
@@ -124,13 +135,16 @@ function verify(proposal, writeSchema) {
       throw new Error();
     }
   }
-  const v1 = readV1Schema(readFileSync(join(root, v1Path)), true);
+  const read = (path) => readFileSync(join(root, path));
+  const v1 = readV1Schema(read(v1Path), true);
+  checkGuideSchema(read(guideSchemaPath));
+  collectGuides(guides, (path) => parseCard(read(path)));
   const file = join(root, v3Path);
   if (writeSchema) writeFileSync(file, canonical(schema));
   if (!readFileSync(file).equals(canonical(schema))) {
     throw new CardError('El esquema no coincide con el contrato. Mantenimiento: ejecuta node verify.mjs --schema.');
   }
-  return collect(cards, (path) => readFileSync(join(root, path)), proposal, v1);
+  return collect(cards, read, proposal, v1);
 }
 
 function reportProposal(fields) {
@@ -209,8 +223,11 @@ function checkVersions(base, previous, entries) {
 
 function checkCommit(commit, baseline, proposal, head = false) {
   const remaining = new Set([...files, ...production]);
+  const initialDrafts = !head && commit === '502e1dffd264acd8dd32e078cecc01cfd2bb2db7';
+  if (initialDrafts) remaining.add('guides.mjs');
   const blobs = new Map();
   const cards = [];
+  const paths = [];
   for (const entry of git('ls-tree', '-rtz', commit).split('\0').slice(0, -1)) {
     const tab = entry.indexOf('\t');
     const path = entry.slice(tab + 1);
@@ -222,17 +239,22 @@ function checkCommit(commit, baseline, proposal, head = false) {
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
+    else if (guidePath.test(path)) paths.push(path);
     else if (!optionalFiles.has(path) && path !== v1Path && path !== v1ValidatorPath &&
-      !remaining.delete(path)) throw new Error();
+      path !== guideSchemaPath && path !== guideValidatorPath && !remaining.delete(path)) throw new Error();
     blobs.set(path, id);
   }
   // The base for the initial rollout predates the agent policy.
   if (!baseline) remaining.delete('AGENTS.md');
   // Earlier commits on the branch introducing the skill may predate it, but HEAD must include it.
   if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
+  const hasGuides = blobs.has(guideSchemaPath);
+  if (hasGuides !== blobs.has(guideValidatorPath) ||
+      (!hasGuides && (head || baseline?.blobs.has(guideSchemaPath) || (paths.length && !initialDrafts)))) throw new Error();
+  if (hasGuides) checkGuideSchema(gitBytes('cat-file', 'blob', blobs.get(guideSchemaPath)));
   const forms = retiredForms.filter((path) => blobs.has(path));
   if (forms.length && forms.length !== retiredForms.length) throw new Error();
-  const legacy = !baseline && !cards.length && production.every((path) => remaining.has(path));
+  const legacy = !baseline && !cards.length && !paths.length && production.every((path) => remaining.has(path));
   if (legacy) for (const path of production) remaining.delete(path);
   if (remaining.size) throw new Error();
   for (const path of agentFiles) {
@@ -245,27 +267,39 @@ function checkCommit(commit, baseline, proposal, head = false) {
       throw new Error();
     }
   }
-  if (legacy) return { commit, blobs, entries: [] };
+  if (legacy) return { commit, blobs, entries: [], guides: new Map() };
   if (retiredSnapshots.some((path) => blobs.has(path))) {
-    if (cards.length || !initialEmptyTrees.has(git('rev-parse', `${commit}:v3`).trim())) throw new Error();
+    if (cards.length || paths.length || !initialEmptyTrees.has(git('rev-parse', `${commit}:v3`).trim())) throw new Error();
     return;
   }
   if (head) checkAdditions(baseline.blobs, blobs, cards);
   const read = (path) => gitBytes('cat-file', 'blob', blobs.get(path));
-  const v1 = blobs.has(v1Path) && readV1Schema(read(v1Path), head || baseline?.v1);
-  if (v1 ? !blobs.has(v1ValidatorPath) : head || baseline?.v1 || blobs.has(v1ValidatorPath)) throw new Error();
+  const requireV1 = head || hasGuides || (baseline?.v1 && !initialDrafts);
+  const v1 = blobs.has(v1Path) && readV1Schema(read(v1Path), requireV1);
+  if (v1 ? !blobs.has(v1ValidatorPath) : requireV1 || blobs.has(v1ValidatorPath)) throw new Error();
+  const guideEntry = (path) => {
+    const entry = parseCard(read(path));
+    return initialDrafts ? { ...entry, kind: 'situation', dataCategories: [] } : entry;
+  };
   if (baseline && !head) {
     for (const path of cards) {
       if (baseline.blobs.get(path) === blobs.get(path)) continue;
       if (v1) v1.checkHistorical(parseCard(read(path), true));
       else checkHistoricalCard(read(path));
     }
+    for (const path of paths) {
+      if (baseline.blobs.get(path) !== blobs.get(path)) readGuide(path, guideEntry(path));
+    }
     return;
   }
   if (head && !read(v3Path).equals(canonical(schema))) throw new CardError('Revisa v3/schema.json.');
   const { entries } = collect(cards, read, proposal, v1);
-  if (head && !proposal) checkVersions(baseline.commit, baseline.entries, entries);
-  return { commit, blobs, entries, v1: Boolean(v1) };
+  const guides = collectGuides(paths, guideEntry);
+  if (head && !proposal) {
+    checkVersions(baseline.commit, baseline.entries, entries);
+    checkGuideVersions(baseline.guides, guides);
+  }
+  return { commit, blobs, entries, guides, v1: Boolean(v1) };
 }
 
 function verifyHistory(base, proposal) {
