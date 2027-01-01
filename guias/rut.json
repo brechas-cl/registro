@@ -1,0 +1,82 @@
+{
+  "status": "draft",
+  "title": "¿Qué hago si se filtró mi RUT o una copia de mi cédula de identidad?",
+  "path": "/guias/rut/",
+  "scope": "Alguien podría usar tus datos para hacer más creíble un mensaje falso. Eso no significa que ya te hayan suplantado. Consulta en el sitio oficial de la organización si se expuso solo tu RUT o también una copia de tu cédula.",
+  "situations": [
+    {
+      "id": "que-hacer-ahora",
+      "title": "Qué hacer ahora",
+      "steps": [
+        {
+          "action": "Entra por tu cuenta al sitio oficial de la organización. Pregunta si la filtración te afecta y si incluye imágenes de tu cédula o solo el número de RUT.",
+          "appliesTo": "Si el aviso menciona datos de identidad sin precisar cuáles. La exposición de una copia es distinta de la pérdida de la cédula física.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Punto 1",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Si se expuso una copia, pregunta a la organización qué otros datos quedaron visibles y qué medidas recomienda para esos datos.",
+          "appliesTo": "Si la organización confirmó que se filtró una foto o un escaneo de tu cédula.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Punto 1, alcance de la filtración y medidas adicionales",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cargo-desconocido",
+      "title": "Si ya viste un cargo que no reconoces",
+      "steps": [
+        {
+          "action": "Avisa a la entidad financiera por su canal oficial de bloqueo. Guarda el número de recepción del aviso, la fecha y la hora.",
+          "appliesTo": "Si detectaste una operación que no autorizaste en tu cuenta o tarjeta, aunque no sepas si tiene relación con la filtración.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "¿Qué hacer ante un fraude?",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyvalue-67674.html",
+              "section": "¿Qué hacer ante un fraude? · Primer punto y recuadro «Importante», puntos 1 y 2",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "que-evitar",
+      "title": "Qué evitar",
+      "steps": [
+        {
+          "action": "No uses los enlaces ni los teléfonos del mensaje para verificar quién lo envió.",
+          "appliesTo": "Si recibes un mensaje que te pide confirmar datos, aunque incluya tu RUT correcto.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "What is a data breach? · Uso de datos en mensajes falsos; Actions to take following a breach · Puntos 1 y 2",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": [
+    "/guias/que-hacer-ante-una-filtracion/",
+    "/guias/fraude-financiero/"
+  ]
+}

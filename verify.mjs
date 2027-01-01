@@ -4,6 +4,7 @@ import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } fr
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { CardError, cardPath, checkCollection, checkHistoricalCard, pendingFields, readCard, schema } from './cards.mjs';
+import { checkGuideVersions, collectGuides, guidePath, readGuide } from './guides.mjs';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -46,6 +47,7 @@ const files = [
   ...data.keys(),
   ...agentFiles,
   'verify.mjs',
+  'guides.mjs',
   'README.md',
   'SECURITY.md',
   'CONTRIBUTING.md',
@@ -65,7 +67,7 @@ const initialEmptyTrees = new Set([
 ]);
 const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
-  '.github', '.github/workflows', '.github/editorial', 'fichas', 'v1', 'v3',
+  '.github', '.github/workflows', '.github/editorial', 'fichas', 'guias', 'v1', 'v3',
 ]);
 
 function checkDraftSchema(bytes) {
@@ -76,7 +78,7 @@ function checkDraftSchema(bytes) {
   }
 }
 
-function checkTree(prefix, remaining, cards) {
+function checkTree(prefix, remaining, cards, guides) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
     const path = prefix + entry.name;
     if (entry.isSymbolicLink()) throw new Error();
@@ -84,9 +86,11 @@ function checkTree(prefix, remaining, cards) {
 
     if (directories.has(path)) {
       if (!entry.isDirectory()) throw new Error();
-      checkTree(path + '/', remaining, cards);
+      checkTree(path + '/', remaining, cards, guides);
     } else if (entry.isFile() && cardPath.test(path)) {
       cards.push(path);
+    } else if (entry.isFile() && guidePath.test(path)) {
+      guides.push(path);
     } else if (!entry.isFile() || (!optionalFiles.has(path) && !remaining.delete(path))) {
       throw new Error();
     } else if (path === draftSchemaPath) {
@@ -104,7 +108,8 @@ function collect(paths, read, proposal) {
 function verify(proposal, writeSchema) {
   const remaining = new Set([...files, ...production]);
   const cards = [];
-  checkTree('', remaining, cards);
+  const guides = [];
+  checkTree('', remaining, cards, guides);
   if (remaining.size) throw new Error();
   for (const path of agentFiles) {
     if (!readFileSync(join(root, path), 'utf8').trim()) throw new Error();
@@ -116,7 +121,9 @@ function verify(proposal, writeSchema) {
       throw new Error();
     }
   }
-  const entries = collect(cards, (path) => readFileSync(join(root, path)), proposal);
+  const read = (path) => readFileSync(join(root, path));
+  const entries = collect(cards, read, proposal);
+  collectGuides(guides, read);
   const file = join(root, schemaPath);
   if (writeSchema) writeFileSync(file, canonical(schema));
   if (!readFileSync(file).equals(canonical(schema))) {
@@ -204,6 +211,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
   const remaining = new Set([...files, ...production]);
   const blobs = new Map();
   const cards = [];
+  const paths = [];
   for (const entry of git('ls-tree', '-rtz', commit).split('\0').slice(0, -1)) {
     const tab = entry.indexOf('\t');
     const path = entry.slice(tab + 1);
@@ -215,6 +223,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
+    else if (guidePath.test(path)) paths.push(path);
     else if (!optionalFiles.has(path) && !remaining.delete(path)) throw new Error();
     if (path === draftSchemaPath) checkDraftSchema(gitBytes('cat-file', 'blob', id));
     blobs.set(path, id);
@@ -223,9 +232,10 @@ function checkCommit(commit, baseline, proposal, head = false) {
   if (!baseline) remaining.delete('AGENTS.md');
   // Earlier commits on the branch introducing the skill may predate it, but HEAD must include it.
   if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
+  if (!head && !paths.length && !baseline?.blobs.has('guides.mjs')) remaining.delete('guides.mjs');
   const forms = retiredForms.filter((path) => blobs.has(path));
   if (forms.length && forms.length !== retiredForms.length) throw new Error();
-  const legacy = !baseline && !cards.length && production.every((path) => remaining.has(path));
+  const legacy = !baseline && !cards.length && !paths.length && production.every((path) => remaining.has(path));
   if (legacy) for (const path of production) remaining.delete(path);
   if (remaining.size) throw new Error();
   for (const path of agentFiles) {
@@ -238,9 +248,9 @@ function checkCommit(commit, baseline, proposal, head = false) {
       throw new Error();
     }
   }
-  if (legacy) return { commit, blobs, entries: [] };
+  if (legacy) return { commit, blobs, entries: [], guides: new Map() };
   if (retiredSnapshots.some((path) => blobs.has(path))) {
-    if (cards.length || !initialEmptyTrees.has(git('rev-parse', `${commit}:v3`).trim())) throw new Error();
+    if (cards.length || paths.length || !initialEmptyTrees.has(git('rev-parse', `${commit}:v3`).trim())) throw new Error();
     return;
   }
   if (head) checkAdditions(baseline.blobs, blobs, cards);
@@ -249,12 +259,19 @@ function checkCommit(commit, baseline, proposal, head = false) {
     for (const path of cards) {
       if (baseline.blobs.get(path) !== blobs.get(path)) checkHistoricalCard(read(path));
     }
+    for (const path of paths) {
+      if (baseline.blobs.get(path) !== blobs.get(path)) readGuide(path, read(path));
+    }
     return;
   }
   if (head && !read(schemaPath).equals(canonical(schema))) throw new CardError('Revisa v3/schema.json.');
   const entries = collect(cards, read, proposal);
-  if (head && !proposal) checkVersions(baseline.commit, baseline.entries, entries);
-  return { commit, blobs, entries };
+  const guides = collectGuides(paths, read);
+  if (head && !proposal) {
+    checkVersions(baseline.commit, baseline.entries, entries);
+    checkGuideVersions(baseline.guides, guides);
+  }
+  return { commit, blobs, entries, guides };
 }
 
 function verifyHistory(base, proposal) {

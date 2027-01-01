@@ -1,0 +1,391 @@
+{
+  "status": "draft",
+  "title": "Primeros pasos ante una filtración",
+  "path": "/guias/que-hacer-ante-una-filtracion/",
+  "scope": "Un aviso de filtración no basta para saber si tus datos quedaron expuestos. Verifícalo en el sitio oficial de la organización, sin usar los enlaces ni los teléfonos del mensaje. Si entregaste datos bancarios o un código de pago, llama primero a la entidad que emitió tu tarjeta o administra tu cuenta.",
+  "situations": [
+    {
+      "id": "aviso-de-filtracion",
+      "title": "Recibí un aviso y no sé si me afecta",
+      "steps": [
+        {
+          "action": "Escribe tú la dirección del sitio oficial de la organización en el navegador. Usa los canales de contacto del sitio para preguntar si hubo una filtración, si te afecta y qué tipos de datos pudieron quedar expuestos.",
+          "appliesTo": "Si dudas del aviso o no sabes qué datos están involucrados. No uses los enlaces ni los datos de contacto del mensaje.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Tipos de Phishing · Phishing · Recomendaciones Clave: Revisa los detalles y Confirma por un canal seguro",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Punto 1",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Revisa los últimos ingresos a la cuenta y los mensajes enviados desde ella.",
+          "appliesTo": "Si tienes una cuenta en el servicio afectado, busca accesos que no reconozcas o mensajes que no hayas escrito.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Data breaches: guidance for individuals and families",
+              "url": "https://www.ncsc.gov.uk/guidance/data-breaches",
+              "section": "Actions to take following a breach · Punto 4",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enlace-sospechoso",
+      "title": "Abrí un enlace sospechoso",
+      "steps": [
+        {
+          "action": "No ingreses claves ni datos personales en la página. Si necesitas confirmar el mensaje, abre por tu cuenta la aplicación oficial de la organización.",
+          "appliesTo": "Si llegaste a la página desde un enlace sospechoso en un correo, aunque conozcas a la organización que aparece como remitente.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Tipos de Phishing · Phishing · Recomendaciones Clave: Confirma por un canal seguro y No ingreses datos personales tras hacer clic en un correo",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "No continúes a la página.",
+          "appliesTo": "Si Chrome te advierte que el sitio es peligroso.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Manage warnings about unsafe sites",
+              "url": "https://support.google.com/chrome/answer/99020",
+              "section": "Get warnings about unsafe sites · Dangerous site",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Ejecuta un análisis completo con tu antivirus.",
+          "appliesTo": "Si abriste el enlace en un computador con antivirus, aunque no hayas descargado nada.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Phishing scams: If you've shared sensitive information",
+              "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+              "section": "You opened a link on your computer, or followed instructions to install software",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archivo-descargado",
+      "title": "Descargué un archivo sospechoso, pero no lo abrí",
+      "steps": [
+        {
+          "action": "No abras el archivo que descargaste.",
+          "appliesTo": "Si no esperabas ese archivo o no confías en su origen. Incluso un documento de Word o un PDF puede ocultar un programa malicioso.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Nueva Zelanda)",
+              "title": "Malware",
+              "url": "https://www.ownyouronline.govt.nz/personal/know-the-risks/common-risks-and-threats/malware/",
+              "section": "How it works y Common types of malware · Trojans",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Malware · Recomendaciones Clave sobre enlaces y archivos sospechosos en correos o mensajes",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archivo-abierto",
+      "title": "Abrí un archivo sospechoso o instalé un programa",
+      "steps": [
+        {
+          "action": "Desconecta de internet el dispositivo afectado.",
+          "appliesTo": "Si sospechas que se infectó con un programa malicioso.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Nueva Zelanda)",
+              "title": "Remove malware from your device",
+              "url": "https://www.ownyouronline.govt.nz/personal/get-protected/guides/removing-malware-from-your-device/",
+              "section": "Disconnect the device from the internet",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En Seguridad de Windows, busca las opciones de análisis y elige el análisis sin conexión de Microsoft Defender. El computador se reiniciará. Revisa el resultado y sigue las indicaciones para eliminar las amenazas que detecte.",
+          "appliesTo": "Si abriste un archivo sospechoso en un computador con Windows, crees que se infectó y usas Microsoft Defender.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Nueva Zelanda)",
+              "title": "Remove malware from your device",
+              "url": "https://www.ownyouronline.govt.nz/personal/get-protected/guides/removing-malware-from-your-device/",
+              "section": "Remove the malware · Option 2: Use antivirus software to scan and remove the malware · On Windows",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Ejecuta un análisis completo con tu antivirus y sigue sus indicaciones para eliminar las amenazas que encuentre.",
+          "appliesTo": "Si instalaste un programa sospechoso en un computador con antivirus.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Reino Unido)",
+              "title": "Phishing scams: If you've shared sensitive information",
+              "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+              "section": "You opened a link on your computer, or followed instructions to install software",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Pide ayuda a un servicio técnico de confianza.",
+          "appliesTo": "Si sigues sospechando que el dispositivo está infectado después de intentar eliminar el programa.",
+          "primarySources": [
+            {
+              "authority": "National Cyber Security Centre (Nueva Zelanda)",
+              "title": "Remove malware from your device",
+              "url": "https://www.ownyouronline.govt.nz/personal/get-protected/guides/removing-malware-from-your-device/",
+              "section": "After the device is cleaned",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "permisos-y-extensiones",
+      "title": "Instalé una extensión o di permisos a una aplicación",
+      "steps": [
+        {
+          "action": "Desinstala las extensiones de Chrome que no reconozcas.",
+          "appliesTo": "Si al revisar Chrome encuentras un complemento del navegador que no recuerdas haber instalado.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Secure a hacked or compromised Google Account",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Step 3 · Help secure other Google products you use · Chrome",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En tu Cuenta de Google, busca las aplicaciones vinculadas que tienen acceso a tus datos. Elige la aplicación sospechosa, revisa los permisos en sus detalles y confirma que quieres quitarle el acceso.",
+          "appliesTo": "Si autorizaste a una aplicación sospechosa a acceder a datos de tu Cuenta de Google.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Manage links between your Google Account & apps from other developers",
+              "url": "https://support.google.com/accounts/answer/13533235",
+              "section": "Share access to your Google Account with an app from a developer other than Google · Review & manage these linked apps · Pasos 1 a 5",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datos-de-pago",
+      "title": "Entregué datos bancarios o un código de pago",
+      "steps": [
+        {
+          "action": "Llama de inmediato a la entidad que emitió tu tarjeta o administra tu cuenta. Usa el teléfono de emergencias que figura en su sitio oficial, no el del mensaje.",
+          "appliesTo": "Si ingresaste datos bancarios en una página sospechosa, compartiste un código de pago o aprobaste una operación que no iniciaste.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tus datos bancarios",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | El fraude de la cuenta bancaria bloqueada",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-el-fraude-de-la-cuenta-bancaria-bloqueada/",
+              "section": "Párrafos 2 y 3: códigos de verificación, solicitudes de autenticación y contacto directo con el banco",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 1. Avisa y bloquea; Angler phishing · Recomendaciones clave",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Pide el bloqueo del producto afectado, por ejemplo, la tarjeta.",
+          "appliesTo": "Durante ese mismo contacto con la entidad, si entregaste datos bancarios o sospechas un fraude.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tus datos bancarios",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 1. Avisa y bloquea",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Cambia tu clave bancaria desde el sitio oficial del banco.",
+          "appliesTo": "Si ingresaste tus datos bancarios en el sitio sospechoso.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tus datos bancarios",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codigo-apple",
+      "title": "Compartí un código de inicio de sesión de Apple",
+      "steps": [
+        {
+          "action": "Cambia la contraseña de tu cuenta de Apple por una que no uses en otro servicio.",
+          "appliesTo": "Si aún puedes entrar y te preocupa que otra persona tenga acceso a la cuenta.",
+          "primarySources": [
+            {
+              "authority": "Apple",
+              "title": "Qué hacer si crees que tu cuenta de Apple está en riesgo",
+              "url": "https://support.apple.com/es-cl/102560",
+              "section": "Obtén el control de tu cuenta de Apple",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Inicia la recuperación de tu cuenta en iforgot.apple.com.",
+          "appliesTo": "Si no puedes iniciar sesión en account.apple.com o restablecer tu contraseña.",
+          "primarySources": [
+            {
+              "authority": "Apple",
+              "title": "Qué hacer si crees que tu cuenta de Apple está en riesgo",
+              "url": "https://support.apple.com/es-cl/102560",
+              "section": "Si no puedes restablecer la contraseña de tu cuenta de Apple o iniciar sesión",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En account.apple.com, selecciona «Dispositivos» y elimina los que no reconozcas.",
+          "appliesTo": "Cuando tengas acceso a tu cuenta de Apple.",
+          "primarySources": [
+            {
+              "authority": "Apple",
+              "title": "Qué hacer si crees que tu cuenta de Apple está en riesgo",
+              "url": "https://support.apple.com/es-cl/102560",
+              "section": "Obtén el control de tu cuenta de Apple",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codigo-google",
+      "title": "Compartí un código de inicio de sesión de Google",
+      "steps": [
+        {
+          "action": "Cambia de inmediato la contraseña de tu Cuenta de Google.",
+          "appliesTo": "Si aún puedes entrar y sospechas que alguien usó el código para acceder a tu cuenta. No compartas otros códigos de verificación.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Secure a hacked or compromised Google Account",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Find out if your Google Account has been hacked · Important",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Google",
+              "title": "Turn on 2-Step Verification",
+              "url": "https://support.google.com/accounts/answer/185839",
+              "section": "Use other verification methods · Use Google Authenticator or other verification code apps y Use a verification code from a text message or call",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Abre la página de recuperación que Google enlaza en el paso 1 de su guía y sigue las instrucciones.",
+          "appliesTo": "Si perdiste el acceso a tu cuenta.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Secure a hacked or compromised Google Account",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Step 1: Sign in to your Google Account · If you can’t sign in",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clave-compartida",
+      "title": "Entregué una contraseña",
+      "steps": [
+        {
+          "action": "Cambia de inmediato la contraseña desde el sitio oficial del servicio.",
+          "appliesTo": "Si escribiste tu contraseña en una página sospechosa y todavía puedes entrar a tu cuenta.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tu clave de alguna cuenta",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Cambia también la contraseña en cada cuenta donde la repetiste.",
+          "appliesTo": "Si usabas la misma contraseña en varios servicios, elige una distinta para cada uno.",
+          "primarySources": [
+            {
+              "authority": "Agencia Nacional de Ciberseguridad (ANCI)",
+              "title": "Ciberconsejos | ¿Y si ya hice clic?",
+              "url": "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+              "section": "Si ingresaste tu clave de alguna cuenta",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": ["/guias/recuperar-proteger-cuentas/", "/guias/fraude-financiero/"]
+}

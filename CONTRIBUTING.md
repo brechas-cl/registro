@@ -84,6 +84,8 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 
 Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin historial previo en `changes`. Si necesitas corregir o retirar otra ficha, hazlo en una PR aparte. Omite los datos opcionales desconocidos. No tienes que generar otros archivos.
 
+Para corregir una [guía práctica](guias/), propón una PR aparte. Identifica el paso, la sección de la fuente oficial y la fecha de consulta. Revisa el [formato](https://github.com/brechas-cl/brechas.cl/blob/main/docs/modelo-guias.md) y la [política editorial](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md).
+
 ## Investigación documental
 
 Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Distingue lo que informa el medio de lo que está comprobado. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.

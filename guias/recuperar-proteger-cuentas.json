@@ -1,0 +1,277 @@
+{
+  "status": "draft",
+  "title": "Recuperar y proteger mis cuentas",
+  "path": "/guias/recuperar-proteger-cuentas/",
+  "scope": "Si puedes entrar a tu Cuenta de Google, revisa la actividad y protege la cuenta. Si no puedes entrar a Gmail, empieza por la recuperación. Para ClaveÚnica, elige el paso según si aún puedes entrar a tu cuenta o al correo que registraste.",
+  "situations": [
+    {
+      "id": "actividad-en-google",
+      "title": "Compartí un código de Google o veo actividad extraña en Gmail",
+      "steps": [
+        {
+          "action": "Cambia de inmediato la contraseña de tu Cuenta de Google. Desde un computador, abre «Seguridad y acceso», elige «Contraseña» y guarda la nueva con «Cambiar contraseña».",
+          "appliesTo": "Si aún puedes entrar y sospechas que otra persona accedió a la cuenta. Con un código de verificación, alguien podría intentar entrar en tu nombre.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Cómo descubrir si hackearon tu Cuenta de Google",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Google",
+              "title": "Cómo cambiar o restablecer tu contraseña",
+              "url": "https://support.google.com/accounts/answer/41078",
+              "section": "Computadora · ¿Cómo cambio la contraseña de mi Cuenta de Google?",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Google",
+              "title": "Cómo activar la Verificación en 2 pasos",
+              "url": "https://support.google.com/accounts/answer/185839",
+              "section": "Cómo usar otros métodos de verificación · Códigos de verificación",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En «Seguridad y acceso», revisa los eventos recientes de seguridad. Si ves uno que no reconoces, selecciona «No, no fui yo» y sigue las instrucciones.",
+          "appliesTo": "Por ejemplo, si recibiste una alerta de inicio de sesión que no corresponde a un ingreso tuyo.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Paso 2 · Revisión de la actividad de la cuenta",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En «Seguridad y acceso», busca «Tus dispositivos» y elige «Administrar todos los dispositivos». Revisa los detalles de cada sesión. Google indica cuáles ya se cerraron.",
+          "appliesTo": "Incluso si ya cambiaste la contraseña, porque algunas sesiones pueden seguir abiertas. Un mismo dispositivo puede mostrar varias sesiones.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo ver los dispositivos que tienen acceso a la cuenta",
+              "url": "https://support.google.com/accounts/answer/3067630",
+              "section": "Cómo revisar los dispositivos · ¿Qué es una sesión?",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Google",
+              "title": "Cómo cambiar o restablecer tu contraseña",
+              "url": "https://support.google.com/accounts/answer/41078",
+              "section": "¿Qué sucede después de cambiar la contraseña de mi Cuenta de Google?",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Selecciona el dispositivo y elige «Salir». Si hay varias sesiones con ese nombre y no sabes cuáles son tuyas, cierra todas las que tengan ese nombre.",
+          "appliesTo": "Si no reconoces el dispositivo o ya no lo tienes y tu sesión sigue abierta.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo ver los dispositivos que tienen acceso a la cuenta",
+              "url": "https://support.google.com/accounts/answer/3067630",
+              "section": "Cómo salir de tu cuenta en un dispositivo que ya no usas",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recuperar-gmail",
+      "title": "Ya no puedo entrar a Gmail",
+      "steps": [
+        {
+          "action": "En el paso 1 de la ayuda de Google, busca «Si no puedes acceder». Abre el enlace de recuperación y responde las preguntas para confirmar que la cuenta es tuya.",
+          "appliesTo": "Usa la recuperación de Google si no puedes entrar a Gmail, incluso si alguien cambió tu contraseña o tu teléfono de recuperación.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Paso 1 · Si no puedes acceder",
+              "inlineLabel": "recuperación de Google",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proteger-google",
+      "title": "Tengo acceso a mi Cuenta de Google y quiero protegerla",
+      "steps": [
+        {
+          "action": "Cambia la contraseña en cada sitio o aplicación donde repetiste la de Google.",
+          "appliesTo": "Si sospechas que alguien entró a tu Cuenta de Google, hazlo de inmediato.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Cómo descubrir si hackearon tu Cuenta de Google",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Comprueba que el teléfono y el correo de recuperación sean tuyos. Corrige cualquier cambio que no hayas hecho.",
+          "appliesTo": "También si acabas de recuperar el acceso a la cuenta.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Cambios desconocidos en opciones importantes de la configuración de seguridad",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En la configuración de Gmail, elimina los filtros y las reglas de reenvío que no creaste.",
+          "appliesTo": "Por ejemplo, si tus mensajes se reenvían automáticamente a otra dirección sin que lo hayas pedido.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+              "url": "https://support.google.com/accounts/answer/6294825",
+              "section": "Cómo proteger los otros productos de Google que usas · Gmail",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En las aplicaciones vinculadas, selecciona «Acceso a tu Cuenta de Google». Elige una aplicación y abre «Ver detalles».",
+          "appliesTo": "Para comprobar a qué información de tu cuenta puede acceder cada aplicación.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Administra las vinculaciones entre tu Cuenta de Google y otros desarrolladores",
+              "url": "https://support.google.com/accounts/answer/13533235",
+              "section": "Cómo compartir el acceso a tu Cuenta de Google con una app de un desarrollador que no sea de Google · Cómo revisar y administrar estas apps vinculadas",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En los detalles del acceso de la aplicación a tu Cuenta de Google, selecciona «Quitar acceso» y luego «Confirmar».",
+          "appliesTo": "Si no reconoces la aplicación o ya no quieres que acceda a tus datos. Algunas funciones de la aplicación pueden dejar de estar disponibles.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Administra las vinculaciones entre tu Cuenta de Google y otros desarrolladores",
+              "url": "https://support.google.com/accounts/answer/13533235",
+              "section": "Cómo compartir el acceso a tu Cuenta de Google con una app de un desarrollador que no sea de Google · Cómo revisar y administrar estas apps vinculadas",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "En «Seguridad y acceso», selecciona «Activar la Verificación en 2 pasos» y sigue las instrucciones.",
+          "appliesTo": "Si usas contraseña, el segundo paso ayuda a confirmar que eres tú. No compartas los códigos de verificación. Si tu cuenta es del trabajo o de un establecimiento educacional y no puedes activar esta opción, consulta a quien administra la cuenta.",
+          "primarySources": [
+            {
+              "authority": "Google",
+              "title": "Cómo activar la Verificación en 2 pasos",
+              "url": "https://support.google.com/accounts/answer/185839",
+              "section": "Cómo permitir la Verificación en 2 pasos · Cómo verificar tu identidad con un segundo paso · Cómo usar otros métodos de verificación (códigos)",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proteger-claveunica",
+      "title": "Sospecho que alguien obtuvo mi contraseña de ClaveÚnica",
+      "steps": [
+        {
+          "action": "Inicia sesión en claveunica.gob.cl. En «Mi perfil», selecciona «Contraseña ClaveÚnica» y sigue las instrucciones para crear una nueva contraseña.",
+          "appliesTo": "Si aún puedes entrar al portal de ClaveÚnica. Si te llegan muchos correos con códigos que no pediste, cambia la contraseña de inmediato.",
+          "primarySources": [
+            {
+              "authority": "ClaveÚnica",
+              "title": "Portal ciudadano ClaveÚnica · Preguntas frecuentes",
+              "url": "https://www.claveunica.gob.cl/preguntas-frecuentes",
+              "section": "¿Puedo cambiar mi contraseña de ClaveÚnica? ¿Cómo lo hago? · ¿Te están llegando muchos correos con códigos y tú no los pediste?",
+              "inlineLabel": "portal de ClaveÚnica",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Abre «Mi actividad» en el portal de ClaveÚnica y revisa los ingresos y los cambios en tu cuenta. Si no reconoces algún movimiento, repórtalo a través del Sistema de Atención Ciudadana.",
+          "appliesTo": "Cuando puedas iniciar sesión en ClaveÚnica. Las preguntas frecuentes incluyen el enlace en la respuesta sobre movimientos que no realizaste.",
+          "primarySources": [
+            {
+              "authority": "ClaveÚnica",
+              "title": "Portal ciudadano ClaveÚnica · Preguntas frecuentes",
+              "url": "https://www.claveunica.gob.cl/preguntas-frecuentes",
+              "section": "Preguntas 13 y 14 · Historial de accesos y cambios en «Mi actividad» y reporte de movimientos no reconocidos",
+              "inlineLabel": "preguntas frecuentes",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recuperar-claveunica",
+      "title": "Olvidé mi ClaveÚnica y tengo acceso al correo registrado",
+      "steps": [
+        {
+          "action": "Escribe claveunica.gob.cl/recuperar en el navegador. Ingresa tu RUN en el portal y sigue las instrucciones para pedir un código de recuperación.",
+          "appliesTo": "Si tienes acceso al correo que registraste en ClaveÚnica. Ahí te llegará el código de recuperación.",
+          "primarySources": [
+            {
+              "authority": "ClaveÚnica",
+              "title": "Portal ciudadano ClaveÚnica · Preguntas frecuentes",
+              "url": "https://www.claveunica.gob.cl/preguntas-frecuentes",
+              "section": "Olvidé mi contraseña, ¿cómo puedo recuperarla?",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Usa el código en el portal de ClaveÚnica para crear una nueva contraseña. No compartas el código ni tu contraseña por correo.",
+          "appliesTo": "Cuando recibas el código de recuperación que solicitaste.",
+          "primarySources": [
+            {
+              "authority": "ClaveÚnica",
+              "title": "Portal ciudadano ClaveÚnica · Preguntas frecuentes",
+              "url": "https://www.claveunica.gob.cl/preguntas-frecuentes",
+              "section": "Olvidé mi contraseña, ¿cómo puedo recuperarla? · ¿Cómo puedo saber si un correo sobre mi ClaveÚnica es auténtico?",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "claveunica-sin-correo",
+      "title": "Perdí el acceso a ClaveÚnica y al correo registrado",
+      "steps": [
+        {
+          "action": "Solicita un nuevo código de activación de ClaveÚnica al Servicio de Registro Civil e Identificación.",
+          "appliesTo": "Si no puedes entrar a ClaveÚnica ni al correo registrado. El código de activación que solicitas al Registro Civil es distinto del código de recuperación que llega por correo.",
+          "primarySources": [
+            {
+              "authority": "ClaveÚnica",
+              "title": "Portal ciudadano ClaveÚnica · Preguntas frecuentes",
+              "url": "https://www.claveunica.gob.cl/preguntas-frecuentes",
+              "section": "Preguntas 7 y 8 · Olvidé mi contraseña, ¿cómo puedo recuperarla? · No puedo acceder a mi correo, ¿cómo recupero mi contraseña de ClaveÚnica?",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": ["/guias/que-hacer-ante-una-filtracion/", "/guias/fraude-financiero/"]
+}

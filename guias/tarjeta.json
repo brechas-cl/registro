@@ -1,0 +1,128 @@
+{
+  "status": "draft",
+  "title": "¿Qué hago si quedaron expuestos los datos de mi tarjeta bancaria?",
+  "path": "/guias/tarjeta/",
+  "scope": "Alguien podría usar esos datos para hacerse pasar por la entidad que emitió tu tarjeta. La exposición por sí sola no confirma un cargo indebido. Si entregaste un código o sospechas un fraude, avisa de inmediato al emisor por teléfono o desde su aplicación oficial.",
+  "situations": [
+    {
+      "id": "que-hacer-ahora",
+      "title": "Qué hacer ahora",
+      "steps": [
+        {
+          "action": "Abre directamente la aplicación oficial de la entidad que emitió la tarjeta para verificar el aviso.",
+          "appliesTo": "Si te llegó un mensaje sobre tu tarjeta, evita entrar desde el enlace del mensaje.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Phishing · Recomendaciones clave sobre enlaces y confirmación por un canal seguro",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Activa las alertas de compras con tu tarjeta.",
+          "appliesTo": "Si el emisor ofrece estas alertas, te ayudarán a detectar compras que no reconoces.",
+          "primarySources": [
+            {
+              "authority": "Comisión para el Mercado Financiero (CMF)",
+              "title": "Protégete de los fraudes financieros",
+              "url": "https://www.cmfchile.cl/educa/621/w3-article-52008.html",
+              "section": "Advertencias sobre Crédito · Notificaciones de transacciones de cuentas y tarjetas",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Compras/Ventas fraudulentas · Recomendaciones clave · Activa las alertas de tu banco",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codigo-entregado",
+      "title": "Si ya entregaste un código a quien te llamó",
+      "steps": [
+        {
+          "action": "Corta la llamada y avisa de inmediato al emisor por su aplicación oficial o por teléfono.",
+          "appliesTo": "Si compartiste un código que recibiste por mensaje de texto o el código de seguridad de la tarjeta, avisa aunque todavía no veas cargos.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Vishing · ¿Qué es el Vishing? y Así operan los estafadores · Urgencia y petición; ¿Qué hacer ante un fraude? · 1. Avisa y bloquea",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "posible-fraude",
+      "title": "Si ya sospechas un fraude o ves un cargo que no reconoces",
+      "steps": [
+        {
+          "action": "Avisa de inmediato al emisor por su aplicación oficial o por teléfono y pide que bloquee la tarjeta afectada.",
+          "appliesTo": "Si ya avisaste que entregaste un código, pide el bloqueo en ese mismo contacto.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Fraudes digitales más comunes · 2. Responsabilidad y pasos a seguir · Suplantación de identidad; ¿Qué hacer ante un fraude? · 1. Avisa y bloquea",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        },
+        {
+          "action": "Presenta un reclamo formal ante el emisor por los cargos que no reconoces.",
+          "appliesTo": "Si ya aparecen esos cargos, el aviso para bloquear la tarjeta no reemplaza el reclamo.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "¿Qué hacer ante un fraude? · 2. Reclama y primer recuadro Importante sobre el aviso de bloqueo",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "que-evitar",
+      "title": "Qué evitar",
+      "steps": [
+        {
+          "action": "No compartas claves, códigos ni datos de la tarjeta por teléfono.",
+          "appliesTo": "Aunque quien te llama conozca detalles de tus compras, eso no demuestra que trabaje en el banco.",
+          "primarySources": [
+            {
+              "authority": "Servicio Nacional del Consumidor (SERNAC)",
+              "title": "Especial Ley de Fraude",
+              "url": "https://www.sernac.cl/portal/604/w3-propertyname-791.html",
+              "section": "Vishing · Así operan los estafadores · Preparación y Contacto inicial; Recomendaciones clave",
+              "checkedOn": "2027-01-01"
+            },
+            {
+              "authority": "Comisión para el Mercado Financiero (CMF)",
+              "title": "Protégete de los fraudes financieros",
+              "url": "https://www.cmfchile.cl/educa/621/w3-article-52008.html",
+              "section": "Advertencias sobre Seguridad de la información · Protección de claves y datos de tarjetas de crédito o débito",
+              "checkedOn": "2027-01-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedPaths": [
+    "/guias/fraude-financiero/",
+    "/guias/que-hacer-ante-una-filtracion/"
+  ]
+}

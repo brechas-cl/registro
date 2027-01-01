@@ -8,6 +8,7 @@ const list = (items, minItems = 0) => ({ type: 'array', items, minItems, uniqueI
 const object = (properties, required = Object.keys(properties)) => ({
   type: 'object', additionalProperties: false, required, properties,
 });
+export { id, text, date, choice, list, object, requireValid, validate, parseEntry };
 const organization = object({
   id, name: text, sector: text, ownership: choice('public', 'private'), country: text,
 }, ['id', 'name']);
@@ -80,7 +81,7 @@ function checkString(value, rule) {
   if (rule.format === 'date') {
     const day = new Date(value);
     return /^[1-9]\d{3}-\d\d-\d\d$/.test(value) && !isNaN(day) &&
-      day.toISOString().startsWith(value) && day <= new Date();
+      day.toISOString().startsWith(value) && (rule.scheduled || day <= new Date());
   }
   if (rule.format !== 'uri') return true;
   const url = URL.parse(value);
@@ -95,12 +96,13 @@ function validate(rule, value, field) {
     }
     throw new CardError(field === 'ficha.publishedOn'
       ? 'Mantenimiento debe confirmar publishedOn antes de integrar. Ya puedes pedir revisión.'
-      : `Falta ${field}. Consulta los campos de la ficha en CONTRIBUTING.md.`);
+      : `Falta ${field}. Consulta los campos en CONTRIBUTING.md.`);
   }
   if (rule.enum) return requireValid(rule.enum.includes(value), message);
   switch (rule.type) {
     case 'string': return requireValid(checkString(value, rule), rule.format === 'uri'
       ? `Revisa ${field}: copia el enlace HTTPS directo desde el navegador, con dominio en minúsculas y sin ?, #, ;, % ni &.`
+      : rule.scheduled ? `Revisa ${field}: usa una fecha real AAAA-MM-DD.`
       : rule.format === 'date' ? `Revisa ${field}: usa una fecha real AAAA-MM-DD, no futura.` : message);
     case 'integer': return requireValid(Number.isSafeInteger(value) && value >= rule.minimum, message);
     case 'array':
@@ -133,9 +135,9 @@ function historicalPunctuation(raw) {
   });
 }
 
-function parseCard(bytes, historical = false) {
+function parseEntry(bytes, historical = false) {
   try {
-    requireValid(bytes.length <= 65536, 'La ficha supera 64 KiB.');
+    requireValid(bytes.length <= 65536, 'El archivo supera 64 KiB.');
     const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     const raw = historical ? historicalPunctuation(decoded) : decoded;
     const entry = JSON.parse(raw);
@@ -167,11 +169,11 @@ export function checkHistoricalCard(bytes) {
         'El historial contiene texto o un enlace no permitido. Revisa SECURITY.md.');
     }
   }
-  inspect(parseCard(bytes, true), draft);
+  inspect(parseEntry(bytes, true), draft);
 }
 
 export function readCard(path, bytes) {
-  const entry = parseCard(bytes);
+  const entry = parseEntry(bytes);
   validate(draft, entry, 'ficha');
   for (const source of entry.sources) source.url = new URL(source.url).href;
   requireValid(new Set(entry.sources.map(({ url }) => url)).size === entry.sources.length,
