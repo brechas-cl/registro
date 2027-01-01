@@ -1,0 +1,326 @@
+{
+  "id": "buda-com-2026-11",
+  "title": "Buda.com: copia de datos de facturación en noviembre de 2026",
+  "summary": "Buda.com informó que en noviembre de 2026 un tercero copió datos de facturación de su sistema de contabilidad externo y afectó a personas en Chile, Colombia y Perú. Entre los datos que pudieron copiarse, la empresa mencionó nombres, números de identificación y comisiones facturadas. Detectó y bloqueó el acceso el 19 de noviembre y publicó el aviso el 26 de noviembre. Según la empresa, no encontró evidencia de acceso a su plataforma, a cuentas de clientes, a billeteras digitales ni a fondos.",
+  "impactInChile": "Buda.com estimó que el incidente afectó a cerca de 190.000 personas en total entre Chile, Colombia y Perú. No publicó una cifra para Chile ni detalló qué datos se copiaron de las personas afectadas en el país. El aviso menciona correos, teléfonos y direcciones de algunos clientes en Colombia, y direcciones de algunos clientes en Perú.",
+  "organizations": [
+    {
+      "id": "buda-com",
+      "name": "Buda.com",
+      "sector": "Intercambio de criptomonedas",
+      "ownership": "private",
+      "country": "Chile"
+    }
+  ],
+  "sources": [
+    {
+      "id": "buda-com-aviso-2026-11-26",
+      "title": "Incidente de seguridad en el sistema de contabilidad externo",
+      "publisher": "Buda.com",
+      "url": "https://blog.buda.com/incidente-de-seguridad-nov-2026/",
+      "publishedOn": "2026-11-26",
+      "kind": "original"
+    },
+    {
+      "id": "buda-com-seguridad-cuenta",
+      "title": "¿Cómo puedo mejorar la seguridad de mi cuenta en Buda.com?",
+      "publisher": "Soporte Buda.com",
+      "url": "https://soporte.buda.com/es/articles/5173693-como-puedo-mejorar-la-seguridad-de-mi-cuenta-en-buda-com",
+      "publishedOn": "2023-09-13",
+      "kind": "original"
+    },
+    {
+      "id": "buda-com-clave-dinamica",
+      "title": "¿Qué es la clave dinámica y cómo activarla?",
+      "publisher": "Soporte Buda.com",
+      "url": "https://soporte.buda.com/es/articles/2379080-que-es-la-clave-dinamica-y-como-activarla",
+      "publishedOn": "2025-06-04",
+      "kind": "original"
+    }
+  ],
+  "facts": [
+    {
+      "fact": "personal_data_breach",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "La versión corta" }
+    },
+    {
+      "fact": "impact_in_chile",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "La versión corta" }
+    }
+  ],
+  "uncertainty": "El aviso no precisa qué día empezó el acceso, qué datos se copiaron de cada persona ni si se enviaron avisos individuales en Chile. Tampoco permite saber si los datos copiados se difundieron o se usaron para cometer fraudes. Buda.com informó que avisó a las autoridades de cada país, sin identificar el organismo ni la fecha del aviso en Chile. No encontramos una actuación pública de una autoridad chilena sobre el incidente.",
+  "recommendedActions": [
+    {
+      "action": "Si recibes un correo que dice venir de Buda.com, abre Buda.com por tu cuenta para verificarlo. Evita los enlaces del correo.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-seguridad-cuenta",
+      "locator": { "section": "Buda.com en tus marcadores o Favoritos" }
+    },
+    {
+      "action": "Si tienes una cuenta de Buda.com y aún no usas la clave dinámica, entra desde un navegador y ve a Configuración → Seguridad → Clave Dinámica → Activar. Escanea el código QR con una aplicación de autenticación en tu teléfono e ingresa el código que genere para confirmar.",
+      "organizationId": "buda-com",
+      "groupId": "clientes",
+      "sourceId": "buda-com-clave-dinamica",
+      "locator": { "section": "¿Cómo activar la Clave Dinámica?" }
+    },
+    {
+      "action": "Si usas la misma contraseña en Buda.com y en otro servicio, cámbiala desde la configuración de cada cuenta y usa una distinta en cada sitio.",
+      "organizationId": "buda-com",
+      "groupId": "clientes",
+      "sourceId": "buda-com-seguridad-cuenta",
+      "locator": { "section": "Contraseña" }
+    }
+  ],
+  "dataCategories": [
+    {
+      "category": "financial",
+      "status": "confirmed",
+      "detail": "Buda.com informó que se copiaron datos de facturación.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "La versión corta" }
+    },
+    {
+      "category": "identity",
+      "type": "full_name",
+      "status": "possible",
+      "detail": "El aviso menciona nombres entre los datos que pudieron copiarse.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "identity",
+      "type": "identity_document_number",
+      "status": "possible",
+      "detail": "Número de identificación de la cédula o del DNI, según el aviso.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "financial",
+      "type": "financial_records",
+      "status": "possible",
+      "detail": "Comisiones facturadas.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "contact",
+      "type": "email",
+      "status": "possible",
+      "detail": "Algunos clientes en Colombia.",
+      "groupId": "clientes",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "contact",
+      "type": "phone",
+      "status": "possible",
+      "detail": "Algunos clientes en Colombia.",
+      "groupId": "clientes",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "contact",
+      "type": "postal_address",
+      "status": "possible",
+      "detail": "La mayoría de los clientes en Colombia mencionados por sus datos de contacto y algunos clientes en Perú.",
+      "groupId": "clientes",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "contact",
+      "type": "contact_details",
+      "status": "possible",
+      "detail": "El aviso menciona a algunos colaboradores y proveedores, sin indicar el país ni qué datos de contacto pudieron copiarse.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "category": "account",
+      "type": "password",
+      "status": "ruled_out",
+      "detail": "Contraseñas de clientes.",
+      "groupId": "clientes",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué no fue afectado" }
+    },
+    {
+      "category": "account",
+      "type": "authentication_data",
+      "status": "ruled_out",
+      "detail": "Claves dinámicas de clientes.",
+      "groupId": "clientes",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué no fue afectado" }
+    },
+    {
+      "category": "financial",
+      "type": "financial_records",
+      "status": "ruled_out",
+      "detail": "Saldos de clientes.",
+      "groupId": "clientes",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué no fue afectado" }
+    },
+    {
+      "category": "identity",
+      "type": "identity_document_copy",
+      "status": "ruled_out",
+      "detail": "Copias de documentos de identidad.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué no fue afectado" }
+    }
+  ],
+  "figures": [
+    {
+      "unit": "people",
+      "value": 190000,
+      "precision": "estimated",
+      "scope": "territory",
+      "territory": "Chile, Colombia y Perú en conjunto",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "La versión corta" }
+    }
+  ],
+  "risk": {
+    "severity": "substantial",
+    "exposure": "confirmed",
+    "explanation": "Buda.com informó que un tercero copió datos de facturación. Si esos datos incluyen nombres y números de identificación, podrían facilitar intentos de suplantación o dar credibilidad a mensajes engañosos. Si se concreta un fraude, la persona podría tener que impugnar operaciones o recuperar una cuenta. El aviso no acredita fraudes ni apropiaciones de cuentas.",
+    "organizationId": "buda-com",
+    "harmSourceId": "buda-com-aviso-2026-11-26",
+    "harmLocator": { "section": "Qué puedes hacer" },
+    "exposureSourceIds": ["buda-com-aviso-2026-11-26"],
+    "exposureLocators": [
+      {
+        "sourceId": "buda-com-aviso-2026-11-26",
+        "locator": { "section": "La versión corta" }
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "event": "occurred",
+      "date": "2026-11",
+      "precision": "exact",
+      "detail": "Un tercero accedió al sistema contable externo mediante la cuenta de un colaborador externo, según Buda.com.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué pasó" }
+    },
+    {
+      "event": "detected",
+      "date": "2026-11-19",
+      "precision": "exact",
+      "detail": "Buda.com detectó el acceso no autorizado.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué pasó" }
+    },
+    {
+      "event": "contained",
+      "date": "2026-11-19",
+      "precision": "exact",
+      "detail": "Buda.com bloqueó el acceso al sistema contable.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué pasó" }
+    },
+    {
+      "event": "publicly_disclosed",
+      "date": "2026-11-26",
+      "precision": "exact",
+      "detail": "Buda.com publicó el aviso en su blog.",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26"
+    }
+  ],
+  "organizationResponse": [
+    {
+      "action": "Bloqueó el acceso no autorizado y cambió las credenciales del sistema.",
+      "status": "implemented",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué hicimos" }
+    },
+    {
+      "action": "Informó que estaba aplicando controles adicionales al sistema y a las contraseñas. El aviso no confirma cuándo terminó de aplicarlos.",
+      "status": "announced",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué hicimos" }
+    },
+    {
+      "action": "Informó que notificó a las autoridades correspondientes de cada país. No indicó los organismos ni las fechas.",
+      "status": "implemented",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué hicimos" }
+    }
+  ],
+  "incidentTypes": [
+    {
+      "type": "unauthorized_access",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué pasó" }
+    }
+  ],
+  "affectedGroups": [
+    {
+      "id": "clientes",
+      "group": "customers",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "id": "colaboradores",
+      "group": "other",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    },
+    {
+      "id": "proveedores",
+      "group": "suppliers",
+      "organizationId": "buda-com",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "Qué datos pudieron copiar" }
+    }
+  ],
+  "organizationRoles": [
+    {
+      "organizationId": "buda-com",
+      "role": "affected_organization",
+      "sourceId": "buda-com-aviso-2026-11-26",
+      "locator": { "section": "La versión corta" }
+    }
+  ],
+  "privacyContacts": [
+    {
+      "organizationId": "buda-com",
+      "kind": "privacy_policy",
+      "url": "https://www.buda.com/chile/politica-de-privacidad",
+      "checkedOn": "2026-12-31",
+      "sourceId": "buda-com-clave-dinamica",
+      "locator": { "section": "Pie de página: Políticas de privacidad" }
+    }
+  ]
+}
