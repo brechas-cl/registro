@@ -102,7 +102,7 @@ Puedes participar en cualquier conversación sin postular ni esperar una asignac
 
 Si hay novedades, indica qué cambió y enlaza la nueva fuente pública en la misma conversación. Si detectas un error, señala la sección y propón una corrección fundamentada en una Issue o una PR. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
 
-Propón aquí las mejoras a los [criterios de investigación](README.md#dónde-se-mantienen-los-criterios-de-investigación). Para comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md), aporta la sección oficial, la fecha de consulta y tu conclusión. Los cambios de software se proponen en `brechas.cl`, sin incluir casos reales.
+Propón aquí las mejoras a los [criterios de investigación](docs/metodologia.md#independencia-de-la-investigación). Para comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md), aporta la sección oficial, la fecha de consulta y tu conclusión. Los cambios de software se proponen en `brechas.cl`, sin incluir casos reales.
 
 ## Pauta de redacción
 
@@ -161,7 +161,7 @@ Qué queda por revisar:
 
 ## De la propuesta a la publicación
 
-Para admitir una ficha, los mantenedores autorizados aplican los [criterios de la colección inicial](README.md#qué-documentamos) y comprueban por separado la brecha de datos personales y el impacto en personas en Chile. Ambos hechos requieren respaldo público original. Un mismo documento puede acreditar los dos. Una investigación de primera mano puede ser original aunque no provenga de la organización afectada. Una noticia que solo reproduce declaraciones ajenas no sustituye esa verificación.
+Para admitir una ficha, los mantenedores autorizados [comprueban por separado la brecha de datos personales y el impacto en personas en Chile](docs/metodologia.md#qué-casos-consideramos-en-chile). Ambos hechos requieren respaldo público original. Un mismo documento puede acreditar los dos. Una investigación de primera mano puede ser original aunque no provenga de la organización afectada. Una noticia que solo reproduce declaraciones ajenas no sustituye esa verificación.
 
 La [verificación editorial propia](docs/metodologia.md#verificación-editorial-propia) y la custodia privada se ensayan solo con datos ficticios. No está habilitada la apertura de expedientes reales. Los expedientes, permisos, deliberaciones internas y decisiones quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
 
