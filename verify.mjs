@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { checkGuideVersions, collectGuides, guidePath, readGuide } from './v1/guide.validation.mts';
 import { CardError, cardPath, parseCard } from './cards.mjs';
-import { CardV1Error, cardV1Validation, checkV1Collection } from './v1/validation.mts';
+import { CardV1Error, cardV1Validation, checkV1Collection, schemaValidation } from './v1/validation.mts';
 
 const root = import.meta.dirname;
 const canonical = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -66,7 +66,10 @@ const guideSchemaPath = 'v1/guide.schema.json';
 const guideValidatorPath = 'v1/guide.validation.mts';
 const guideDigest = '59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d';
 const activeDigest = 'fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514';
-const optionalFiles = new Set(['verify.test.mjs']);
+const marker = 'v1/organization.schema.json';
+const organizationDigest = '3624853aa773c58c492ceed8a79d1f708077ef385216254841a28b0999e93722';
+const organizationPath = /^organizaciones\/[a-z0-9]+(-[a-z0-9]+)*\.json$/;
+const optionalFiles = new Set(['verify.test.mjs', marker]);
 const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
   '.github', '.github/workflows', '.github/editorial', 'docs', 'fichas', 'guias', 'v1',
@@ -84,15 +87,20 @@ function readV1Schema(bytes, required) {
   }
 }
 
-function checkTree(prefix, remaining, cards, guides) {
+function checkTree(prefix, remaining, cards, guides, catalog) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
     const path = prefix + entry.name;
     if (entry.isSymbolicLink()) throw new Error();
     if (path === '.git' && (entry.isDirectory() || entry.isFile())) continue;
 
-    if (directories.has(path)) {
+    if (directories.has(path) || path === 'organizaciones') {
       if (!entry.isDirectory()) throw new Error();
-      checkTree(path + '/', remaining, cards, guides);
+      if (path === 'organizaciones') catalog.directory = true;
+      checkTree(path + '/', remaining, cards, guides, catalog);
+    } else if (entry.isFile() && path === marker) {
+      catalog.enabled = true;
+    } else if (entry.isFile() && organizationPath.test(path)) {
+      catalog.paths.push(path);
     } else if (entry.isFile() && cardPath.test(path)) {
       cards.push(path);
     } else if (entry.isFile() && guidePath.test(path)) {
@@ -103,9 +111,70 @@ function checkTree(prefix, remaining, cards, guides) {
   }
 }
 
-function collect(paths, read, proposal, v1) {
-  const entries = paths.sort().map((path) => v1.read(path, parseCard(read(path)), proposal));
-  return { entries, pending: checkV1Collection(entries, proposal) };
+function readCatalog({ enabled, directory, paths }, read) {
+  if (!enabled) {
+    if (directory || paths.length) throw new CardError(`Falta ${marker} para usar organizaciones.`);
+    return;
+  }
+  const bytes = read(marker);
+  if (sha256(bytes) !== organizationDigest) throw new CardError(`Revisa ${marker}: contrato incorrecto.`);
+  const schema = JSON.parse(bytes);
+  const { issue, inspect } = schemaValidation(schema);
+  const catalog = new Map();
+  for (const path of paths) {
+    const org = parseCard(read(path));
+    if (issue(schema, org, 'organización') || path !== `organizaciones/${org.id}.json`) {
+      throw new CardError('Revisa los campos de la organización y la coincidencia del archivo con id.');
+    }
+    inspect(org, schema, false);
+    catalog.set(org.id, org);
+  }
+  return catalog;
+}
+
+function resolveCard(card, catalog) {
+  if (card && Object.hasOwn(card, 'organizationIds')) {
+    const { organizationIds: ids, ...rest } = card;
+    if (!catalog || Object.hasOwn(rest, 'organizations') || !Array.isArray(ids) || !ids.length ||
+        new Set(ids).size !== ids.length || ids.some((id) => !catalog.has(id))) {
+      throw new CardError('Usa organizationIds solo con catálogo, sin organizations y con identificadores existentes y únicos.');
+    }
+    return { ...rest, organizations: ids.map((id) => catalog.get(id)) };
+  }
+  if (catalog && Array.isArray(card?.organizations)) {
+    for (const org of card.organizations) {
+      if (catalog.has(org?.id) && !isDeepStrictEqual(org, catalog.get(org.id))) {
+        throw new CardError('Los datos de organizations deben coincidir con el catálogo para el mismo id.');
+      }
+    }
+  }
+  return card;
+}
+
+function warnAliases(catalog, entries) {
+  const names = new Map();
+  function check({ id, name }) {
+    if (!id) return;
+    const key = name.normalize('NFKD').toLowerCase().replace(/\p{Default_Ignorable_Code_Point}|[^\p{L}\p{N}]/gu, '');
+    if (names.has(key) && names.get(key) !== id) {
+      console.warn('Posible alias: revisa los nombres equivalentes con distintos id. Pueden ser homónimos.');
+      return true;
+    }
+    names.set(key, id);
+  }
+  for (const org of catalog.values()) if (check(org)) return;
+  for (const entry of entries) if (entry.organizations.some(check)) return;
+}
+
+function collect(paths, read, proposal, v1, catalog) {
+  const references = new Map();
+  const entries = paths.sort().map((path) => {
+    const raw = parseCard(read(path));
+    const entry = v1.read(path, resolveCard(raw, catalog), proposal);
+    if (raw.organizationIds) references.set(entry.id, raw.organizationIds);
+    return entry;
+  });
+  return { entries, references, pending: checkV1Collection(entries, proposal) };
 }
 
 function checkGuideSchema(bytes) {
@@ -116,7 +185,8 @@ function verify(proposal) {
   const remaining = new Set([...files, v1Path, v1ValidatorPath, guideSchemaPath, guideValidatorPath]);
   const cards = [];
   const guides = [];
-  checkTree('', remaining, cards, guides);
+  const config = { paths: [] };
+  checkTree('', remaining, cards, guides, config);
   if (remaining.size) throw new Error();
   for (const path of requiredTextFiles) {
     if (!readFileSync(join(root, path), 'utf8').trim()) throw new Error();
@@ -132,7 +202,10 @@ function verify(proposal) {
   const v1 = readV1Schema(read(v1Path), true);
   checkGuideSchema(read(guideSchemaPath));
   collectGuides(guides, (path) => parseCard(read(path)));
-  return collect(cards, read, proposal, v1);
+  const catalog = readCatalog(config, read);
+  const result = collect(cards, read, proposal, v1, catalog);
+  if (catalog) warnAliases(catalog, result.entries);
+  return { ...result, catalog };
 }
 
 function reportProposal(fields) {
@@ -148,13 +221,42 @@ function reportProposal(fields) {
   if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `ready=${fields.length === 0}\n`);
 }
 
-function gitBytes(...args) {
+function runGit(args, input) {
   return execFileSync('git', ['--no-replace-objects', ...args], {
     cwd: root,
     env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    input,
+    stdio: [input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
     maxBuffer: 16 * 1024 * 1024,
   });
+}
+
+function gitBytes(...args) {
+  return runGit(args);
+}
+
+function readBlobs(blobs, paths) {
+  const files = new Map();
+  for (let i = 0; i < paths.length; i += 128) {
+    const batch = paths.slice(i, i + 128);
+    const input = batch.map((path) => `${blobs.get(path)}\n`).join('');
+    const data = runGit(['cat-file', '--batch'], input);
+    let offset = 0;
+    for (const path of batch) {
+      const end = data.indexOf(10, offset);
+      const header = data.toString('utf8', offset, end);
+      const size = Number(header.split(' ')[2]);
+      if (end < 0 || !Number.isSafeInteger(size) || size < 0 || header !== `${blobs.get(path)} blob ${size}`) {
+        throw new Error();
+      }
+      offset = end + 1 + size;
+      if (data[offset] !== 10 || files.has(path)) throw new Error();
+      files.set(path, data.subarray(end + 1, offset));
+      offset++;
+    }
+    if (offset !== data.length) throw new Error();
+  }
+  return files;
 }
 
 function git(...args) {
@@ -176,7 +278,7 @@ function checkAdditions(previous, current, cards) {
   }
 }
 
-function checkVersions(base, previous, entries) {
+function checkVersions({ commit: base, entries: previous, references: priorRefs }, entries, references) {
   const active = new Map(previous.map((entry) => [entry.id, entry]));
   const sourceIds = new Map(previous.flatMap(({ sources }) => sources.map(({ url, id }) => [url, id])));
   for (const entry of entries) {
@@ -199,6 +301,12 @@ function checkVersions(base, previous, entries) {
       }
       continue;
     }
+    // A catalog-only correction needs human review, not a rewrite of unchanged references.
+    if (references.has(entry.id) && isDeepStrictEqual(priorRefs.get(entry.id), references.get(entry.id)) &&
+        !isDeepStrictEqual(prior.organizations, entry.organizations)) {
+      console.log(`Cambio en el catálogo: renueva la revisión de fichas/${entry.id}.json.`);
+      if (isDeepStrictEqual({ ...prior, organizations: entry.organizations }, entry)) continue;
+    }
     if (isDeepStrictEqual(prior, entry)) continue;
     const before = prior.changes ?? [];
     if (entry.publishedOn < prior.publishedOn || after.length <= before.length ||
@@ -216,10 +324,15 @@ function checkCommit(commit, baseline, proposal, head = false) {
   const blobs = new Map();
   const cards = [];
   const paths = [];
+  const config = { paths: [] };
   for (const entry of git('ls-tree', '-rtz', commit).split('\0').slice(0, -1)) {
     const tab = entry.indexOf('\t');
     const path = entry.slice(tab + 1);
     const [mode, type, id] = entry.slice(0, tab).split(' ');
+    if (mode === '040000' && type === 'tree' && path === 'organizaciones') {
+      config.directory = true;
+      continue;
+    }
     if (mode === '040000' && type === 'tree' && (directories.has(path) || (!head && path === 'v3'))) continue;
     if (mode !== '100644' || type !== 'blob') throw new Error();
     if (!head && path === retiredSchema) {
@@ -230,6 +343,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
+    else if (organizationPath.test(path)) config.paths.push(path);
     else if (guidePath.test(path)) paths.push(path);
     else if (!optionalFiles.has(path) && path !== v1Path && path !== v1ValidatorPath &&
       path !== guideSchemaPath && path !== guideValidatorPath && !remaining.delete(path)) throw new Error();
@@ -262,32 +376,42 @@ function checkCommit(commit, baseline, proposal, head = false) {
     }
   }
   if (head) checkAdditions(baseline.blobs, blobs, cards);
-  const read = (path) => gitBytes('cat-file', 'blob', blobs.get(path));
-  const requireV1 = head || cards.length || hasGuides || (baseline?.v1 && !initialDrafts);
+  config.enabled = blobs.has(marker);
+  const batch = readBlobs(blobs, [...config.paths, ...cards, ...paths]);
+  const read = (path) => batch.get(path) ?? gitBytes('cat-file', 'blob', blobs.get(path));
+  const requireV1 = head || cards.length || hasGuides || config.enabled || (baseline?.v1 && !initialDrafts);
   const v1 = blobs.has(v1Path) && readV1Schema(read(v1Path), requireV1);
   if (v1 ? !blobs.has(v1ValidatorPath) : requireV1 || blobs.has(v1ValidatorPath)) throw new Error();
   if (!v1 && blobs.has('cards.mjs') && !blobs.has(retiredSchema)) throw new Error();
+  const catalog = readCatalog(config, read);
   const guideEntry = (path) => {
     const entry = parseCard(read(path));
     return initialDrafts ? { ...entry, kind: 'situation', dataCategories: [] } : entry;
   };
   if (baseline && !head) {
     for (const path of cards) {
-      if (baseline.blobs.get(path) === blobs.get(path)) continue;
-      v1.checkHistorical(parseCard(read(path), true));
+      if (!catalog && baseline.blobs.get(path) === blobs.get(path)) continue;
+      v1.checkHistorical(resolveCard(parseCard(read(path), true), catalog));
     }
     for (const path of paths) {
       if (baseline.blobs.get(path) !== blobs.get(path)) readGuide(path, guideEntry(path));
     }
-    return;
+    return { catalog };
   }
-  const { entries } = collect(cards, read, proposal, v1);
+  const { entries, references } = collect(cards, read, proposal, v1, catalog);
   const guides = collectGuides(paths, guideEntry);
+  if (head && cards.some((path) => !baseline.blobs.has(path))) {
+    for (const ids of baseline.references.values()) {
+      if (ids.some((id) => !isDeepStrictEqual(baseline.catalog.get(id), catalog?.get(id)))) {
+        throw new CardError('Propón la corrección del catálogo que afecta a otras fichas en otra PR.');
+      }
+    }
+  }
   if (head && !proposal) {
-    checkVersions(baseline.commit, baseline.entries, entries);
+    checkVersions(baseline, entries, references);
     checkGuideVersions(baseline.guides, guides);
   }
-  return { commit, blobs, entries, guides, v1: Boolean(v1) };
+  return { commit, blobs, entries, references, catalog, guides, v1: Boolean(v1) };
 }
 
 function verifyHistory(base, proposal) {
@@ -300,8 +424,14 @@ function verifyHistory(base, proposal) {
   if (objects.includes('?')) throw new Error();
   git('fsck', '--full', '--no-reflogs', '--no-dangling', head);
   const baseline = checkCommit(base);
-  for (const commit of git('rev-list', `${base}..${head}`).trim().split('\n')) {
-    if (commit) checkCommit(commit, baseline, proposal, commit === head);
+  const enabled = new Set();
+  if (baseline.catalog) enabled.add(base);
+  for (const line of git('rev-list', '--parents', '--reverse', '--topo-order', `${base}..${head}`).trim().split('\n')) {
+    if (!line) continue;
+    const [commit, ...parents] = line.split(' ');
+    const { catalog } = checkCommit(commit, baseline, proposal, commit === head);
+    if (catalog) enabled.add(commit);
+    else if (parents.some((parent) => enabled.has(parent))) throw new CardError(`Conserva ${marker} una vez activado.`);
   }
 }
 

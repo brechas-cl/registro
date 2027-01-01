@@ -55,16 +55,158 @@ function repository(t) {
     return git('rev-parse', 'HEAD');
   }
 
-  function verify(base, { proposalError, integrationError = proposalError } = {}) {
+  function verify(base, { proposalError, integrationError = proposalError, notice } = {}) {
     for (const [flags, error] of [[['--proposal'], proposalError], [[], integrationError]]) {
-      const { status, stderr } = spawnSync(process.execPath, ['verify.mjs', ...flags, '--history', base],
+      const { status, stderr, stdout } = spawnSync(process.execPath, ['verify.mjs', ...flags, '--history', base],
         { cwd, env, encoding: 'utf8' });
       assert.equal(status, error ? 1 : 0, stderr || `Unexpected result for ${flags.join(' ')} --history`);
       if (error) assert.match(stderr, error);
+      if (!flags.length && notice) assert.match(stdout + stderr, notice);
     }
   }
   return { cwd, git, commit, verify };
 }
+
+const marker = 'v1/organization.schema.json';
+const org = card.organizations[0];
+const linked = { ...card, organizations: undefined, organizationIds: ['org'] };
+
+function catalogRepository(t) {
+  const repo = repository(t);
+  const file = join(repo.cwd, marker);
+  const activate = () => copyFileSync(join(import.meta.dirname, marker), file);
+  activate();
+  mkdirSync(join(repo.cwd, 'organizaciones'));
+  const path = join(repo.cwd, 'organizaciones/org.json');
+  const save = (value) => writeFileSync(path, JSON.stringify(value));
+  save(org);
+  return { ...repo, activate, file, path, save };
+}
+
+test('catalog history resolves a large ordered card across multiple batches', (t) => {
+  const { cwd, commit, verify } = catalogRepository(t);
+  const base = commit({});
+  const organizationIds = Array.from({ length: 1000 }, (_, n) => `entidad-${n}`);
+  for (const id of organizationIds) {
+    const value = { id, name: `Organización ${id}` };
+    writeFileSync(join(cwd, 'organizaciones', `${id}.json`), JSON.stringify(value, null, 2));
+  }
+  commit({ sample: { ...linked, organizationIds } });
+  verify(base);
+});
+
+test('catalog validates unused entries, warns about aliases and keeps minimal drafts', (t) => {
+  const { cwd, path, save, commit, verify } = catalogRepository(t);
+  const base = commit({});
+  for (const fields of [
+    { id: 'other' }, { name: '' }, { country: ' ' }, { name: 'A\u200b' }, { country: 'A'.repeat(2001) },
+    { ownership: null }, { sector: 'otro' }, { extra: true },
+  ]) {
+    save({ ...org, ...fields });
+    verify(base, { proposalError: /organización|texto/ });
+  }
+  writeFileSync(path, ' '.repeat(65536) + '{}');
+  verify(base, { proposalError: /64 KiB/ });
+  save(org);
+  writeFileSync(join(cwd, 'organizaciones/other.json'), JSON.stringify({ id: 'other', name: 'ORGANIZA-CION' }));
+  verify(base, { notice: /alias/ });
+  const draft = { summary: 'Resumen', impactInChile: 'Chile', sources: [{ url: 'https://source.test/' }] };
+  commit({ a: { ...draft, organizations: [{ name: 'Entidad' }] } });
+  verify(base, { integrationError: /ficha/ });
+  commit({ a: { ...draft, organizationIds: ['org'] } });
+  verify(base, { integrationError: /ficha/ });
+});
+
+test('references are exclusive, ordered, unique, local to each card and checked against raw metadata', (t) => {
+  const { cwd, commit, save, verify } = catalogRepository(t);
+  save({ ...org, sector: 'salud' });
+  writeFileSync(join(cwd, 'organizaciones/z.json'), JSON.stringify({ id: 'z', name: 'Otra' }));
+  const base = commit({ a: { ...linked, organizationIds: ['z', 'org'] } });
+  const write = (entry) => writeFileSync(join(cwd, 'fichas/a.json'), JSON.stringify(entry));
+  for (const organizationIds of [null, [], 'org', [1], ['org', 'org'], ['missing'], ['ORG']]) {
+    write({ ...linked, organizationIds });
+    verify(base, { proposalError: /organizationIds/ });
+  }
+  for (const entry of [{ ...card, organizationIds: null }, { ...linked, organizations: null }, { ...card, organizationIds: ['org'] }]) {
+    write(entry);
+    verify(base, { proposalError: /organizationIds/ });
+  }
+  write(card);
+  verify(base, { proposalError: /coincidir con el catálogo/ });
+  write({ ...linked, recommendedActions: [{ ...card.recommendedActions[0], organizationId: 'z' }] });
+  verify(base, { proposalError: /organizationId/ });
+  commit({ a: { ...linked, organizationIds: ['org', 'z'] } });
+  verify(base, { integrationError: /changes/ });
+});
+
+test('catalog changes flag every affected card, without waiving changes or mixing corrections with additions', (t) => {
+  const { save, commit, verify } = catalogRepository(t);
+  const base = commit({ a: linked, b: linked });
+  save({ ...org, ownership: 'public' });
+  const updated = commit({});
+  verify(base, { notice: /fichas\/a.json.*fichas\/b.json/s });
+  commit({ a: { ...linked, title: 'Otro' } });
+  verify(base, { integrationError: /changes/ });
+  commit({ a: { ...corrected, organizations: undefined, organizationIds: ['org'] } });
+  verify(base);
+  commit({ a: linked, c: linked });
+  verify(base, { proposalError: /otra PR/ });
+  verify(updated);
+});
+
+test('history rechecks unchanged references after catalog deletion, even if restored', (t) => {
+  const { path, save, commit, verify } = catalogRepository(t);
+  const base = commit({ a: linked });
+  rmSync(path);
+  commit({});
+  save(org);
+  commit({});
+  verify(base, { proposalError: /organizationIds/ });
+});
+
+test('withdrawal can leave an orphan but reinstatement still requires a later date and fresh history', (t) => {
+  const { commit, verify } = catalogRepository(t);
+  const base = commit({ a: linked });
+  const removed = commit({ a: null });
+  verify(base);
+  commit({ a: linked });
+  verify(removed, { integrationError: /posterior/ });
+  const renewed = { ...linked, publishedOn: correction.date };
+  commit({ a: { ...renewed, changes: [correction] } });
+  verify(removed, { integrationError: /historial/ });
+  commit({ a: renewed });
+  verify(removed);
+});
+
+test('classic v1 requires the pinned marker before using either new path or references', (t) => {
+  const { file, cwd, activate, commit, verify } = catalogRepository(t);
+  rmSync(file);
+  const base = commit({ a: card });
+  verify(base, { proposalError: /Falta/ });
+  rmSync(join(cwd, 'organizaciones'), { recursive: true });
+  const classic = commit({});
+  verify(classic);
+  writeFileSync(join(cwd, 'fichas/a.json'), JSON.stringify(linked));
+  verify(classic, { proposalError: /organizationIds/ });
+  activate();
+  const active = commit({ a: card });
+  verify(classic);
+  rmSync(file);
+  commit({});
+  activate();
+  commit({});
+  for (const start of [classic, active]) verify(start, { proposalError: /Conserva/ });
+});
+
+test('a modified marker fails even in an intermediate revision', (t) => {
+  const { file, activate, commit, verify } = catalogRepository(t);
+  const base = commit({});
+  writeFileSync(file, '{}');
+  commit({});
+  activate();
+  commit({});
+  verify(base, { proposalError: /contrato incorrecto/ });
+});
 
 const citation = {
   authority: 'Organización', title: 'Manual', section: 'Inicio', checkedOn: '2000-01-31', url: 'https://source.test/',
