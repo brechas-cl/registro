@@ -10,6 +10,7 @@ import { cardV1Validation, checkV1Collection } from './v1/validation.mts';
 import schema from './v1/schema.json' with { type: 'json' };
 
 const editorialSkill = '.agents/skills/brechas-editorial/SKILL.md';
+const methodology = 'docs/metodologia.md';
 const card = {
   title: 'Título', summary: 'Resumen', impactInChile: 'Alcance',
   organizations: [{ id: 'org', name: 'Organización' }],
@@ -35,7 +36,7 @@ function repository(t) {
     'v1/guide.schema.json', 'v1/guide.validation.mts',
     'verify.mjs', 'cards.mjs', 'v1/schema.json', 'v1/validation.mts',
     'manifest.json', 'registry.json', 'schema.json',
-    'AGENTS.md', editorialSkill, 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
+    'AGENTS.md', editorialSkill, methodology, 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', '.github/CODEOWNERS',
     '.github/pull_request_template.md', '.github/workflows/validate.yml',
   ]) {
     mkdirSync(join(cwd, dirname(path)), { recursive: true });
@@ -62,7 +63,7 @@ function repository(t) {
       if (error) assert.match(stderr, error);
     }
   }
-  return { cwd, commit, verify };
+  return { cwd, git, commit, verify };
 }
 
 const citation = {
@@ -176,42 +177,45 @@ test('the v1 guide schema must match even in intermediate revisions', (t) => {
   verify(base, { proposalError: /guide\.schema\.json/ });
 });
 
-test('the editorial skill can be introduced after earlier commits on the same branch', (t) => {
-  const { cwd, commit, verify } = repository(t);
-  const path = join(cwd, editorialSkill);
-  rmSync(path);
-  const base = commit({});
-  commit({ a: card });
-  copyFileSync(join(import.meta.dirname, editorialSkill), path);
-  commit({});
-  verify(base);
-});
+for (const file of [editorialSkill, methodology]) {
+  test(`${file} can be introduced after the base but must be present at HEAD`, (t) => {
+    const { cwd, commit, verify } = repository(t);
+    const path = join(cwd, file);
+    rmSync(path);
+    const base = commit({});
+    commit({ a: card });
+    copyFileSync(join(import.meta.dirname, file), path);
+    verify(base, { proposalError: /no cumple el contrato/ });
+    commit({});
+    verify(base);
+  });
 
-test('files next to the editorial skill are rejected locally and in earlier commits', (t) => {
-  const { cwd, commit, verify } = repository(t);
-  const base = commit({});
-  const path = join(cwd, dirname(editorialSkill), 'notes.md');
-  writeFileSync(path, 'Notes');
-  verify(base, { proposalError: /no cumple el contrato/ });
-  commit({});
-  rmSync(path);
-  commit({});
-  verify(base, { proposalError: /no cumple el contrato/ });
-});
+  test(`unexpected files alongside ${file} are rejected locally and in earlier commits`, (t) => {
+    const { cwd, commit, verify } = repository(t);
+    const base = commit({});
+    const path = join(cwd, dirname(file), 'notes.md');
+    writeFileSync(path, 'Notes');
+    verify(base, { proposalError: /no cumple el contrato/ });
+    commit({});
+    rmSync(path);
+    commit({});
+    verify(base, { proposalError: /no cumple el contrato/ });
+  });
 
-test('the editorial skill must remain present and nonempty after its introduction', (t) => {
-  const { cwd, commit, verify } = repository(t);
-  const base = commit({});
-  const path = join(cwd, editorialSkill);
-  rmSync(path);
-  verify(base, { proposalError: /no cumple el contrato/ });
-  writeFileSync(path, ' \n');
-  commit({});
-  verify(base, { proposalError: /no cumple el contrato/ });
-  copyFileSync(join(import.meta.dirname, editorialSkill), path);
-  commit({});
-  verify(base, { proposalError: /no cumple el contrato/ });
-});
+  test(`${file} must remain present and nonempty after its introduction`, (t) => {
+    const { cwd, commit, verify } = repository(t);
+    const base = commit({});
+    const path = join(cwd, file);
+    rmSync(path);
+    verify(base, { proposalError: /no cumple el contrato/ });
+    writeFileSync(path, ' \n');
+    commit({});
+    verify(base, { proposalError: /no cumple el contrato/ });
+    copyFileSync(join(import.meta.dirname, file), path);
+    commit({});
+    verify(base, { proposalError: /no cumple el contrato/ });
+  });
+}
 
 test('accepts the transition from an empty v3 registry to v1 and the first v1 card', (t) => {
   const { cwd, commit, verify } = repository(t);
@@ -232,6 +236,27 @@ test('accepts the transition from an empty v3 registry to v1 and the first v1 ca
   commit({ a: card });
   verify(retired);
   verify(withDraft);
+});
+
+test('a branch can inherit v3 until it merges the retirement, but cannot keep it in the merge', (t) => {
+  const { cwd, git, commit, verify } = repository(t);
+  const directory = join(cwd, 'v3');
+  mkdirSync(directory);
+  writeFileSync(join(directory, 'schema.json'), '{}');
+  const fork = commit({});
+  rmSync(directory, { recursive: true });
+  const base = commit({});
+
+  git('checkout', '-qb', 'topic', fork);
+  const topic = commit({ a: card });
+  git('merge', '-q', '--no-edit', base);
+  verify(base);
+
+  git('checkout', '-qb', 'stale', topic);
+  git('merge', '-q', '--no-edit', '-s', 'ours', base);
+  rmSync(directory, { recursive: true });
+  commit({});
+  verify(base, { proposalError: /no cumple el contrato/ });
 });
 
 test('rejects the retired schema in the working tree, at HEAD and in new history', (t) => {

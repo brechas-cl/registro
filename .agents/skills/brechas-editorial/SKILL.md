@@ -11,7 +11,9 @@ Combina el rigor documental de CIPER, la claridad y el contexto de BBC Mundo, la
 
 ## Antes de escribir
 
-Incluso en borradores, usa solo información documental pública apta para conservarse de forma permanente. Describe categorías de datos y revisa si los detalles, juntos, permiten identificar a alguien. Si encuentras material restringido, detente e informa del bloqueo sin copiarlo ni enlazarlo. No reenvíes material a otros agentes o servicios.
+Distingue lo que orienta la [investigación](../../../CONTRIBUTING.md#investigación-documental) de lo que puedes verificar y publicar. Si un antecedente no se puede citar de forma segura, continúa el contraste y señala qué pregunta requiere revisión. Si es el único indicio, deja la afirmación pendiente. No compartas el material ni pistas para localizarlo con otros agentes o servicios.
+
+Incluso en borradores, usa solo información documental pública apta para conservarse de forma permanente. Describe categorías de datos y revisa si los detalles, juntos, permiten identificar a alguien. Si encuentras información expuesta, aplica la [política de seguridad](../../../SECURITY.md#si-encuentras-información-expuesta).
 
 Para cada afirmación, identifica quién la hizo, en qué documento y qué permite concluir. Usa la [tabla de contraste](../../../CONTRIBUTING.md#plantilla-de-contraste-de-fuentes) del registro si necesitas comparar versiones. Una republicación no confirma por segunda vez lo que dijo la fuente original. Si dos fuentes discrepan, atribuye cada versión y explica qué sigue en duda.
 
@@ -46,7 +48,7 @@ La oración anterior ya explica para qué sirve la ficha. «Por sí sola» aclar
 1. **¿Qué ocurrió?** Nombra a las organizaciones y separa la fecha del incidente de la del aviso. Una solicitud de antecedentes solo acredita que se pidió información.
 2. **¿Qué datos están involucrados?** Distingue las categorías conocidas de las que aún se investigan. Aclara si hubo posibilidad de acceso, acceso comprobado o evidencia de divulgación.
 3. **¿Qué se sabe de Chile?** Identifica el grupo y el respaldo público original del impacto en personas en Chile. Verifica por separado la brecha de datos personales y el impacto local. Un mismo original puede acreditar ambos. La sede de la organización no basta.
-4. **¿Qué falta por confirmar?** Explica cómo afecta ese vacío a la evaluación del riesgo. Separa los posibles daños de los que se han comprobado. Si el riesgo sigue indeterminado, di por qué.
+4. **¿Qué falta por confirmar?** Precisa quién desconoce qué. Si un comunicado omite las categorías de datos, escribe «La organización no detalló qué datos se expusieron», no «Se desconoce qué datos se expusieron». Separa los posibles daños de los comprobados. Si el riesgo sigue indeterminado, di por qué.
 5. **¿Qué puedo hacer?** Indica el primer paso seguro, a quién le sirve y qué canal oficial debe usar. Contrasta cada medida con la [política de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md#cuándo-admitir-una-recomendación). Si no tiene respaldo para esa situación, omítela y señala la duda. Si no queda ninguna, deja la ficha pendiente.
 
 Junto a cada cifra, indica qué se cuenta, a qué territorio corresponde, quién la informó y si es una estimación o una cantidad confirmada. Distingue personas, cuentas y registros. No sumes grupos que podrían coincidir ni extrapoles una cifra mundial a Chile. Si se desconoce una cantidad, no la reemplaces por cero.
@@ -57,6 +59,6 @@ Junto a cada cifra, indica qué se cuenta, a qué territorio corresponde, quién
 2. **Claridad.** Lee sin el contexto de la conversación. ¿Se entiende a quién se refiere cada pronombre, qué pasó y qué sigue en duda?
 3. **Concisión.** Prueba quitar cada frase que repita una idea. Restitúyela si se pierde una condición, una atribución o un límite de la evidencia.
 4. **Naturalidad.** ¿Cómo sonaría al leerlo en voz alta? Divide las frases recargadas y cambia los giros burocráticos por palabras de uso cotidiano en Chile.
-5. **Utilidad.** Responde la pregunta inicial solo con el texto. En una ficha, pide que otra persona compruebe las cinco respuestas leyendo solo el comienzo.
+5. **Utilidad.** Responde la pregunta inicial solo con el texto. En una ficha, pide una segunda lectura para comprobar si basta el comienzo para responder las cinco preguntas.
 
-Si te piden una revisión, señala el pasaje, explica la posible confusión y propone una redacción concreta. Si te piden redactar, entrega el texto y señala por separado qué falta verificar. No inventes fuentes, fechas ni decisiones. La revisión del agente no sustituye la aprobación humana de cada versión.
+Si te piden una revisión, señala el pasaje, explica la posible confusión y propone una redacción concreta. Si te piden redactar, entrega el texto y señala por separado qué falta verificar. No inventes fuentes, fechas ni decisiones. La revisión del agente no sustituye la aprobación de cada versión.

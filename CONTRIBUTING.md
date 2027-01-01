@@ -54,7 +54,7 @@ Cada texto debe incluir al menos una letra o un número visible. Usa «comillas 
 
 1. [Crea un archivo](https://github.com/brechas-cl/registro/new/main). Si GitHub te ofrece crear un *fork*, acepta. Es una copia del repositorio en tu cuenta donde puedes trabajar sin cambiar el registro oficial. Si no aparece el editor, [crea tu copia](https://github.com/brechas-cl/registro/fork) o abre la que ya tienes y elige **Add file → Create new file**.
 2. En el nombre del archivo escribe `fichas/<id>.json`. Sustituye `<id>` por un nombre breve que distinga el incidente, de hasta 100 caracteres. Usa letras minúsculas sin tildes, números y guiones simples entre palabras. Escribe también `fichas/` aunque la carpeta aún no exista. Pega y completa la plantilla.
-3. **Revisa antes de guardar.** Comprueba el vínculo con Chile, [los enlaces y el texto](SECURITY.md), el nombre del archivo y los datos de autoría. Incluso un borrador o una copia descartada pueden quedar públicos para siempre. Si usas [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
+3. **Revisa antes de guardar.** Comprueba el vínculo con Chile, [los enlaces y el texto](SECURITY.md), el nombre del archivo y los datos de autoría. Incluso un borrador o una copia descartada pueden quedar públicos para siempre. Si usas [un agente](AGENTS.md), revisa y autoriza cada envío y su contenido exacto.
 4. Pulsa **Commit changes** o **Propose changes**. Elige una rama nueva si GitHub te lo pregunta. La rama es el espacio donde guardarás los cambios de esta propuesta. Cada versión guardada se llama *commit*.
 5. Abre la solicitud hacia `main` de `brechas-cl/registro`. Si vuelves a la portada de tu copia, selecciona la rama donde guardaste el archivo y usa **Contribute → Open pull request**. En el menú junto a **Create pull request**, elige **Create draft pull request**. Un borrador permite recibir comentarios mientras sigues trabajando. Indica en la descripción qué falta o en qué necesitas ayuda.
 
@@ -66,7 +66,7 @@ En la pestaña **Checks** de la PR, abre `proposal` de la última versión que g
 
 - **`proposal` pasó:** la propuesta se puede revisar. El resumen indica qué falta. Mientras falten campos o la PR sea un borrador, es normal que `pendiente` aparezca como omitido y `validate` aún no se ejecute.
 - **`proposal` falló:** revisa el mensaje. Puedes corregir el texto, una fecha, el tipo de fuente o una coma final. Al guardar, GitHub repetirá la comprobación.
-- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Si falla, corrige lo indicado en la misma PR. Si pasa, todavía corresponde a las personas responsables [decidir si integran la ficha](#de-la-propuesta-a-la-publicación).
+- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Si falla, corrige lo indicado en la misma PR. Si pasa, los mantenedores autorizados [deciden si integran la ficha](#de-la-propuesta-a-la-publicación).
 
 Mantenimiento te ayuda a completar las referencias y confirma `publishedOn`, la fecha de publicación de la ficha. Si trabajas desde un fork, puedes permitir que editen tu rama. Si prefieres editarla tú, pide que te sugieran los cambios en la PR y guárdalos en esa misma rama.
 
@@ -88,19 +88,21 @@ Para corregir una [guía práctica](guias/), propón una PR aparte. Identifica e
 
 ## Investigación documental
 
-Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Distingue lo que informa el medio de lo que está comprobado. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.
+Puedes participar en cualquier conversación sin postular ni esperar una asignación. Una pregunta, una fuente adicional o una corrección ya ayudan. Investiga también cuando la organización no haya respondido o niegue el incidente. Busca documentos de primera mano, incluidas investigaciones independientes. Si dos fuentes discrepan, indica quién dice qué y deja abierta la pregunta. Evita atribuir responsabilidades sin evidencia.
+
+**Que no puedas publicar una fuente no anula lo que aporta a la investigación.** Puede cambiar qué necesitas comprobar o alertarte de que una afirmación es demasiado categórica. Si contiene información expuesta, sigue [SECURITY.md](SECURITY.md#si-encuentras-información-expuesta). Continúa el contraste sin compartir el material ni instrucciones para encontrarlo. Si es el único antecedente, la pregunta sigue abierta: no presentes el hecho como confirmado ni como refutado. Sin un enlace seguro, espera antes de abrir una propuesta pública.
 
 ### Cómo avanzar entre varias personas
 
-1. Compara fechas y organizaciones. ¿Se trata de un hecho distinto o de información nueva sobre el mismo hecho?
+1. Compara el período, el origen y los sistemas afectados. Si varias organizaciones participaron en un mismo incidente, prepara una sola ficha. Un oficio, una demanda o una actualización no bastan para contar otro incidente.
 2. Busca los documentos originales. ¿Qué se sabe de la exposición de datos personales? ¿Qué indica que afectó a personas en Chile? La sede de la organización no acredita el impacto local.
-3. Identifica quién hizo cada afirmación. El organismo que publica un documento puede estar difundiendo la declaración de un tercero. Una republicación no aporta otra confirmación independiente. Consulta el [catálogo de fuentes](https://github.com/brechas-cl/brechas.cl/blob/main/docs/catalogo-fuentes.md) para conocer el alcance de cada fuente.
+3. Identifica [qué comprobó cada fuente](docs/metodologia.md#identidad-de-las-fuentes). Un organismo puede publicar la declaración de un tercero sin confirmarla. Revisa la versión vigente, las rectificaciones y las condiciones de uso del original. Si hay dudas sobre el permiso para reutilizarlo, pide una revisión jurídica antes de hacerlo.
 4. Contrasta las fechas, unidades, territorios y grados de certeza. Puedes usar la [tabla de contraste](#plantilla-de-contraste-de-fuentes).
-5. Propón un párrafo de la [ficha](#plantilla-de-ficha), justifica el riesgo con la [metodología](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) o revisa una redacción anterior. Si cambia la fuente, indica qué afirmaciones deben revisarse otra vez.
+5. Propón un párrafo de la [ficha](#plantilla-de-ficha), justifica el riesgo con la [metodología](docs/metodologia.md) o revisa una redacción anterior. Si cambia la fuente, indica qué afirmaciones deben revisarse otra vez.
 
 Si hay novedades, indica qué cambió y enlaza la nueva fuente pública en la misma conversación. Si detectas un error, señala la sección y propón una corrección fundamentada en una Issue o una PR. Si expone a alguien, sigue la [política de seguridad](SECURITY.md#si-encuentras-información-expuesta) sin reproducir el contenido.
 
-También puedes revisar el [catálogo de fuentes](https://github.com/brechas-cl/brechas.cl/blob/main/docs/catalogo-fuentes.md) o comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md). Aporta la sección oficial, la fecha de consulta y tu conclusión en la tarea correspondiente de `brechas.cl`, sin incluir casos reales en ese repositorio.
+Propón aquí las mejoras a los [criterios de investigación](docs/metodologia.md#independencia-de-la-investigación). Para comprobar una [recomendación de las guías](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md), aporta la sección oficial, la fecha de consulta y tu conclusión. Los cambios de software se proponen en `brechas.cl`, sin incluir casos reales.
 
 ## Pauta de redacción
 
@@ -116,7 +118,7 @@ Escribe para quien acaba de enterarse de una brecha. El comienzo de la ficha deb
 
 **Lenguaje.** Usa español claro de Chile, tus propias palabras y una idea por párrafo. Explica los términos técnicos. Evita el alarmismo y las atribuciones de negligencia sin respaldo. Sigue la [carta fundacional](https://github.com/brechas-cl/brechas.cl/blob/main/docs/fundamentos.md).
 
-**Incertidumbre.** Atribuye cada afirmación a quien pueda respaldarla. Explica qué acredita una actuación oficial sin anticipar su resultado. Si el riesgo es indeterminado, explica por qué, aunque la brecha esté verificada.
+**Incertidumbre.** Atribuye cada afirmación a quien pueda respaldarla. Distingue «la organización no informó la cifra», «no pudimos corroborarla» y «las fuentes discrepan». Explica qué acredita una actuación oficial sin anticipar su resultado. Si el riesgo es indeterminado, explica por qué, aunque la brecha esté verificada.
 
 **Cifras.** Mantén juntos cantidad, unidad, territorio, grado de certeza y fuente. Distingue personas, cuentas y registros. No sumes grupos que puedan superponerse ni extrapoles una cifra para Chile a partir de una estimación mundial. Una cantidad desconocida no equivale a cero.
 
@@ -124,7 +126,7 @@ Escribe para quien acaba de enterarse de una brecha. El comienzo de la ficha deb
 
 ## Plantilla de contraste de fuentes
 
-Usa una fila por afirmación y versión del documento. Distingue lo que el emisor acredita de primera mano de lo que atribuye a otra fuente.
+Usa una fila por afirmación y versión del documento. Distingue lo que el emisor acredita de primera mano de lo que atribuye a otra fuente. En público, incluye solo referencias seguras. No registres aquí material reservado ni pistas para localizarlo.
 
 | Afirmación | Emisor, título, tipo y enlace al original | Fecha de publicación, versión y fecha de consulta | Sección | Qué respalda o refuta | Contradicciones y límites | Próxima revisión |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -154,14 +156,14 @@ Qué queda por revisar:
 ## Revisión de calidad
 
 1. Lee el título y cada frase por separado. Si al quitar el contexto una estimación parece un hecho o una investigación parece una condena, reescribe el texto.
-2. Pide a otra persona que responda las cinco preguntas leyendo solo el comienzo de la ficha. Comprueba que identifique el primer paso y el canal.
+2. Pide una segunda lectura del comienzo de la ficha. Comprueba que quien lo lea pueda responder las cinco preguntas e identificar el primer paso y el canal sin consultar el resto.
 3. Contrasta cada afirmación con la tabla de fuentes. Si falta un dato, deja constancia del vacío. Revisa los enlaces y omite cualquier detalle que pueda identificar a alguien, incluso al combinarlo con otras publicaciones.
 
 ## De la propuesta a la publicación
 
-Para [admitir una ficha](https://github.com/brechas-cl/brechas.cl/blob/main/docs/coleccion-inicial.md), los mantenedores autorizados comprueban por separado la brecha de datos personales y el impacto en personas en Chile. Ambos hechos requieren respaldo público original. Un mismo documento puede acreditar los dos. La noticia que inició la conversación orienta la búsqueda, pero no sustituye esta verificación.
+Para admitir una ficha, los mantenedores autorizados [comprueban por separado la brecha de datos personales y el impacto en personas en Chile](docs/metodologia.md#qué-casos-consideramos-en-chile). Ambos hechos requieren respaldo público original. Un mismo documento puede acreditar los dos. Una investigación de primera mano puede ser original aunque no provenga de la organización afectada. Una noticia que solo reproduce declaraciones ajenas no sustituye esa verificación.
 
-El [procedimiento privado](https://github.com/brechas-cl/brechas.cl/blob/main/docs/investigacion-privada.md) protege los expedientes, permisos, deliberaciones internas y decisiones. Quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
+La [verificación editorial propia](docs/metodologia.md#verificación-editorial-propia) y la custodia privada se ensayan solo con datos ficticios. No está habilitada la apertura de expedientes reales. Los expedientes, permisos, deliberaciones internas y decisiones quedan fuera de Git, GitHub, la integración continua y los asistentes. Participar en público no da acceso al expediente.
 
 Antes de integrar, comprueba la habilitación jurídica, la custodia y la rectificación privada. Cada versión requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación sobre el mismo contenido, incluido el permiso expreso de conservación permanente por campo. Si cambia un dato o una fuente, repite la revisión. Ninguna etiqueta, prueba automática o revisión comunitaria equivale a esas decisiones. La integración en `main` puede hacerse desde la primera ficha.
 

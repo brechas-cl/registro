@@ -23,8 +23,6 @@ Para participar necesitas una cuenta de GitHub y un navegador. No necesitas sabe
 
 Una ficha explica qué ocurrió, qué datos están involucrados, qué impacto se acreditó en Chile, qué sigue sin saberse y qué puede hacer una persona potencialmente afectada. Documentar una brecha no permite confirmar si los datos de una persona en particular quedaron expuestos.
 
-Priorizamos los incidentes ocurridos en **2025 y 2026**. También puedes aportar antecedentes históricos. Los [criterios de la colección inicial](https://github.com/brechas-cl/brechas.cl/blob/main/docs/coleccion-inicial.md) se aplican al seleccionar fichas para publicar. Una propuesta en discusión no cuenta como una brecha verificada.
-
 La cobertura depende de las fuentes públicas disponibles. El registro es parcial: que una organización no aparezca no significa que nunca haya tenido una brecha. Tampoco se puede deducir cuántas brechas ocurrieron en el país a partir de esta colección.
 
 ## Cómo interpretar una ficha
@@ -33,13 +31,13 @@ La cobertura depende de las fuentes públicas disponibles. El registro es parcia
 - **Alcance.** Indicamos la fuente de cada cifra, qué se cuenta, a qué territorio corresponde y si es una estimación o una cantidad confirmada. Si se desconoce el territorio, lo señalamos. Una cantidad desconocida no equivale a cero.
 - **Riesgo.** Evaluamos el daño posible y la evidencia de exposición. Una brecha verificada puede tener riesgo indeterminado. En ese caso explicamos qué falta aclarar.
 
-Consulta la [metodología de verificación y riesgo](https://github.com/brechas-cl/brechas.cl/blob/main/docs/metodologia.md) y cómo tratamos las [correcciones, actualizaciones y retiros](CONTRIBUTING.md#correcciones-actualizaciones-y-retiros).
+Consulta cómo tratamos las [correcciones, actualizaciones y retiros](CONTRIBUTING.md#correcciones-actualizaciones-y-retiros).
 
 ## Colección oficial
 
 **Una ficha es un archivo. Se propone mediante una solicitud de cambio (*pull request* o PR). El registro oficial es `main`. El historial es Git.**
 
-Solo las fichas que las personas responsables integran en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. La [publicación en el sitio](CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se decide por separado.
+Solo las fichas integradas en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. La [publicación en el sitio](CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se decide por separado.
 
 El registro también reúne [guías prácticas](guias/). Solo las que tienen el estado `published` se muestran en el sitio.
 

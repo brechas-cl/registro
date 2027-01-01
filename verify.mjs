@@ -43,10 +43,11 @@ const retiredForms = [
   '.github/editorial/correccion.yml',
 ];
 const editorialSkill = '.agents/skills/brechas-editorial/SKILL.md';
-const agentFiles = ['AGENTS.md', editorialSkill];
+const methodology = 'docs/metodologia.md';
+const requiredTextFiles = ['AGENTS.md', editorialSkill, methodology];
 const files = [
   ...data.keys(),
-  ...agentFiles,
+  ...requiredTextFiles,
   'verify.mjs',
   'cards.mjs',
   'README.md',
@@ -68,7 +69,7 @@ const activeDigest = 'fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53
 const optionalFiles = new Set(['verify.test.mjs']);
 const directories = new Set([
   '.agents', '.agents/skills', '.agents/skills/brechas-editorial',
-  '.github', '.github/workflows', '.github/editorial', 'fichas', 'guias', 'v1',
+  '.github', '.github/workflows', '.github/editorial', 'docs', 'fichas', 'guias', 'v1',
 ]);
 
 function readV1Schema(bytes, required) {
@@ -117,7 +118,7 @@ function verify(proposal) {
   const guides = [];
   checkTree('', remaining, cards, guides);
   if (remaining.size) throw new Error();
-  for (const path of agentFiles) {
+  for (const path of requiredTextFiles) {
     if (!readFileSync(join(root, path), 'utf8').trim()) throw new Error();
   }
 
@@ -222,10 +223,10 @@ function checkCommit(commit, baseline, proposal, head = false) {
     if (mode === '040000' && type === 'tree' && (directories.has(path) || (!head && path === 'v3'))) continue;
     if (mode !== '100644' || type !== 'blob') throw new Error();
     if (!head && path === retiredSchema) {
-      if (baseline) {
-        const expected = baseline.blobs.has('cards.mjs') ? baseline.blobs.get(path) : originalSchemaBlob;
-        if (id !== expected) throw new Error();
-      }
+      if (baseline?.blobs.has('cards.mjs')) {
+        const changes = git('diff-tree', '--root', '-m', '-r', '--no-commit-id', '--name-only', commit, '--', path);
+        if (changes) throw new Error();
+      } else if (baseline && id !== originalSchemaBlob) throw new Error();
     } else if (!head && retiredForms.includes(path)) {
       if (baseline && baseline.blobs.get(path) !== id) throw new Error();
     } else if (cardPath.test(path)) cards.push(path);
@@ -235,7 +236,11 @@ function checkCommit(commit, baseline, proposal, head = false) {
     blobs.set(path, id);
   }
   if (!baseline) remaining.delete('AGENTS.md');
-  if (!head && !baseline?.blobs.has(editorialSkill)) remaining.delete(editorialSkill);
+  if (!head) {
+    for (const path of [editorialSkill, methodology]) {
+      if (!baseline?.blobs.has(path)) remaining.delete(path);
+    }
+  }
   const hasGuides = blobs.has(guideSchemaPath);
   if (hasGuides !== blobs.has(guideValidatorPath) ||
       (!hasGuides && (head || baseline?.blobs.has(guideSchemaPath) || (paths.length && !initialDrafts)))) throw new Error();
@@ -246,7 +251,7 @@ function checkCommit(commit, baseline, proposal, head = false) {
     remaining.delete('cards.mjs');
   }
   if (remaining.size) throw new Error();
-  for (const path of agentFiles) {
+  for (const path of requiredTextFiles) {
     const id = blobs.get(path);
     if (id && !git('cat-file', 'blob', id).trim()) throw new Error();
   }
