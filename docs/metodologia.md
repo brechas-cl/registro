@@ -12,7 +12,7 @@ Investigamos las brechas de datos personales que afectan a personas en Chile. Co
 
 Una investigación de primera mano puede acreditar hechos que la organización no ha reconocido. Para citar una constatación de brechas.cl se requiere un informe público, fechado e independiente de la ficha. Debe explicar el método, el período, el grupo afectado, las contradicciones y los límites de lo observado sin exponer a las personas.
 
-**Esta vía está en ensayo.** Antes de aplicarla a casos reales se requiere habilitar la custodia privada, la revisión humana independiente y la rectificación. Otra persona debe poder evaluar la evidencia y las explicaciones alternativas. La ficha, un apunte interno o una respuesta automatizada no sirven como fuente original.
+**Esta vía está en ensayo.** Antes de aplicarla a casos reales debemos garantizar la custodia privada, la rectificación y la revisión independiente de la evidencia y de las explicaciones alternativas. La ficha, un apunte interno o una respuesta automatizada no sirven como fuente original.
 
 ## Qué casos consideramos en Chile
 
@@ -42,9 +42,9 @@ Solo atribuimos a Chile una cifra que la fuente desglosa para el país. Si una f
 
 **Ejemplo sintético:** si una fuente informa 12.000.000 de personas afectadas en el mundo, 850.000 en América Latina y 32.000 en Chile, presentamos las tres cifras por separado. No las sumamos: una misma persona puede estar incluida en las tres.
 
-## Verificación y revisión humana
+## Cómo verificamos los casos
 
-Una negativa de la organización no basta para descartar un hecho. Comprobamos qué examinó y a qué personas y período se refiere. Si un antecedente que no podemos divulgar contradice esa conclusión, pedimos una revisión humana antes de resolver. Excluir una ficha de la colección no impide seguir investigando.
+Una negativa de la organización no basta para descartar un hecho. Comprobamos qué examinó y a qué personas y período se refiere. Si un antecedente que no podemos divulgar contradice esa conclusión, pedimos una revisión antes de resolver. Excluir una ficha de la colección no impide seguir investigando.
 
 Aplicamos estas reglas en orden:
 
@@ -108,7 +108,7 @@ La fecha de publicación de la ficha corresponde a la versión que estás leyend
 
 ## Privacidad y autorización para publicar
 
-Ni la verificación del caso ni el nivel de riesgo autorizan la publicación. Una vez confirmados los hechos, un editor debe aprobar la revisión de privacidad. Luego, quien se encarga de publicar debe comprobar ambas revisiones y autorizar expresamente la publicación de esa misma versión de la ficha. Registramos las tres decisiones humanas por separado, aunque las tome la misma persona.
+Ni la verificación del caso ni el nivel de riesgo autorizan la publicación. Una vez confirmados los hechos, un editor debe aprobar la revisión de privacidad. Luego, quien se encarga de publicar debe comprobar ambas revisiones y autorizar expresamente la publicación de esa misma versión de la ficha. Registramos las tres decisiones por separado, aunque las tome la misma persona.
 
 Revisamos si alguien podría identificar a una persona al combinar datos de las fichas, fuentes y descargas. Omitimos identidades, muestras, credenciales y enlaces a filtraciones. Si no podemos proteger a las personas, detenemos la publicación. Ante una exposición personal o la pérdida de autorización, retiramos la ficha de inmediato.
 

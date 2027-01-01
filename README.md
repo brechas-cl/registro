@@ -45,7 +45,7 @@ El [hito de la colección inicial](https://github.com/brechas-cl/brechas.cl/mile
 
 **Una ficha es un archivo. Se propone mediante una solicitud de cambio (*pull request* o PR). El registro oficial es `main`. El historial es Git.**
 
-Solo las fichas que las personas responsables integran en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. La [publicación en el sitio](CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se decide por separado.
+Solo las fichas integradas en [la rama principal del registro (`main`)](https://github.com/brechas-cl/registro/tree/main) forman parte de la colección oficial. La carpeta `fichas/` aparecerá con la primera. Las conversaciones y las propuestas abiertas no cuentan como fichas. La [publicación en el sitio](CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se decide por separado.
 
 El registro también reúne [guías prácticas](guias/). Solo las que tienen el estado `published` se muestran en el sitio.
 

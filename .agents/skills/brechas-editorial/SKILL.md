@@ -11,7 +11,7 @@ Combina el rigor documental de CIPER, la claridad y el contexto de BBC Mundo, la
 
 ## Antes de escribir
 
-Distingue lo que orienta la [investigación](../../../CONTRIBUTING.md#investigación-documental) de lo que puedes verificar y publicar. Si un antecedente no se puede citar de forma segura, continúa el contraste y señala qué pregunta requiere revisión humana. Si es el único indicio, deja la afirmación pendiente. No compartas el material ni pistas para localizarlo con otros agentes o servicios.
+Distingue lo que orienta la [investigación](../../../CONTRIBUTING.md#investigación-documental) de lo que puedes verificar y publicar. Si un antecedente no se puede citar de forma segura, continúa el contraste y señala qué pregunta requiere revisión. Si es el único indicio, deja la afirmación pendiente. No compartas el material ni pistas para localizarlo con otros agentes o servicios.
 
 Incluso en borradores, usa solo información documental pública apta para conservarse de forma permanente. Describe categorías de datos y revisa si los detalles, juntos, permiten identificar a alguien. Si encuentras información expuesta, aplica la [política de seguridad](../../../SECURITY.md#si-encuentras-información-expuesta).
 
@@ -59,6 +59,6 @@ Junto a cada cifra, indica qué se cuenta, a qué territorio corresponde, quién
 2. **Claridad.** Lee sin el contexto de la conversación. ¿Se entiende a quién se refiere cada pronombre, qué pasó y qué sigue en duda?
 3. **Concisión.** Prueba quitar cada frase que repita una idea. Restitúyela si se pierde una condición, una atribución o un límite de la evidencia.
 4. **Naturalidad.** ¿Cómo sonaría al leerlo en voz alta? Divide las frases recargadas y cambia los giros burocráticos por palabras de uso cotidiano en Chile.
-5. **Utilidad.** Responde la pregunta inicial solo con el texto. En una ficha, pide que otra persona compruebe las cinco respuestas leyendo solo el comienzo.
+5. **Utilidad.** Responde la pregunta inicial solo con el texto. En una ficha, pide una segunda lectura para comprobar si basta el comienzo para responder las cinco preguntas.
 
-Si te piden una revisión, señala el pasaje, explica la posible confusión y propone una redacción concreta. Si te piden redactar, entrega el texto y señala por separado qué falta verificar. No inventes fuentes, fechas ni decisiones. La revisión del agente no sustituye la aprobación humana de cada versión.
+Si te piden una revisión, señala el pasaje, explica la posible confusión y propone una redacción concreta. Si te piden redactar, entrega el texto y señala por separado qué falta verificar. No inventes fuentes, fechas ni decisiones. La revisión del agente no sustituye la aprobación de cada versión.

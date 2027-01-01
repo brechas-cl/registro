@@ -54,7 +54,7 @@ Cada texto debe incluir al menos una letra o un número visible. Usa «comillas 
 
 1. [Crea un archivo](https://github.com/brechas-cl/registro/new/main). Si GitHub te ofrece crear un *fork*, acepta. Es una copia del repositorio en tu cuenta donde puedes trabajar sin cambiar el registro oficial. Si no aparece el editor, [crea tu copia](https://github.com/brechas-cl/registro/fork) o abre la que ya tienes y elige **Add file → Create new file**.
 2. En el nombre del archivo escribe `fichas/<id>.json`. Sustituye `<id>` por un nombre breve que distinga el incidente, de hasta 100 caracteres. Usa letras minúsculas sin tildes, números y guiones simples entre palabras. Escribe también `fichas/` aunque la carpeta aún no exista. Pega y completa la plantilla.
-3. **Revisa antes de guardar.** Comprueba el vínculo con Chile, [los enlaces y el texto](SECURITY.md), el nombre del archivo y los datos de autoría. Incluso un borrador o una copia descartada pueden quedar públicos para siempre. Si usas [un agente](AGENTS.md), una persona debe revisar y autorizar cada envío y su contenido exacto.
+3. **Revisa antes de guardar.** Comprueba el vínculo con Chile, [los enlaces y el texto](SECURITY.md), el nombre del archivo y los datos de autoría. Incluso un borrador o una copia descartada pueden quedar públicos para siempre. Si usas [un agente](AGENTS.md), revisa y autoriza cada envío y su contenido exacto.
 4. Pulsa **Commit changes** o **Propose changes**. Elige una rama nueva si GitHub te lo pregunta. La rama es el espacio donde guardarás los cambios de esta propuesta. Cada versión guardada se llama *commit*.
 5. Abre la solicitud hacia `main` de `brechas-cl/registro`. Si vuelves a la portada de tu copia, selecciona la rama donde guardaste el archivo y usa **Contribute → Open pull request**. En el menú junto a **Create pull request**, elige **Create draft pull request**. Un borrador permite recibir comentarios mientras sigues trabajando. Indica en la descripción qué falta o en qué necesitas ayuda.
 
@@ -66,7 +66,7 @@ En la pestaña **Checks** de la PR, abre `proposal` de la última versión que g
 
 - **`proposal` pasó:** la propuesta se puede revisar. El resumen indica qué falta. Mientras falten campos o la PR sea un borrador, es normal que `pendiente` aparezca como omitido y `validate` aún no se ejecute.
 - **`proposal` falló:** revisa el mensaje. Puedes corregir el texto, una fecha, el tipo de fuente o una coma final. Al guardar, GitHub repetirá la comprobación.
-- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Si falla, corrige lo indicado en la misma PR. Si pasa, todavía corresponde a las personas responsables [decidir si integran la ficha](#de-la-propuesta-a-la-publicación).
+- **`validate` se ejecuta** cuando la PR está lista para revisión y contiene los campos necesarios. Si falla, corrige lo indicado en la misma PR. Si pasa, los mantenedores autorizados [deciden si integran la ficha](#de-la-propuesta-a-la-publicación).
 
 Mantenimiento te ayuda a completar las referencias y confirma `publishedOn`, la fecha de publicación de la ficha. Si trabajas desde un fork, puedes permitir que editen tu rama. Si prefieres editarla tú, pide que te sugieran los cambios en la PR y guárdalos en esa misma rama.
 
@@ -156,7 +156,7 @@ Qué queda por revisar:
 ## Revisión de calidad
 
 1. Lee el título y cada frase por separado. Si al quitar el contexto una estimación parece un hecho o una investigación parece una condena, reescribe el texto.
-2. Pide a otra persona que responda las cinco preguntas leyendo solo el comienzo de la ficha. Comprueba que identifique el primer paso y el canal.
+2. Pide una segunda lectura del comienzo de la ficha. Comprueba que quien lo lea pueda responder las cinco preguntas e identificar el primer paso y el canal sin consultar el resto.
 3. Contrasta cada afirmación con la tabla de fuentes. Si falta un dato, deja constancia del vacío. Revisa los enlaces y omite cualquier detalle que pueda identificar a alguien, incluso al combinarlo con otras publicaciones.
 
 ## De la propuesta a la publicación
