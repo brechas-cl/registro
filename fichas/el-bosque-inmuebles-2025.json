@@ -1,0 +1,47 @@
+{
+  "title": "La Municipalidad de El Bosque entregó datos personales de vendedores de inmuebles sin protegerlos",
+  "summary": "El Consejo para la Transparencia (CPLT) constató que la Municipalidad de El Bosque entregó datos personales sin protegerlos al responder en 2025 una solicitud de información sobre sus compras de inmuebles de 2024.",
+  "impactInChile": "Según el CPLT, los datos correspondían a personas que vendieron inmuebles a la Municipalidad de El Bosque. El informe no precisa cuántas figuraban en la respuesta de este municipio.",
+  "uncertainty": "El CPLT enumeró los tipos de datos que encontró en el conjunto de las respuestas, pero no especificó cuáles entregó El Bosque. El riesgo es indeterminado porque el informe no permite saber qué datos de cada persona recibió el solicitante ni si alguien más tuvo acceso a ellos.",
+  "recommendedActions": [
+    {
+      "action": "Si vendiste un inmueble a la Municipalidad de El Bosque en 2024, escribe al correo que figura en la primera página de la ficha municipal de la Oficina de Informaciones, Reclamos y Sugerencias (OIRS). Pregunta cómo averiguar si la respuesta sobre compras de inmuebles incluyó tus datos.",
+      "sourceId": "el-bosque-oirs",
+      "locator": { "page": 1, "section": "Oficina de Informaciones, Reclamos y Sugerencias (OIRS): Correo" }
+    }
+  ],
+  "organizationIds": ["municipalidad-el-bosque"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 45, "section": "Anexo 4. Ausencia de protección de datos personales: Municipalidad de El Bosque" } },
+    { "fact": "impact_in_chile", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 40, "section": "Anexo 3. El Bosque: respuesta a la solicitud" } },
+    { "fact": "impact_in_chile", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 20, "section": "Protección de datos personales, nota 20: vendedores de los inmuebles" } }
+  ],
+  "incidentTypes": [
+    { "type": "unauthorized_disclosure", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 45, "section": "Anexo 4. Municipalidad de El Bosque" } }
+  ],
+  "affectedGroups": [
+    { "id": "vendedores", "group": "other", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 20, "section": "Nota 20" } }
+  ],
+  "timeline": [
+    { "event": "occurred", "date": "2025", "precision": "exact", "detail": "El municipio entregó la respuesta durante la fiscalización del CPLT.", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 10, "endPage": 11, "section": "Período de las solicitudes y cierre de la recepción de respuestas" } }
+  ],
+  "sources": [
+    {
+      "id": "cplt-inmuebles-2025",
+      "title": "Análisis de gastos municipales en bienes inmuebles (informe de diciembre de 2025, disponible en «Descargar»)",
+      "publisher": "Consejo para la Transparencia",
+      "url": "https://www.consejotransparencia.cl/fiscalizacion_ta/analisis-de-gastos-municipales-en-bienes-inmuebles/",
+      "publishedOn": "2026-03-05",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "el-bosque-oirs",
+      "title": "Oficina de Informaciones, Reclamos y Sugerencias (OIRS)",
+      "publisher": "Municipalidad de El Bosque",
+      "url": "https://tramites.munielbosque.cl/tramite/oirs/oirs.pdf",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
