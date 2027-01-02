@@ -1,0 +1,50 @@
+{
+  "title": "Divulgación de datos de cuentas del portal de noticias del Poder Judicial",
+  "summary": "El 29 de mayo de 2026, el Poder Judicial de Chile confirmó que se difundieron datos de cuentas que su personal usaba para publicar noticias. El comunicado no indica en qué año ocurrió la filtración. La alerta de Vecert Analyzer que cita el comunicado mencionaba nombres, correos electrónicos, direcciones físicas y registros de sesiones. El Poder Judicial no confirmó ese detalle.",
+  "impactInChile": "El Poder Judicial de Chile limitó el alcance de la filtración a las cuentas de funcionarios que publicaban contenidos en su portal de noticias. Informó que el incidente no afectó la tramitación de causas ni el funcionamiento de la Oficina Judicial Virtual.",
+  "uncertainty": "El comunicado no confirma que alguien haya ingresado sin autorización a las cuentas. El riesgo queda indeterminado porque, sin saber qué datos de cada cuenta se difundieron, no es posible evaluar qué daño podrían causar a los funcionarios.",
+  "recommendedActions": [
+    {
+      "action": "Si usabas una de esas cuentas y recibes un mensaje inesperado sobre la filtración, no abras sus enlaces. Para contrastar el mensaje, entra directamente al sitio del Poder Judicial y busca el comunicado del 29 de mayo de 2026 en «Prensa y Comunicaciones», sección «Noticias del Poder Judicial».",
+      "sourceId": "anci-ciberconsejos-clic",
+      "locator": { "paragraph": "Primer párrafo, sobre enlaces no solicitados" }
+    }
+  ],
+  "organizationIds": ["poder-judicial"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "pjud-alerta-2026", "locator": { "paragraph": "Párrafos tercero y cuarto después de la bajada" } },
+    { "fact": "impact_in_chile", "sourceId": "pjud-alerta-2026", "locator": { "paragraph": "Párrafos segundo a cuarto después de la bajada" } }
+  ],
+  "incidentTypes": [
+    { "type": "unauthorized_disclosure", "sourceId": "pjud-alerta-2026" }
+  ],
+  "affectedGroups": [
+    { "id": "personal-portal", "group": "employees", "sourceId": "pjud-alerta-2026" }
+  ],
+  "dataCategories": [
+    { "category": "account", "status": "confirmed", "detail": "Datos de cuentas destinadas a publicar noticias en el portal institucional.", "sourceId": "pjud-alerta-2026" }
+  ],
+  "timeline": [
+    { "event": "publicly_disclosed", "date": "2026-05-29", "precision": "exact", "detail": "El Poder Judicial publicó su comunicado sobre la alerta.", "sourceId": "pjud-alerta-2026" }
+  ],
+  "sources": [
+    {
+      "id": "pjud-alerta-2026",
+      "title": "Poder Judicial informa sobre alerta de ciberseguridad",
+      "publisher": "Poder Judicial de Chile",
+      "url": "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/145488",
+      "publishedOn": "2026-05-29",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "anci-ciberconsejos-clic",
+      "title": "Ciberconsejos | ¿Y si ya hice clic?",
+      "publisher": "Agencia Nacional de Ciberseguridad",
+      "url": "https://anci.gob.cl/ciberconsejos/ciberconsejos-y-si-ya-hice-clic/",
+      "publishedOn": "2026-11-12",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
