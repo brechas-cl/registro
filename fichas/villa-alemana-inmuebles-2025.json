@@ -1,0 +1,48 @@
+{
+  "title": "La Municipalidad de Villa Alemana entregó datos personales de vendedores de inmuebles",
+  "summary": "En 2025, la Municipalidad de Villa Alemana respondió una solicitud de información sobre los inmuebles que compró en 2024. El Consejo para la Transparencia (CPLT) constató que el municipio entregó a quien hizo la solicitud datos personales sin protegerlos.",
+  "impactInChile": "Según el CPLT, los datos correspondían a personas que vendieron inmuebles al municipio. El informe no precisa cuántos vendedores figuraban en la respuesta de Villa Alemana.",
+  "uncertainty": "El riesgo es indeterminado porque el CPLT enumera los tipos de datos para el conjunto de municipios, sin indicar cuáles entregó Villa Alemana. El informe tampoco confirma que otras personas hayan accedido a la respuesta ni que se haya publicado en internet.",
+  "recommendedActions": [
+    {
+      "action": "Si vendiste un inmueble a la Municipalidad de Villa Alemana en 2024, usa el correo de la Oficina de Informaciones, Reclamos y Sugerencias (OIRS) que figura en el directorio municipal para preguntar cómo saber si la respuesta incluyó tus datos.",
+      "sourceId": "villa-alemana-oficinas",
+      "locator": { "section": "Oficinas Municipales: correo de la OIRS" }
+    }
+  ],
+  "organizationIds": ["municipalidad-villa-alemana"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 45, "endPage": 46, "section": "Anexo 4. Ausencia de protección de datos personales: Municipalidad de Villa Alemana" } },
+    { "fact": "impact_in_chile", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 41, "section": "Anexo 3. Villa Alemana: entrega de información" } },
+    { "fact": "impact_in_chile", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 20, "section": "Protección de datos personales, nota 20: vendedores de los inmuebles" } }
+  ],
+  "incidentTypes": [
+    { "type": "unauthorized_disclosure", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 45, "endPage": 46, "section": "Anexo 4. Ausencia de protección de datos personales: Municipalidad de Villa Alemana" } }
+  ],
+  "affectedGroups": [
+    { "id": "vendedores", "group": "other", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 20, "section": "Nota 20" } }
+  ],
+  "timeline": [
+    { "event": "occurred", "date": "2025", "precision": "exact", "detail": "El municipio entregó la respuesta durante la fiscalización del CPLT.", "sourceId": "cplt-inmuebles-2025", "locator": { "page": 10, "endPage": 11, "section": "Período de las solicitudes y cierre de la fiscalización" } }
+  ],
+  "sources": [
+    {
+      "id": "cplt-inmuebles-2025",
+      "title": "Análisis de gastos municipales en bienes inmuebles (informe de diciembre de 2025, disponible en «Descargar»)",
+      "publisher": "Consejo para la Transparencia",
+      "url": "https://www.consejotransparencia.cl/fiscalizacion_ta/analisis-de-gastos-municipales-en-bienes-inmuebles/",
+      "publishedOn": "2026-03-05",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "villa-alemana-oficinas",
+      "title": "Oficinas Municipales",
+      "publisher": "Municipalidad de Villa Alemana",
+      "url": "https://www.villalemana.cl/oficinas/",
+      "publishedOn": "2022-05-24",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
