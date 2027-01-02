@@ -1,5 +1,5 @@
 {
-  "status": "draft",
+  "status": "published",
   "kind": "data",
   "label": "Tarjeta bancaria",
   "dataCategories": [{ "category": "financial", "type": "payment_card" }],

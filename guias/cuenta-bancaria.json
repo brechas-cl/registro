@@ -1,5 +1,5 @@
 {
-  "status": "draft",
+  "status": "published",
   "kind": "data",
   "label": "Cuenta bancaria",
   "dataCategories": [{ "category": "financial", "type": "bank_account" }],
