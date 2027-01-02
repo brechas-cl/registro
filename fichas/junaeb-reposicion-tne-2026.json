@@ -1,0 +1,33 @@
+{
+  "title": "ADN Radio informó de accesos no autorizados a un sistema de las oficinas de la TNE de Junaeb",
+  "summary": "El 30 de abril de 2026, ADN Radio informó que Junaeb detectó ese mes accesos no autorizados a un sistema que un proveedor operaba para las oficinas de la Tarjeta Nacional Estudiantil (TNE). La nota no precisa cuándo comenzaron los accesos ni si involucraron datos personales.",
+  "impactInChile": "Según el comunicado de Junaeb que cita ADN Radio, dos estudiantes recibieron mensajes inapropiados al pedir la reposición de la TNE y sus solicitudes se rechazaron sin justificación. La nota es un indicio de impacto en Chile, pero no permite confirmar que una brecha de datos personales haya afectado a estudiantes en el país.",
+  "uncertainty": "El riesgo es indeterminado porque la información disponible no permite establecer si alguien consultó, modificó o divulgó datos personales sin autorización ni qué datos podrían estar involucrados.",
+  "recommendedActions": [
+    {
+      "action": "Si rechazaron tu solicitud de reposición de la TNE y no sabes por qué, puedes consultar el motivo en la Oficina de Información, Reclamos y Sugerencias (OIRS) de Junaeb. En el Registro de Trámites de Junaeb, busca la OIRS en «Atención y reclamos» y selecciona «Ir al trámite».",
+      "sourceId": "junaeb-registro-tramites",
+      "locator": { "section": "Atención y reclamos: Oficina de Información, Reclamos y Sugerencias (OIRS)" }
+    }
+  ],
+  "organizationIds": ["junaeb"],
+  "sources": [
+    {
+      "id": "adn-junaeb-tne-2026",
+      "title": "Junaeb detecta accesos no autorizados a sistema TNE tras mensajes inapropiados a estudiantes",
+      "publisher": "ADN Radio",
+      "url": "https://www.adnradio.cl/2026/04/30/junaeb-detecta-accesos-no-autorizados-a-sistema-tne-tras-mensajes-inapropiados-a-estudiantes/",
+      "publishedOn": "2026-04-30",
+      "accessedOn": "2027-01-01",
+      "kind": "secondary"
+    },
+    {
+      "id": "junaeb-registro-tramites",
+      "title": "Registro de Trámites Junaeb",
+      "publisher": "Junta Nacional de Auxilio Escolar y Becas",
+      "url": "https://www.junaeb.cl/tramites-junaeb/",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
