@@ -1,0 +1,61 @@
+{
+  "title": "Acceso no autorizado a una base de datos con información de clientes de Santander Chile",
+  "summary": "En mayo de 2024, terceros accedieron sin autorización a una base de datos de un proveedor externo del Grupo Santander en España. Según informó el banco a la Comisión para el Mercado Financiero (CMF), ese acceso permitió consultar información de clientes de Santander Chile. El banco descartó el robo de claves de acceso y señaló que el incidente no afectó los fondos de sus clientes.",
+  "impactInChile": "Según el Servicio Nacional del Consumidor (SERNAC), quedaron expuestos datos personales de cerca de cuatro millones de consumidores chilenos. El SERNAC informó en una actualización del 19 de febrero de 2026 que el procedimiento voluntario colectivo con el banco terminó sin acuerdo.",
+  "uncertainty": "El SERNAC advirtió que la exposición podría facilitar fraudes o suplantaciones de identidad. El riesgo sigue indeterminado porque los comunicados no precisan qué tipos de datos personales quedaron expuestos ni qué información consultaron los terceros en cada caso. Tampoco confirman que se haya divulgado esa información.",
+  "recommendedActions": [
+    {
+      "action": "Si eras cliente de Santander Chile y consideras que el banco vulneró tus derechos en este incidente, puedes presentar un reclamo en el Portal del Consumidor del SERNAC. Ingresa con tu ClaveÚnica o tu Clave SERNAC.",
+      "sourceId": "sernac-santander-pvc-2025",
+      "locator": { "section": "Dónde reclamar" }
+    }
+  ],
+  "organizationIds": ["santander-chile"],
+  "facts": [
+    { "fact": "personal_data_breach", "sourceId": "sernac-santander-pvc-2025", "locator": { "section": "¿Qué sucedió?" } },
+    { "fact": "impact_in_chile", "sourceId": "sernac-santander-pvc-2025", "locator": { "section": "¿Qué sucedió?" } }
+  ],
+  "incidentTypes": [
+    { "type": "unauthorized_access", "sourceId": "sernac-santander-estado-pvc" }
+  ],
+  "affectedGroups": [
+    { "id": "clientes", "group": "customers", "sourceId": "sernac-santander-pvc-2025" }
+  ],
+  "figures": [
+    { "value": 4000000, "unit": "people", "scope": "chile", "precision": "estimated", "sourceId": "sernac-santander-pvc-2025", "locator": { "section": "¿Qué sucedió?" } }
+  ],
+  "timeline": [
+    { "event": "occurred", "date": "2024-05", "precision": "exact", "sourceId": "sernac-santander-pvc-2025", "locator": { "section": "¿Qué sucedió?" } },
+    { "event": "authority_notified", "date": "2024-05-10", "precision": "exact", "detail": "El banco informó del incidente a la CMF.", "sourceId": "cmf-santander-2024" },
+    { "event": "publicly_disclosed", "date": "2024-05-14", "precision": "exact", "detail": "La CMF comunicó el alcance informado por el banco.", "sourceId": "cmf-santander-2024" }
+  ],
+  "sources": [
+    {
+      "id": "cmf-santander-2024",
+      "title": "CMF monitorea situación del Banco Santander e instruye medidas para resguardo de sus clientes",
+      "publisher": "Comisión para el Mercado Financiero",
+      "url": "https://www.cmfchile.cl/cmf/prensa/Comunicados/81291:CMF-monitorea-situacion-del-Banco-Santander-e-instruye-medidas-para-resguardo-de-sus-clientes",
+      "publishedOn": "2024-05-14",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "sernac-santander-pvc-2025",
+      "title": "SERNAC inicia Procedimiento Voluntario Colectivo con Banco Santander tras vulneración de datos personales",
+      "publisher": "Servicio Nacional del Consumidor",
+      "url": "https://www.sernac.cl/portal/604/w3-article-86388.html",
+      "publishedOn": "2025-06-27",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    },
+    {
+      "id": "sernac-santander-estado-pvc",
+      "title": "PVC: SERNAC con Banco Santander (datos personales)",
+      "publisher": "Servicio Nacional del Consumidor",
+      "url": "https://www.sernac.cl/portal/609/w3-article-86390.html",
+      "publishedOn": "2025-06-27",
+      "accessedOn": "2027-01-01",
+      "kind": "original"
+    }
+  ]
+}
