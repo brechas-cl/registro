@@ -86,7 +86,11 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 
 Cada archivo admite hasta 64 KiB. Para un alta, edita solo la ficha nueva, sin historial previo en `changes`. Si necesitas corregir o retirar otra ficha, hazlo en una PR aparte. Omite los datos opcionales desconocidos. No tienes que generar otros archivos.
 
-Para corregir una [guía práctica](guias/), propón una PR aparte. Identifica el paso, la sección de la fuente oficial y la fecha de consulta. Revisa el [esquema v1 de guías](v1/guide.schema.json) y la [política editorial](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md).
+### Guías prácticas
+
+Propón los cambios a una [guía práctica](guias/) en una PR aparte. Explica qué cambia y por qué. Pide una revisión humana de cada versión según la [política editorial](https://github.com/brechas-cl/brechas.cl/blob/main/docs/politica-guias.md). Git conserva el historial. No copies la bitácora ni la gestión editorial al JSON.
+
+Usa el [esquema v1 de guías](v1/guide.schema.json). En cada paso cita la sección de la fuente oficial e indica en `checkedOn` cuándo la consultaste. Solo las guías `published` se muestran en el sitio y solo pueden enlazar otras guías publicadas en `relatedPaths`. Para retirar una guía publicada, conserva su ruta, usa `withdrawn` y actualiza los enlaces desde otras guías. No vuelvas a marcarla como borrador (`draft`).
 
 ### Catálogo de organizaciones
 

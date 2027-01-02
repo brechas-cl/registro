@@ -12,6 +12,7 @@ Usa [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) en lo
 - En toda alta usa identificadores del [catálogo](CONTRIBUTING.md#catálogo-de-organizaciones). Si falta una organización, informa del bloqueo. Solo las fichas históricas que aún usan `organizations` pueden conservarlo al corregirse. Una vez migradas a `organizationIds`, no vuelvas a copiar las organizaciones en la ficha.
 - Usa el [contrato v1 de fichas](v1/schema.json). Para una contribución editorial, edita solo la ficha. Su identificador es el nombre del archivo sin extensión. Puedes validar propuestas incompletas y pedir revisión antes de que Mantenimiento confirme la fecha. No modifiques los tres JSON históricos de la raíz. Los cambios de contrato se evalúan primero en `brechas-cl/brechas.cl`.
 - No inventes fuentes, fechas o decisiones. Deja las autorizaciones, la integración editorial, los retiros y las reposiciones a cargo del equipo responsable. No crees canales, etiquetas, versiones ni despliegues.
+- Para las [guías prácticas](CONTRIBUTING.md#guías-prácticas), conserva en cada fuente la fecha real de consulta (`checkedOn`). Git registra los cambios y la revisión humana se solicita en la PR. No dupliques el historial ni la gestión editorial en el JSON.
 
 ## Independencia de la investigación
 

@@ -64,7 +64,8 @@ const v1Path = 'v1/schema.json';
 const v1ValidatorPath = 'v1/validation.mts';
 const guideSchemaPath = 'v1/guide.schema.json';
 const guideValidatorPath = 'v1/guide.validation.mts';
-const guideDigest = '59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d';
+const previousGuideDigest = '59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d';
+const guideDigest = 'cce5383aafd773edd4fc75281d24c3207ce1df5915402bc961003b594fbb502c';
 const activeDigest = 'fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514';
 const marker = 'v1/organization.schema.json';
 const organizationDigest = '3624853aa773c58c492ceed8a79d1f708077ef385216254841a28b0999e93722';
@@ -182,8 +183,10 @@ function collect(paths, read, proposal, v1, catalog, previous = []) {
   return { entries, references, embedded, pending: checkV1Collection(entries, proposal) };
 }
 
-function checkGuideSchema(bytes) {
-  if (sha256(bytes) !== guideDigest) throw new CardError(`Revisa ${guideSchemaPath}: no coincide con el contrato v1 de guías.`);
+function checkGuideSchema(bytes, allowPrevious = false) {
+  const digest = sha256(bytes);
+  if (digest === guideDigest || (allowPrevious && digest === previousGuideDigest)) return digest;
+  throw new CardError(`Revisa ${guideSchemaPath}: no coincide con el contrato v1 de guías.`);
 }
 
 function verify(proposal, base) {
@@ -364,7 +367,14 @@ function checkCommit(commit, baseline, proposal, head = false, previous = []) {
   const hasGuides = blobs.has(guideSchemaPath);
   if (hasGuides !== blobs.has(guideValidatorPath) ||
       (!hasGuides && (head || baseline?.blobs.has(guideSchemaPath) || (paths.length && !initialDrafts)))) throw new Error();
-  if (hasGuides) checkGuideSchema(gitBytes('cat-file', 'blob', blobs.get(guideSchemaPath)));
+  if (hasGuides) {
+    const digest = checkGuideSchema(gitBytes('cat-file', 'blob', blobs.get(guideSchemaPath)), !head);
+    // An earlier branch may carry the old schema, but no commit may restore it.
+    if (baseline && digest === previousGuideDigest &&
+        git('diff-tree', '--root', '-m', '-r', '--no-commit-id', '--name-only', commit, '--', guideSchemaPath)) {
+      throw new CardError(`Conserva la versión vigente de ${guideSchemaPath}.`);
+    }
+  }
   const forms = retiredForms.filter((path) => blobs.has(path));
   if (forms.length && forms.length !== retiredForms.length) throw new Error();
   if (!baseline && !cards.length && !paths.length && !blobs.has(retiredSchema) && !blobs.has(v1Path)) {
