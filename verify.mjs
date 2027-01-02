@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { checkGuideVersions, collectGuides, guidePath, readGuide } from './v1/guide.validation.mts';
@@ -132,7 +132,7 @@ function readCatalog({ enabled, directory, paths }, read) {
   return catalog;
 }
 
-function resolveCard(card, catalog) {
+function resolveCard(card, catalog, path, previous, embedded) {
   if (card && Object.hasOwn(card, 'organizationIds')) {
     const { organizationIds: ids, ...rest } = card;
     if (!catalog || Object.hasOwn(rest, 'organizations') || !Array.isArray(ids) || !ids.length ||
@@ -141,6 +141,10 @@ function resolveCard(card, catalog) {
     }
     return { ...rest, organizations: ids.map((id) => catalog.get(id)) };
   }
+  if (catalog && previous.some((paths) => !paths.has(path))) {
+    throw new CardError('Para fichas nuevas o ya vinculadas, usa organizationIds en vez de organizations. Busca los identificadores en organizaciones/.');
+  }
+  embedded.add(path);
   if (catalog && Array.isArray(card?.organizations)) {
     for (const org of card.organizations) {
       if (catalog.has(org?.id) && !isDeepStrictEqual(org, catalog.get(org.id))) {
@@ -166,22 +170,23 @@ function warnAliases(catalog, entries) {
   for (const entry of entries) if (entry.organizations.some(check)) return;
 }
 
-function collect(paths, read, proposal, v1, catalog) {
+function collect(paths, read, proposal, v1, catalog, previous = []) {
   const references = new Map();
+  const embedded = new Set();
   const entries = paths.sort().map((path) => {
     const raw = parseCard(read(path));
-    const entry = v1.read(path, resolveCard(raw, catalog), proposal);
+    const entry = v1.read(path, resolveCard(raw, catalog, path, previous, embedded), proposal);
     if (raw.organizationIds) references.set(entry.id, raw.organizationIds);
     return entry;
   });
-  return { entries, references, pending: checkV1Collection(entries, proposal) };
+  return { entries, references, embedded, pending: checkV1Collection(entries, proposal) };
 }
 
 function checkGuideSchema(bytes) {
   if (sha256(bytes) !== guideDigest) throw new CardError(`Revisa ${guideSchemaPath}: no coincide con el contrato v1 de guías.`);
 }
 
-function verify(proposal) {
+function verify(proposal, base) {
   const remaining = new Set([...files, v1Path, v1ValidatorPath, guideSchemaPath, guideValidatorPath]);
   const cards = [];
   const guides = [];
@@ -203,7 +208,8 @@ function verify(proposal) {
   checkGuideSchema(read(guideSchemaPath));
   collectGuides(guides, (path) => parseCard(read(path)));
   const catalog = readCatalog(config, read);
-  const result = collect(cards, read, proposal, v1, catalog);
+  const previous = base ? [verifyHistory(base, proposal, catalog)] : localHistory(cards, catalog);
+  const result = collect(cards, read, proposal, v1, catalog, previous);
   if (catalog) warnAliases(catalog, result.entries);
   return { ...result, catalog };
 }
@@ -317,7 +323,7 @@ function checkVersions({ commit: base, entries: previous, references: priorRefs 
   }
 }
 
-function checkCommit(commit, baseline, proposal, head = false) {
+function checkCommit(commit, baseline, proposal, head = false, previous = []) {
   const remaining = new Set(files);
   const initialDrafts = !head && commit === '502e1dffd264acd8dd32e078cecc01cfd2bb2db7';
   if (initialDrafts) remaining.add('guides.mjs');
@@ -389,16 +395,17 @@ function checkCommit(commit, baseline, proposal, head = false) {
     return initialDrafts ? { ...entry, kind: 'situation', dataCategories: [] } : entry;
   };
   if (baseline && !head) {
+    const embedded = new Set();
     for (const path of cards) {
-      if (!catalog && baseline.blobs.get(path) === blobs.get(path)) continue;
-      v1.checkHistorical(resolveCard(parseCard(read(path), true), catalog));
+      const raw = parseCard(read(path), true);
+      v1.checkHistorical(resolveCard(raw, catalog, path, previous, embedded));
     }
     for (const path of paths) {
       if (baseline.blobs.get(path) !== blobs.get(path)) readGuide(path, guideEntry(path));
     }
-    return { catalog };
+    return { catalog, embedded };
   }
-  const { entries, references } = collect(cards, read, proposal, v1, catalog);
+  const { entries, references, embedded } = collect(cards, read, proposal, v1, catalog, previous);
   const guides = collectGuides(paths, guideEntry);
   if (head && cards.some((path) => !baseline.blobs.has(path))) {
     for (const ids of baseline.references.values()) {
@@ -411,10 +418,32 @@ function checkCommit(commit, baseline, proposal, head = false) {
     checkVersions(baseline, entries, references);
     checkGuideVersions(baseline.guides, guides);
   }
-  return { commit, blobs, entries, references, catalog, guides, v1: Boolean(v1) };
+  return { commit, blobs, entries, references, embedded, catalog, guides, v1: Boolean(v1) };
 }
 
-function verifyHistory(base, proposal) {
+// Compare uncommitted cards with both the tracking branch and any migration at HEAD.
+function localHistory(cards, catalog) {
+  if (!existsSync(join(root, '.git'))) return [];
+  const refs = ['refs/remotes/upstream/main', 'refs/remotes/origin/main'];
+  const available = git('for-each-ref', '--format=%(refname)', ...refs).split('\n');
+  const official = refs.find((ref) => available.includes(ref));
+  const wanted = new Set(cards);
+  return [official, 'HEAD'].filter(Boolean).map((ref) => {
+    const embedded = new Set();
+    const blobs = new Map();
+    for (const row of git('ls-tree', '-rz', ref, '--', marker, 'fichas').split('\0')) {
+      const [info, path] = row.split('\t');
+      if (!catalog && path === marker) throw new CardError(`Conserva ${marker} una vez activado.`);
+      if (catalog && wanted.has(path)) blobs.set(path, info.split(' ')[2]);
+    }
+    for (const [path, bytes] of readBlobs(blobs, [...blobs.keys()])) {
+      if (!Object.hasOwn(parseCard(bytes), 'organizationIds')) embedded.add(path);
+    }
+    return embedded;
+  });
+}
+
+function verifyHistory(base, proposal, workingCatalog) {
   const head = git('rev-parse', '--verify', 'HEAD').trim();
   if (base.length !== head.length || !/^[a-f0-9]+$/i.test(base)) throw new Error();
   if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') throw new Error();
@@ -424,26 +453,31 @@ function verifyHistory(base, proposal) {
   if (objects.includes('?')) throw new Error();
   git('fsck', '--full', '--no-reflogs', '--no-dangling', head);
   const baseline = checkCommit(base);
+  const embedded = new Map([[base, baseline.embedded]]);
   const enabled = new Set();
   if (baseline.catalog) enabled.add(base);
   for (const line of git('rev-list', '--parents', '--reverse', '--topo-order', `${base}..${head}`).trim().split('\n')) {
     if (!line) continue;
     const [commit, ...parents] = line.split(' ');
-    const { catalog } = checkCommit(commit, baseline, proposal, commit === head);
+    // A merge cannot restore embedded data after migration on either branch.
+    const previous = parents.map((parent) => embedded.get(parent) ?? baseline.embedded);
+    previous.push(baseline.embedded);
+    const state = checkCommit(commit, baseline, proposal, commit === head, previous);
+    embedded.set(commit, state.embedded);
+    const { catalog } = state;
     if (catalog) enabled.add(commit);
     else if (parents.some((parent) => enabled.has(parent))) throw new CardError(`Conserva ${marker} una vez activado.`);
   }
+  if (!workingCatalog && enabled.has(head)) throw new CardError(`Conserva ${marker} una vez activado.`);
+  return embedded.get(head);
 }
 
 try {
   const args = process.argv.slice(2);
   const proposal = args[0] === '--proposal';
   if (proposal) args.shift();
-  const { pending } = verify(proposal);
-  if (args.length) {
-    if (args.length !== 2 || args[0] !== '--history') throw new Error();
-    verifyHistory(args[1], proposal);
-  }
+  if (args.length && (args.length !== 2 || args[0] !== '--history' || !args[1])) throw new Error();
+  const { pending } = verify(proposal, args[1]);
   if (proposal) reportProposal(pending);
   else console.log('Registro válido.');
 } catch (error) {

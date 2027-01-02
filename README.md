@@ -15,7 +15,7 @@ Para participar necesitas una cuenta de GitHub y un navegador. No necesitas sabe
 ## ¿Quieres seguir colaborando?
 
 - **[Investigar con otras personas](CONTRIBUTING.md#investigación-documental).** Busca el aviso original, contrasta cifras o señala qué falta confirmar.
-- **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr).** Si ya tienes un resumen, puedes proponerlo directamente para revisión. La guía explica cómo completar cuatro campos y guardar el borrador desde el navegador.
+- **[Crear una ficha desde GitHub](CONTRIBUTING.md#enviar-una-ficha-por-pr).** Si ya tienes un resumen, busca los identificadores de las organizaciones en el [catálogo](organizaciones/). La guía explica cómo completar los cuatro campos del borrador y guardarlo desde el navegador.
 - **[Avisar de un error concreto](https://github.com/brechas-cl/registro/issues/new).** Indica qué habría que corregir y por qué. Si el error expone a alguien, [repórtalo sin reproducirlo](SECURITY.md#si-encuentras-información-expuesta).
 - **[Hacer una pregunta](https://github.com/brechas-cl/registro/discussions/categories/q-a).** Si te atascas, cuéntanos en qué paso necesitas ayuda.
 

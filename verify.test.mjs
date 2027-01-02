@@ -57,7 +57,8 @@ function repository(t) {
 
   function verify(base, { proposalError, integrationError = proposalError, notice } = {}) {
     for (const [flags, error] of [[['--proposal'], proposalError], [[], integrationError]]) {
-      const { status, stderr, stdout } = spawnSync(process.execPath, ['verify.mjs', ...flags, '--history', base],
+      const history = base ? ['--history', base] : [];
+      const { status, stderr, stdout } = spawnSync(process.execPath, ['verify.mjs', ...flags, ...history],
         { cwd, env, encoding: 'utf8' });
       assert.equal(status, error ? 1 : 0, stderr || `Unexpected result for ${flags.join(' ')} --history`);
       if (error) assert.match(stderr, error);
@@ -111,10 +112,53 @@ test('catalog validates unused entries, warns about aliases and keeps minimal dr
   writeFileSync(join(cwd, 'organizaciones/other.json'), JSON.stringify({ id: 'other', name: 'ORGANIZA-CION' }));
   verify(base, { notice: /alias/ });
   const draft = { summary: 'Resumen', impactInChile: 'Chile', sources: [{ url: 'https://source.test/' }] };
-  commit({ a: { ...draft, organizations: [{ name: 'Entidad' }] } });
-  verify(base, { integrationError: /ficha/ });
+  writeFileSync(join(cwd, 'fichas/a.json'), JSON.stringify({ ...draft, organizations: [{ name: 'Entidad' }] }));
+  verify(base, { proposalError: /organizationIds/ });
   commit({ a: { ...draft, organizationIds: ['org'] } });
   verify(base, { integrationError: /ficha/ });
+});
+
+test('catalog additions require references before commit, at HEAD and in intermediate history', (t) => {
+  const { git, cwd, commit, verify } = catalogRepository(t);
+  const base = commit({});
+  git('update-ref', 'refs/remotes/origin/main', base);
+  const error = { proposalError: /organizationIds/ };
+  writeFileSync(join(cwd, 'fichas/a.json'), JSON.stringify(card));
+  verify(undefined, error);
+  verify(base, error);
+  const fork = commit({ a: card });
+  verify(undefined, error);
+  verify(base, error);
+  git('update-ref', 'refs/remotes/origin/main', fork);
+  git('update-ref', 'refs/remotes/upstream/main', base);
+  verify(undefined, error);
+  commit({ a: linked });
+  verify(undefined);
+  verify(base, error);
+});
+
+test('embedded snapshots allow correction and migration but never a return to embedded data', (t) => {
+  const { cwd, git, commit, verify, save } = catalogRepository(t);
+  const base = commit({ a: card });
+  git('update-ref', 'refs/remotes/origin/main', base);
+  verify(undefined);
+  save({ ...org, sector: 'salud' });
+  verify(base, { proposalError: /coincidir con el catálogo/ });
+  save(org);
+  commit({ a: corrected });
+  verify(base);
+  verify(undefined);
+  const migrated = { ...corrected, organizations: undefined, organizationIds: ['org'] };
+  const linkedBase = commit({ a: migrated });
+  verify(base);
+  writeFileSync(join(cwd, 'fichas/a.json'), JSON.stringify(corrected));
+  const error = { proposalError: /organizationIds/ };
+  verify(undefined, error);
+  verify(base, error);
+  commit({ a: corrected });
+  verify(linkedBase, error);
+  commit({ a: migrated });
+  verify(base, error);
 });
 
 test('references are exclusive, ordered, unique, local to each card and checked against raw metadata', (t) => {
@@ -132,7 +176,7 @@ test('references are exclusive, ordered, unique, local to each card and checked 
     verify(base, { proposalError: /organizationIds/ });
   }
   write(card);
-  verify(base, { proposalError: /coincidir con el catálogo/ });
+  verify(base, { proposalError: /organizationIds/ });
   write({ ...linked, recommendedActions: [{ ...card.recommendedActions[0], organizationId: 'z' }] });
   verify(base, { proposalError: /organizationId/ });
   commit({ a: { ...linked, organizationIds: ['org', 'z'] } });

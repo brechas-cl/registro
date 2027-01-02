@@ -30,13 +30,15 @@ Busca la organización entre [las PR abiertas y cerradas](https://github.com/bre
 
 ### Campos de la propuesta
 
+Antes de crear la ficha, busca cada organización en el [catálogo](organizaciones/). Comprueba que sea la entidad correcta y copia su `id`. Si falta o tienes dudas, [pide ayuda en Discussions](#tu-primer-aporte) y espera a que esté en el catálogo. No inventes un identificador.
+
 Copia este bloque completo. Es una plantilla en formato JSON: escribe **solo entre las comillas vacías**, sin borrar los signos que las rodean.
 
 ```json
 {
   "summary": "",
   "impactInChile": "",
-  "organizations": [{ "name": "" }],
+  "organizationIds": [""],
   "sources": [{ "url": "" }]
 }
 ```
@@ -45,7 +47,7 @@ Copia este bloque completo. Es una plantilla en formato JSON: escribe **solo ent
 | --- | --- |
 | `summary` | ¿Qué ocurrió según la fuente? Distingue lo confirmado de lo que aún se investiga. |
 | `impactInChile` | ¿Qué indica un posible impacto en personas en Chile? Señala quién lo informó. |
-| `name` dentro de `organizations` | Nombre de la organización. |
+| `organizationIds` | Identificador del catálogo. Si hay varias organizaciones, separa los identificadores con comas, cada uno entre comillas. |
 | `url` dentro de `sources` | Enlace público directo a la noticia o al documento. |
 
 Cada texto debe incluir al menos una letra o un número visible. Usa «comillas latinas» para citar dentro del texto y evita espacios al principio o al final. Copia el enlace HTTPS desde el navegador, con el dominio en minúsculas y sin `?`, `#`, `;`, `%` ni `&`. Si no cumple esos requisitos, busca otro enlace al mismo documento o pide ayuda en Discussions. No recortes la dirección si eso cambia el destino.
@@ -75,7 +77,7 @@ Si el aviso menciona datos restringidos en el historial, detente y sigue [SECURI
 ### Para quien revisa la ficha
 
 - Completa el [contrato v1 de fichas](v1/schema.json) con un `title` neutral de hasta 120 caracteres. El nombre del archivo sin extensión identifica la ficha. Si incluyes `id`, debe coincidir. Usa fechas `AAAA-MM-DD` salvo cuando el esquema admita una fecha parcial.
-- Agrega `id` a cada organización. `sector`, `country` y `ownership` (`public` o `private`) son opcionales. Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente u organización. `accessedOn` es opcional y puede variar entre fichas.
+- Comprueba cada referencia al [catálogo](#catálogo-de-organizaciones). Para las fuentes añade `id`, `title`, `publisher`, `publishedOn` (fecha del documento) y `kind` (`original`, `secondary` o `information_request`). Una solicitud de antecedentes solo acredita que se pidió información. Usa el mismo formato de identificador que para la ficha. Reutiliza el mismo identificador y los mismos datos cuando varias fichas citen una fuente. `accessedOn` es opcional y puede variar entre fichas.
 - En `facts` incluye una lista de objetos con `fact` y `sourceId`. Acredita `personal_data_breach` e `impact_in_chile` por separado. Cada referencia debe apuntar a una fuente `original` de la misma ficha. Completa en `impactInChile` el alcance realmente acreditado.
 - Puedes dejar `recommendedActions` vacío mientras investigas. Para integrar la ficha, añade al menos un objeto con `action` y `sourceId`. Indica en `action` para quién sirve la medida. Usa `uncertainty` para explicar qué se ignora. Es obligatoria si omites `risk` por falta de evidencia.
 - Para las categorías documentadas, usa `dataCategories` con `category`, `sourceId` y `status` (`confirmed`, `possible` o `ruled_out`). Para las cifras, usa `figures` con `value` entero, `unit` (`people`, `records` o `accounts`), `scope`, `precision` (`confirmed` o `estimated`) y `sourceId`. Usa `chile` para todo Chile y `territory` con un nombre para otros territorios. Cita originales y omite cifras desconocidas.
@@ -88,7 +90,9 @@ Para corregir una [guía práctica](guias/), propón una PR aparte. Identifica e
 
 ### Catálogo de organizaciones
 
-Para empezar un borrador basta con el nombre de la organización en la [plantilla de cuatro campos](#campos-de-la-propuesta). Si todas las organizaciones de la ficha ya están en el catálogo, sustituye `organizations` por `organizationIds`. Incluye al menos un identificador, sin repeticiones y en el orden en que deben aparecer en la ficha. Usa solo uno de los dos campos. Cada identificador de `organizationIds` debe corresponder a un archivo del catálogo.
+Toda ficha nueva o reincorporada requiere `organizationIds` desde el primer borrador. Incluye al menos un identificador, sin repeticiones y en el orden en que deben aparecer las organizaciones. Por ejemplo, si el archivo fuera `organizaciones/entidad-ejemplo.json`, escribirías `"organizationIds": ["entidad-ejemplo"]`. No copies los datos de la organización a la ficha.
+
+Si una ficha histórica todavía usa `organizations`, puedes conservar ese campo al corregirla o sustituirlo por `organizationIds` cuando todas las entidades estén en el catálogo. Nunca combines ambos campos ni vuelvas a `organizations` después de la migración.
 
 Cada archivo `organizaciones/<id>.json` admite hasta 64 KiB. Incluye `id` igual al nombre del archivo sin extensión y `name`. Conserva el identificador aunque cambie el nombre de la organización. Los únicos campos opcionales son `sector`, `ownership` y `country` (país de la sede). Elige el sector entre los valores del [esquema de organizaciones](v1/organization.schema.json) y omite los datos desconocidos. Si una ficha incluye directamente una organización del catálogo con el mismo `id`, todos los campos y valores deben coincidir. Ante un aviso de posible alias, comprueba si se trata de la misma entidad. Dos organizaciones pueden tener el mismo nombre.
 
@@ -210,7 +214,9 @@ node verify.mjs
 node verify.mjs --history "$(git rev-parse origin/main)"
 ```
 
-En un fork sustituye `origin/main` por `upstream/main` actualizado. La segunda comprobación recorre los commits posteriores a la base. Cada ficha debe poder interpretarse en UTF-8, pesar como máximo 64 KiB y estar libre de claves duplicadas y escapes redundantes. Solo al revisar versiones intermedias se toleran comas finales y comillas dobles sin escapar alrededor de una frase sencilla dentro de un campo. Si una versión anterior sigue sin poder interpretarse, pide ayuda a Mantenimiento sin copiar el contenido.
+Antes del commit, la primera comprobación contrasta el uso de `organizationIds` con `HEAD` y, si existe, `upstream/main` u `origin/main`, en ese orden. Sin Git solo valida la instantánea v1. En un fork sustituye `origin/main` por `upstream/main` actualizado en el segundo comando. Esta comprobación recorre los commits posteriores a la base y también rechaza altas con `organizations` o retrocesos en versiones intermedias con catálogo.
+
+Cada ficha debe poder interpretarse en UTF-8, pesar como máximo 64 KiB y estar libre de claves duplicadas y escapes redundantes. Solo al revisar versiones intermedias se toleran comas finales y comillas dobles sin escapar alrededor de una frase sencilla dentro de un campo. Si una versión anterior sigue sin poder interpretarse, pide ayuda a Mantenimiento sin copiar el contenido.
 
 El control rechaza cambios en los tres JSON históricos de la raíz, archivos o campos no admitidos, referencias al catálogo sin destino, enlaces restringidos y datos personales que detecte, incluso si se eliminaron después. La última versión debe ser JSON válido y cumplir los requisitos del borrador o de la integración, según corresponda. La comparación histórica llega hasta `HEAD`: los cambios sin confirmar solo se comprueban como árbol de trabajo. La verificación automática no evalúa el significado de los textos ni detecta todos los datos personales.
 
